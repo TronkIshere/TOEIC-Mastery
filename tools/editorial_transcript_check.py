@@ -10,6 +10,8 @@ from pathlib import Path
 
 from editorial_part2 import MEDIA as PART2_MEDIA
 from editorial_part2 import CACHE, ROOT, hash_file, load_replacements, matching_draft_media, read, require
+from editorial_talks import MEDIA as TALK_MEDIA
+from editorial_talks import load_talks, matching_talk_assets
 from editorial_visuals import MEDIA as VISUAL_MEDIA, load_visual_replacements, matching_visual_drafts
 
 MODEL = CACHE / "asr/tiny.en"
@@ -28,7 +30,9 @@ def words(text):
     text = re.sub(r"\b(\d+)%", r"\1 percent", text)
     tokens = []
     for token in re.findall(r"[a-z0-9]+(?:'[a-z]+)?", text):
-        if token.isdigit() and int(token) < 100:
+        if token == "100":
+            tokens.extend(("one", "hundred"))
+        elif token.isdigit() and int(token) < 100:
             number = int(token)
             if number < 20:
                 tokens.append(SMALL_NUMBERS[number])
@@ -88,6 +92,14 @@ def check_asset(model, ffmpeg, path, asset):
     return {"filename": path.name, "sha256": asset["sha256"], "cues": results}
 
 
+def with_question_numbers(asset, questions):
+    numbers = iter(int(question["id"][-3:]) for question in questions)
+    return {**asset, "cues": [
+        {**cue, "text": f"Number {next(numbers)}. {cue['text']}"} if cue["kind"] == "question" else cue
+        for cue in asset["cues"]
+    ]}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--form", choices=["mock-01", "all"], default="all")
@@ -115,7 +127,15 @@ def main():
         (PART2_MEDIA / a["filename"], a) for a in read(PART2_MEDIA / "manifest.json")["assets"]
         if args.form == "all" or a["itemId"].startswith(f"{args.form}-")
     ]
-    assets += [(VISUAL_MEDIA / a["filename"], a) for a in read(VISUAL_MEDIA / "manifest.json")["assets"] if a["kind"] == "audio"]
+    visual_questions = {group["part"]: group["questions"] for group in visual["groups"]}
+    assets += [(VISUAL_MEDIA / a["filename"], with_question_numbers(a, visual_questions[a["part"]]))
+               for a in read(VISUAL_MEDIA / "manifest.json")["assets"] if a["kind"] == "audio"]
+    talks = load_talks()
+    talk_assets = matching_talk_assets(talks)
+    require(not talks or talk_assets, "Render the full Part 4 draft audio before comparing it")
+    talk_questions = {group["originStimulusId"]: group["questions"] for group in talks}
+    assets += [(TALK_MEDIA / filename, with_question_numbers(asset, talk_questions[asset["stimulusId"]]))
+               for filename, asset in talk_assets.items() if asset["kind"] == "audio"]
     model = WhisperModel(str(MODEL), device="cpu", compute_type="int8", cpu_threads=4, local_files_only=True)
     results = [check_asset(model, ffmpeg, path, asset) for path, asset in assets]
     cues = [cue for row in results for cue in row["cues"]]

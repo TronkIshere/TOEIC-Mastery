@@ -12,6 +12,7 @@ import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
 from editorial_part2 import load_replacements, matching_draft_media
+from editorial_talks import load_talks, matching_talk_assets
 from editorial_visuals import load_visual_replacements, matching_visual_drafts
 from verify_release import sha256, verify_release
 
@@ -332,6 +333,12 @@ def audit(seed):
         for q in group["questions"]:
             staged[q["id"]] = (group["family"], q, {"audioTranscript": transcript})
             staged_visual_ids.append(q["id"])
+    talk_drafts = load_talks()
+    talk_assets = matching_talk_assets(talk_drafts)
+    for group in talk_drafts:
+        transcript = [{"text": text} for text in group["talk"]]
+        for q in group["questions"]:
+            staged[q["id"]] = (group["family"], q, {"audioTranscript": transcript})
     sentence_drafts = sentence_replacements(curriculum, exams)
     for q in sentence_drafts:
         staged[q["id"]] = (q["family"], q, None)
@@ -352,13 +359,11 @@ def audit(seed):
                 questions.append(source)
                 continue
             family, replacement, stimulus_patch = staged[source["id"]]
-            question = {**source, "variantFamilyId": family,
+            question = {**source, "variantFamilyId": family, "stem": replacement["prompt"],
                         "options": [{"id": k, "text": v} for k, v in replacement["options"].items()]}
             if stimulus_patch is not None:
                 stimulus_id = question["stimulusId"]
                 stimuli[stimulus_id] = {**stimuli[stimulus_id], **stimulus_patch}
-            if stimulus_patch is None or "documents" in stimulus_patch:
-                question["stem"] = replacement["prompt"]
             questions.append(question)
         alternate_mock_groups.append((questions, stimuli))
     staged_component = components([(all_banks, practice), *alternate_mock_groups])
@@ -387,17 +392,21 @@ def audit(seed):
         "readyMediaAssets": 0,
         "localDraftTopicRevisions": len(edits),
         "isolatedMockPart2Drafts": len(replacements["items"]),
+        "isolatedMockPart4Drafts": sum(len(group["questions"]) for group in talk_drafts),
         "isolatedMockPart5Drafts": len(sentence_drafts),
         "isolatedMockPart6Drafts": sum(len(group["items"]) for group in completion_drafts),
         "isolatedMockPart7Drafts": sum(len(group["items"]) for group in reading_drafts),
         "isolatedMockVisualDraftItems": len(staged_visual_ids),
         "checksumMatchedDraftPart2Audio": len(draft_clips),
         "checksumMatchedMock01VisualAndAudio": len(visual_draft_files),
+        "checksumMatchedMock01Part4Media": len(talk_assets),
         "mockPracticeFamilyOverlap": len(
             {q["variantFamilyId"] for q in all_banks} & {q["variantFamilyId"] for q in all_mock}
         ),
         "mockPracticeComponentOverlap": len(mock_components.keys() & bank_components.keys()),
+        "stagedMockPracticeComponentOverlap": len(staged_mock_groups.keys() & staged_topic_groups),
         "componentsAcrossMockForms": sum(len(forms) > 1 for forms in mock_components.values()),
+        "stagedComponentsAcrossMockForms": sum(len(forms) > 1 for forms in staged_mock_groups.values()),
         "componentsAcrossDraftBankPools": sum(len(pools) > 1 for pools in bank_components.values()),
         "nearDuplicateReview": "pending semantic and editorial review",
         "topics": [],

@@ -2,7 +2,7 @@
 
 **Status as of 16 December 2026. The Vietnamese application is live on GitHub Pages. Content release is gated.**
 
-The local editorial corpus has 42 topic revisions, 148 staged mock replacements, 46 draft recordings, one generated photograph-style image, and one original graphic. Mock 01 has editorial replacements for all 100 Reading items. The staged corpus and media remain outside the public artifact. The README shows the Vietnamese interface and links to the live deployment. [Editorial record](docs/content-editorial-round.md), [GitHub Pages](https://tronkishere.github.io/TOEIC-Mastery/)
+The local editorial corpus has 42 topic revisions, 178 staged mock replacements, 56 draft recordings, one generated photograph-style image, and three original graphics. Mock 01 has editorial replacements for all 100 Reading items, 25 Part 2 items, and 30 Part 4 items. The staged corpus and media remain outside the public artifact. The README shows the Vietnamese interface and links to the live deployment. [Editorial record](docs/content-editorial-round.md), [GitHub Pages](https://tronkishere.github.io/TOEIC-Mastery/)
 
 ## Delivered
 
@@ -21,7 +21,7 @@ The local editorial corpus has 42 topic revisions, 148 staged mock replacements,
 | Questions by category | 93 supplied packs with 300 draft records each. The 42 local editorial revisions retain original IDs and source references. | 300 independently meaningful, approved questions per category, with rewrites and replacements wherever drafts repeat a template. |
 | Independent assessment | 189 family IDs shared between topic packs and mocks. After connecting families, repeated content, and stimuli, 104 components span topic packs and mocks, 40 span the seed’s draft topic pools, and 107 span mock forms. | Human semantic review, corrected families and holdout groups, and independent mock pools. |
 | Full mocks | All 20 have the structural distribution 6/25/39/30/30/16/54 and 200 draft questions. Zero forms are approved or available for strict testing. | Editorial approval of 4,000 independently usable items, correct evidence and rationale, complete Listening and photo material, and required graphics. |
-| Exam media | 46 recordings and two visuals have technical verification. The source seed's baseline remains 1,080 Listening groups and 120 photo briefs. | Original or licensed media for the remaining groups, cue and transcript alignment, full listen-through and visual review, and rights approval. |
+| Exam media | 56 recordings and four visuals have technical verification. The source seed's baseline remains 1,080 Listening groups and 120 photo briefs. | Original or licensed media for the remaining groups, cue and transcript alignment, full listen-through and visual review, and rights approval. |
 | Deployment | The public application passed the production build and distribution audit, deployed to GitHub Pages, and passed a live Chrome test for navigation, refresh, and locked mocks. | An approved release bundle for the learning content. |
 
 `.content-audit/content.md` and `.content-audit/content.json` contain the gaps for every category and mock. `.content-audit/near-duplicates.json` flags 412 additional question pairs for review based on shared choices, wording and blank completions. The browser preview reports available drafts. Release counts require owner or qualified-editor approval.
