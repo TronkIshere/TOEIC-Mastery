@@ -7,7 +7,7 @@
 ## Truy cập
 
 - [Mở bản chạy cục bộ](http://localhost:5173/#/) sau khi khởi động ứng dụng.
-- [GitHub Pages của TOEIC-Mastery](https://tronkishere.github.io/TOEIC-Mastery/) là địa chỉ dự kiến cho bản công khai. Địa chỉ trả về HTTP 404 khi kiểm tra ngày 16/12/2026 vì trang chưa được phát hành.
+- [GitHub Pages của TOEIC-Mastery](https://tronkishere.github.io/TOEIC-Mastery/) phục vụ giao diện công khai và các gói nội dung đã đủ điều kiện phát hành.
 - [Mã nguồn trên GitHub](https://github.com/TronkIshere/TOEIC-Mastery).
 
 ## Nội dung trên website
@@ -74,7 +74,7 @@ npm run content:publish
 
 Các lệnh kiểm định ngưỡng chất lượng trả mã lỗi khi nội dung còn thiếu. Xem `.content-audit/content.md` hoặc JSON cùng thư mục để biết số thiếu theo chuyên đề và từng đề thi. Mã thành công của `content:validate` chỉ xác nhận cấu trúc seed. Hợp đồng bộ phát hành nằm trong [quyết định kỹ thuật](docs/decisions.md).
 
-CI trên nhánh `master` kiểm thử ứng dụng bằng danh mục công khai. Workflow GitHub Pages chạy thủ công sau khi commit có bộ nội dung đủ điều kiện ở `content/release/`. Đặt `VITE_BASE_PATH=/TOEIC-Mastery/` nếu build thủ công cho project site hoặc `/` cho site gốc. Cấu hình và trạng thái bàn giao được ghi trong [báo cáo triển khai](IMPLEMENTATION_REPORT.md).
+CI trên nhánh `master` kiểm thử ứng dụng bằng danh mục công khai. Workflow GitHub Pages có thể triển khai giao diện riêng. Chọn `include_release` để đưa nội dung lên sau khi bộ phát hành ở `content/release/` đã vượt qua kiểm định cùng bộ nguồn cục bộ. Đặt `VITE_BASE_PATH=/TOEIC-Mastery/` nếu build thủ công cho project site hoặc `/` cho site gốc. Cấu hình và trạng thái bàn giao được ghi trong [báo cáo triển khai](IMPLEMENTATION_REPORT.md).
 
 ## Sao lưu tiến độ
 

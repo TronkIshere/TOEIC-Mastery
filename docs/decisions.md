@@ -4,6 +4,8 @@
 
 Use GitHub Pages for a Vite-built React app and HashRouter for refreshable project-site routes. Dexie owns the IndexedDB boundary. Attempt updates compare the stored sequence and commit the checkpoint, first-grade events and review changes in one transaction. A checksum covers the backup payload, and a transactional merge retains a local copy when an attempt conflicts. Authoring and release pack versions are attached to attempts. Completed results retain question and explanation snapshots.
 
+The Pages workflow can ship the application shell with an empty catalog or include an approved content bundle. The application-only build rejects generated content and media directories. The content build requires the release verifier and distribution receipt.
+
 ## Answer and media boundaries
 
 Question packs contain prompts and choices. The browser requests the answer pack on Practice Check or after the learner submits a test. People with access to deployed static files can inspect answer assets. Strict Listening uses a preflight-verified source recording and cue sheet. The browser locks Listening responses when the recording ends and persists a deadline 75 minutes from the transition. Closing the playback tab or reloading during Listening requires recovery through a new attempt or marking the affected attempt interrupted. Reading restores its persisted deadline.

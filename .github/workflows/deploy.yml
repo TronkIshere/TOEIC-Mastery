@@ -1,10 +1,16 @@
-name: Publish approved content to GitHub Pages
+name: Deploy TOEIC-Mastery to GitHub Pages
 
 on:
   workflow_dispatch:
+    inputs:
+      include_release:
+        description: Validate and include an approved content bundle
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+  pages: read
 
 concurrency:
   group: pages
@@ -16,6 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Require a reviewed release bundle
+        if: inputs.include_release
         run: |
           if [ ! -f content/release/manifest.json ]; then
             echo "::error::An approved release bundle is required to publish to Pages."
@@ -27,15 +34,21 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint && npm run typecheck && npm test
-      - run: npm run content:validate
-      - run: sudo apt-get update && sudo apt-get install --yes ffmpeg
-      - run: npm run content:publish
+      - name: Validate and export approved content
+        if: inputs.include_release
+        run: |
+          sudo apt-get update && sudo apt-get install --yes ffmpeg
+          npm run content:validate
+          npm run content:publish
+      - name: Keep editorial content out of a shell deployment
+        if: ${{ !inputs.include_release }}
+        run: test ! -e public/content && test ! -e public/media
       - uses: actions/configure-pages@v6
         id: pages
       - run: npm run build && npm run audit:dist
         env:
           VITE_BASE_PATH: ${{ steps.pages.outputs.base_path && format('{0}/', steps.pages.outputs.base_path) || '/' }}
-          VITE_REQUIRE_RELEASE: 'true'
+          VITE_REQUIRE_RELEASE: ${{ inputs.include_release && 'true' || 'false' }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
