@@ -7,8 +7,9 @@ Tất cả câu và tư liệu trong đợt này ở khu vực biên tập. Cổ
 - Có 42 bản sửa cục bộ, gồm 16 bản mới về **Hòa hợp chủ ngữ và động từ** và **Giới từ**. Các bản sửa giữ mã câu gốc, có lời giải cho từng lựa chọn và ghi tham chiếu.
 - Đề 01 có đủ 25 câu Part 2 đã biên tập. Mỗi đề còn lại có một câu Q7 thay thế. Các câu có hai người nói, ba lựa chọn, bản dịch, bằng chứng và lý do chấm riêng.
 - Đề 01 đã biên tập 30 câu Part 5 và 16 câu Part 6. Part 6 dùng bốn văn bản gốc với bốn câu chèn. Mỗi câu có bản dịch, lý do cho từng lựa chọn và dẫn chứng trong văn bản. [Mệnh đề thời gian](https://assets.cambridge.org/97811076/48975/excerpt/9781107648975_excerpt.pdf#page=2), [dạng động từ sau giới từ](https://assets.cambridge.org/97805211/65273/excerpt/9780521165273_excerpt.pdf#page=10)
+- Part 7 của đề 01 có 54 câu mới trong 10 bài đọc đơn, hai bộ đọc đôi và ba bộ đọc ba văn bản. Các câu nhiều văn bản có dẫn chứng theo mã tài liệu, gồm những câu cần kết hợp hai hay ba nguồn mới chọn được đáp án.
 - Đề 01 có thêm một câu ảnh Part 1 và cụm ba câu Part 3. Câu nhìn bảng ở Part 3 yêu cầu giao đồng thời hai kiện, loại giờ trước khi xe quay về và chọn lượt sớm nhất còn đủ hai xe đẩy.
-- Sau khi thay 94 vị trí trong đồ thị mô phỏng, các vị trí mới đều tách khỏi những nhóm có dấu vết trùng với đề khác hoặc ngân hàng chuyên đề theo kiểm tra hiện tại. Các vị trí nháp còn lại vẫn cần xem xét. `.content-audit/editorial-worklist.json` liệt kê cụm cần duyệt trong 93 nhóm và các câu còn chung cụm của từng đề.
+- Sau khi thay 148 vị trí trong đồ thị mô phỏng, các vị trí mới đều tách khỏi những nhóm có dấu vết trùng với đề khác hoặc ngân hàng chuyên đề theo kiểm tra hiện tại. Các vị trí nháp còn lại vẫn cần xem xét. `.content-audit/editorial-worklist.json` liệt kê cụm cần duyệt trong 93 nhóm và các câu còn chung cụm của từng đề.
 
 ## Tư liệu
 

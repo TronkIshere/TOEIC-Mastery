@@ -223,45 +223,68 @@ def sentence_replacements(curriculum, exams):
     return items
 
 
-def text_completion_replacements(exams):
-    path = CONTENT / "editorial/mock-01-part-6-replacements.json"
+def mock_reading_groups(exams, part):
+    path = CONTENT / f"editorial/mock-01-part-{part}-replacements.json"
     if not path.is_file():
         return []
     batch = read(path)
-    if (batch["status"], batch["exam"], batch["revision"], batch["part"]) != ("draft", "mock-01", 2, 6):
-        raise ValueError("Part 6 must remain a revision of the Mock 01 draft")
+    if (batch["status"], batch["exam"], batch["revision"], batch["part"]) != ("draft", "mock-01", 2, part):
+        raise ValueError(f"Part {part} must remain a revision of the Mock 01 draft")
     exam = next(form for form in exams if form["id"] == batch["exam"])
     source = defaultdict(list)
+    original_stimuli = {stimulus["id"]: stimulus["documents"] for stimulus in exam["stimuli"] if stimulus["part"] == part}
     for question in exam["questions"]:
-        if question["part"] == batch["part"]:
+        if question["part"] == part:
             source[question["stimulusId"]].append(question)
     groups = batch["groups"]
     if [group["id"] for group in groups] != list(source):
-        raise ValueError("Expected the four original Part 6 groups in order")
+        raise ValueError(f"Expected the original Part {part} groups in order")
+    if len({group["family"] for group in groups}) != len(groups):
+        raise ValueError(f"Part {part} passages need distinct families")
     for group in groups:
         original = source[group["id"]]
-        document = group["document"]
         items = group["items"]
-        markers = [int(value) for value in re.findall(r"\[(\d+)\]", document["text"])]
-        if (document["id"] != "A" or not document["title"].strip()
-                or len(document["text"].split()) < 90 or markers != [1, 2, 3, 4]
-                or [q["blank"] for q in items] != markers
-                or [q["id"] for q in items] != [q["id"] for q in original]
+        if ([q["id"] for q in items] != [q["id"] for q in original]
                 or group["family"] in {q["variantFamilyId"] for q in original}):
-            raise ValueError(f"Invalid Part 6 passage, question order or family for {group['id']}")
-        sentence_count = 0
-        for question in items:
-            evidence = question["evidence"]
-            if (not has_four_choices(question) or not evidence
-                    or any(not fragment.strip() or fragment not in document["text"] for fragment in evidence)):
-                raise ValueError(f"Invalid Part 6 options or evidence for {question['id']}")
-            is_sentence = all(text.endswith((".", "?", "!")) for text in question["options"].values())
-            sentence_count += is_sentence
-        if sentence_count != 1:
-            raise ValueError(f"Expected one sentence insertion in {group['id']}")
-    if len({group["family"] for group in groups}) != len(groups):
-        raise ValueError("Part 6 passages need distinct families")
+            raise ValueError(f"Invalid Part {part} question order or family for {group['id']}")
+        if [doc["id"] for doc in group["documents"]] != [doc["id"] for doc in original_stimuli[group["id"]]]:
+            raise ValueError(f"Invalid Part {part} document IDs for {group['id']}")
+        if any(not doc["title"].strip() or not doc["text"].strip() for doc in group["documents"]):
+            raise ValueError(f"Empty Part {part} passage for {group['id']}")
     return groups
+
+
+def verify_text_completion(groups):
+    for group in groups:
+        text = group["documents"][0]["text"]
+        items = group["items"]
+        markers = [int(value) for value in re.findall(r"\[(\d+)\]", text)]
+        if len(text.split()) < 90 or markers != [1, 2, 3, 4] or [q["blank"] for q in items] != markers:
+            raise ValueError(f"Invalid Part 6 passage or blank order for {group['id']}")
+        for q in items:
+            evidence = q["evidence"]
+            if not has_four_choices(q) or not evidence or any(not part.strip() or part not in text for part in evidence):
+                raise ValueError(f"Invalid Part 6 options or evidence for {q['id']}")
+        inserts = [q for q in items if all(text.endswith((".", "?", "!")) for text in q["options"].values())]
+        if len(inserts) != 1:
+            raise ValueError(f"Expected one sentence insertion in {group['id']}")
+
+
+def verify_reading_comprehension(groups):
+    for group in groups:
+        passages = {doc["id"]: doc["text"] for doc in group["documents"]}
+        if len(passages) > 1 and sum(len(q["evidence"]) > 1 for q in group["items"]) < 2:
+            raise ValueError(f"Expected cross-document reasoning in {group['id']}")
+        for q in group["items"]:
+            if not has_four_choices(q) or not q["prompt"].strip() or not q["evidence"]:
+                raise ValueError(f"Invalid Part 7 options, question or evidence for {q['id']}")
+            for doc_id, evidence in q["evidence"].items():
+                if doc_id not in passages or not evidence or any(not part.strip() or part not in passages[doc_id] for part in evidence):
+                    raise ValueError(f"Unmatched Part 7 evidence for {q['id']} in document {doc_id}")
+            if set(q["options"].values()) == {"[1]", "[2]", "[3]", "[4]"}:
+                markers = re.findall(r"\[(\d+)\]", "\n".join(passages.values()))
+                if markers != ["1", "2", "3", "4"]:
+                    raise ValueError(f"Unmatched Part 7 insertion markers for {q['id']}")
 
 
 def audit(seed):
@@ -312,11 +335,14 @@ def audit(seed):
     sentence_drafts = sentence_replacements(curriculum, exams)
     for q in sentence_drafts:
         staged[q["id"]] = (q["family"], q, None)
-    completion_drafts = text_completion_replacements(exams)
-    for group in completion_drafts:
+    completion_drafts = mock_reading_groups(exams, 6)
+    reading_drafts = mock_reading_groups(exams, 7)
+    verify_text_completion(completion_drafts)
+    verify_reading_comprehension(reading_drafts)
+    for group in (*completion_drafts, *reading_drafts):
         for q in group["items"]:
-            question = {**q, "prompt": f"Choose the best option for [{q['blank']}]."}
-            staged[q["id"]] = (group["family"], question, {"documents": [group["document"]]})
+            question = {**q, "prompt": f"Choose the best option for [{q['blank']}]."} if "blank" in q else q
+            staged[q["id"]] = (group["family"], question, {"documents": group["documents"]})
     alternate_mock_groups = []
     for exam in exams:
         stimuli = {s["id"]: s for s in exam["stimuli"]}
@@ -363,6 +389,7 @@ def audit(seed):
         "isolatedMockPart2Drafts": len(replacements["items"]),
         "isolatedMockPart5Drafts": len(sentence_drafts),
         "isolatedMockPart6Drafts": sum(len(group["items"]) for group in completion_drafts),
+        "isolatedMockPart7Drafts": sum(len(group["items"]) for group in reading_drafts),
         "isolatedMockVisualDraftItems": len(staged_visual_ids),
         "checksumMatchedDraftPart2Audio": len(draft_clips),
         "checksumMatchedMock01VisualAndAudio": len(visual_draft_files),

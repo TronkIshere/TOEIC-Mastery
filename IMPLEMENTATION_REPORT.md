@@ -2,7 +2,7 @@
 
 **Status as of 16 December 2026. The Vietnamese application is live on GitHub Pages. Content release is gated.**
 
-The local editorial corpus has 42 topic revisions, 94 staged mock replacements, 46 draft recordings, one generated photograph-style image, and one original graphic. The staged corpus and media remain outside the public artifact. The README shows the Vietnamese interface and links to the live deployment. [Editorial record](docs/content-editorial-round.md), [GitHub Pages](https://tronkishere.github.io/TOEIC-Mastery/)
+The local editorial corpus has 42 topic revisions, 148 staged mock replacements, 46 draft recordings, one generated photograph-style image, and one original graphic. Mock 01 has editorial replacements for all 100 Reading items. The staged corpus and media remain outside the public artifact. The README shows the Vietnamese interface and links to the live deployment. [Editorial record](docs/content-editorial-round.md), [GitHub Pages](https://tronkishere.github.io/TOEIC-Mastery/)
 
 ## Delivered
 
@@ -30,7 +30,7 @@ The five initial editorial revisions cover past-time evidence, object complement
 
 ## Verification scope
 
-- Clean `npm ci`, ESLint, TypeScript and all 6 unit tests passed. Both the authoring build and the Pages-base shell build passed. The updated 576,610-byte shell passed the distribution audit.
+- Clean `npm ci`, ESLint, TypeScript and all 6 unit tests passed. Both the authoring build and the Pages-base shell build passed. The updated 578,228-byte public build passed the distribution audit.
 - All 14 Playwright tests passed across Chromium and Firefox. Coverage includes a deep link to 3.5, keyboard selection, persisted responses and errors, structure grading, delayed answer loading, deadline restoration and auto-submit, backup restore in a fresh context, a mobile axe check and responsive checks at 360, 768, 1366 and 1920px.
 - The source checker reads every question pack, every mock form and the original document hierarchy. All 113 question books were checked for corresponding original record IDs. Linguistic and explanation review remains pending for the corpus.
 - The strict publication command returns failure with the supplied draft data. The positive release path requires independent approval records and media and remains unverified against a completed release.

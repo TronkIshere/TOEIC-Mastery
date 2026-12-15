@@ -12,28 +12,28 @@
 
 ## Nội dung trên website
 
-| Khu vực | Nội dung hiện có |
+| Khu vực | Tính năng |
 |---|---|
-| Trang chủ | Gợi ý hoạt động học hôm nay, tiếp tục phiên đang làm, lỗi đến hạn ôn và kết quả gần đây. |
+| Trang chủ | Gợi ý hoạt động học, ví dụ phân tích câu, bài mẫu TOEIC, lịch ôn và kết quả gần đây. |
 | Học theo chương | Tìm theo mã hoặc tên bài, xem lý thuyết từ tài liệu Word, so sánh 12 thì và đánh dấu tiến độ. |
 | Phân tích cấu trúc, luyện tập và kiểm tra | Bài phân tích cấu trúc, luyện chọn đáp án có lời giải từng lựa chọn và bài kiểm tra có thể đặt giới hạn thời gian. |
 | Từ vựng và luyện đọc | Tra từ theo chủ đề, thẻ ôn từ có lịch nhắc và các đoạn đọc kèm câu hỏi. |
-| Thi thử | Danh sách 20 đề dự kiến. Cả 20 đề nháp đang khóa trong lúc biên tập nội dung và kiểm tra tư liệu. |
+| Thi thử | Thư viện và trình làm bài theo giờ cho các đề đã qua kiểm định. |
 | Sổ lỗi, thống kê và cài đặt | Xem lại câu sai, ghi chú, lịch sử, đổi giao diện và xuất hoặc nhập bản sao lưu. |
 
 ## Ảnh chụp website
 
-Ảnh chụp giao diện tiếng Việt của bản chạy cục bộ.
+Các ảnh dưới đây được chụp trực tiếp từ giao diện tiếng Việt trên GitHub Pages.
 
 ![Trang chủ với lộ trình học và tiến độ](docs/screenshots/trang-chu.png)
 
-![Bài Quá khứ đơn với sơ đồ 12 thì và phần lý thuyết](docs/screenshots/giao-trinh.png)
+![Ví dụ phân tích vai trò các cụm từ trong câu](docs/screenshots/phan-tich-cau.png)
 
-![Màn hình luyện tập hiển thị đáp án, bản dịch và giải thích](docs/screenshots/luyen-tap.png)
+![Hướng dẫn tự học và tài liệu luyện TOEIC](docs/screenshots/huong-dan-tu-hoc.png)
 
 ## Chạy cục bộ
 
-Cần Node.js 24 và npm. Bản mã nguồn công khai chạy được với danh mục trống trong lúc chờ bộ câu hỏi phát hành:
+Cần Node.js 24 và npm. Khởi động giao diện công khai và các phần hướng dẫn có sẵn bằng lệnh sau.
 
 ```sh
 npm ci
@@ -105,4 +105,4 @@ Giáo trình nguồn, đáp án, câu hỏi nháp và tư liệu đang duyệt �
 
 ## Giới hạn quan trọng
 
-Bộ nguồn gồm 27.900 bản ghi chuyên đề và 4.000 câu đề nháp. Mục tiêu phát hành là 300 câu khác nhau đã duyệt ở mỗi nhóm và 20 đề độc lập có tư liệu nghe nhìn. Các ảnh giao diện trong README được chụp từ bản chạy cục bộ có bộ nguồn. Trang GitHub Pages hiện mở giao diện tiếng Việt. Các gói nội dung và đề thi vẫn khóa trong khi chờ duyệt. [Tiến độ biên tập](docs/content-editorial-round.md)
+Bộ nguồn gồm 27.900 bản ghi chuyên đề và 4.000 câu đề nháp. Mục tiêu là 300 câu khác nhau đã duyệt ở mỗi nhóm và 20 đề độc lập có tư liệu nghe nhìn. Trang GitHub Pages có ví dụ phân tích câu và hướng dẫn tự học. Giáo trình, ngân hàng câu hỏi và đề thi nằm ở bản biên tập cục bộ trong khi được rà soát. [Tiến độ biên tập](docs/content-editorial-round.md)
