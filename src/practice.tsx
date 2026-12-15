@@ -1,0 +1,539 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { FormEvent } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { ArrowLeft, ArrowRight, Flag, Timer } from 'lucide-react';
+import { assetUrl, authoring, loadAnswers, loadExamAnswers, loadQuestions, validateAnswer } from './content';
+import type { Answer, Catalog, Node, Question, Skill, Stimulus } from './content';
+import { changeAttempt, createAttempt, db, evaluate, hasResponse, isAnswered, isTest, remaining } from './storage';
+import type { Attempt, Grade, Mode } from './storage';
+import { listeningSessions } from './listening';
+import { card, Confirm, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary, useResource } from './ui';
+
+type Area = 'practice' | 'tests' | 'structure' | 'reading' | 'listening';
+const titles: Record<Area, string> = {
+  practice: 'Luyện tập', tests: 'Kiểm tra', structure: 'Phân tích cấu trúc',
+  reading: 'Listening & Reading · Luyện đọc', listening: 'Listening & Reading · Luyện nghe',
+};
+const modeLabels: Partial<Record<Mode | 'structure-study', string>> = {
+  practice: 'Luyện áp dụng', 'structure-study': 'Học cấu trúc', 'structure-practice': 'Luyện cấu trúc',
+  'structure-test': 'Kiểm tra cấu trúc', 'topic-test': 'Kiểm tra chủ đề', 'mixed-test': 'Kiểm tra hỗn hợp',
+  'part-practice': 'Luyện theo Part', 'part-test': 'Kiểm tra theo Part', 'full-mock': 'Thi thử Listening & Reading',
+};
+
+function availableModes(area: Area): (Mode | 'structure-study')[] {
+  if (area === 'structure') return ['structure-study', 'structure-practice', 'structure-test'];
+  if (area === 'tests') return ['topic-test', 'mixed-test', 'part-test'];
+  return area === 'reading' || area === 'listening' ? ['part-practice', 'part-test'] : ['practice'];
+}
+
+function permitted(area: Area, mode: Mode | 'structure-study', skill: Skill) {
+  if (area === 'structure') return skill.id.startsWith('structure-');
+  if (area === 'listening') return /^part-[1-4]$/.test(skill.id);
+  if (area === 'reading') return /^part-[5-7]$/.test(skill.id);
+  if (mode === 'part-test') return /^part-[1-7]$/.test(skill.id);
+  return !skill.id.startsWith('structure-');
+}
+
+export function groupQuestions(questions: Question[], size: number) {
+  const groups = new Map<string, Question[]>();
+  for (const question of questions) {
+    const key = question.stimulusId ?? question.id;
+    groups.set(key, [...(groups.get(key) ?? []), question]);
+  }
+  const selected: Question[] = [];
+  for (const group of groups.values()) {
+    if (group.length <= size - selected.length) selected.push(...group);
+    if (selected.length === size) break;
+  }
+  return selected;
+}
+
+export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; nodes: Node[] }) {
+  const [search, setSearch] = useSearchParams();
+  const navigate = useNavigate();
+  const modes = availableModes(area);
+  const mode = modes.find(m => m === search.get('mode')) ?? (area === 'structure' ? 'structure-practice' : modes[0]);
+  const matching = catalog.skills.filter(s => permitted(area, mode, s));
+  const chosen = matching.find(s => s.id === search.get('skill')) ?? matching[0];
+  const [quantity, setQuantity] = useState(5);
+  const [minutes, setMinutes] = useState(0);
+  const [error, setError] = useState<unknown>();
+  const [busy, setBusy] = useState(false);
+  const test = mode !== 'structure-study' && isTest(mode);
+  const selected = mode === 'mixed-test' ? matching.filter(s => authoring ? s.draftTest > 0 : s.approved > 0) : chosen ? [chosen] : [];
+  const pack = useResource(`${catalog.version}:${mode}:${selected.map(s => s.id).join(',')}`, async () => {
+    if (mode === 'structure-study' || (area === 'listening' && authoring)) return { questions: [], stimuli: {} };
+    const sets = await Promise.all(selected.map(s => loadQuestions(catalog.version, s.id)));
+    const bySkill = sets.map(set => set.questions.filter(q =>
+      q.pool === (test ? 'topic-test' : 'practice')
+      && (q.part === undefined || q.part >= 5 || (!authoring && q.stimulusId && set.stimuli[q.stimulusId]?.audio))
+      && q.status === (authoring ? 'draft' : 'published')));
+    const questions = mode === 'mixed-test' ? bySkill.flatMap((set, i) => set[0] ? [set[0], ...set.slice(1).filter(q => q.stimulusId && q.stimulusId === set[0].stimulusId)] : bySkill[i]) : bySkill.flat();
+    return { questions, stimuli: Object.assign({}, ...sets.map(s => s.stimuli)) as Record<string, Stimulus> };
+  });
+  const history = useLiveQuery(() => db.attempts.toArray().catch(() => []));
+  const used = new Set((history ?? []).filter(a => a.draft === authoring)
+    .flatMap(a => a.questions.filter(q => isAnswered(a, q.id) || a.results[q.id]).map(q => q.family)));
+  const eligible = (pack.value?.questions ?? []).filter(q => !test || !used.has(q.family));
+  const options = [...new Set([1, 5, 10, 20, 30, Math.min(50, eligible.length)].filter(x => x > 0))].sort((a, b) => a - b);
+  const questions = groupQuestions(eligible, quantity);
+
+  async function begin(event: FormEvent) {
+    event.preventDefault();
+    if (!pack.value || questions.length !== quantity || mode === 'structure-study') return;
+    setBusy(true);
+    setError(undefined);
+    try {
+      const stimuli = Object.fromEntries(questions.flatMap(q =>
+        q.stimulusId && pack.value?.stimuli[q.stimulusId] ? [[q.stimulusId, pack.value.stimuli[q.stimulusId]]] : []));
+      const attempt = await createAttempt({ version: catalog.version, draft: authoring, mode, questions, stimuli, minutes: test ? minutes : 0 });
+      navigate(`/session/${attempt.id}`);
+    } catch (cause) { setError(cause); } finally { setBusy(false); }
+  }
+
+  const structureGuide = nodes.find(n => n.code === '14F.1');
+  const listeningGuide = nodes.find(n => n.code === '40B');
+  return <>
+    <PageHeader title={titles[area]} description={area === 'tests'
+      ? 'Chọn bộ kiểm tra. Đáp án mở sau khi nộp.'
+      : 'Chọn chuyên đề để xem số câu có thể dùng trong phiên.'} />
+    <div className="mb-4 flex flex-wrap gap-2" aria-label="Chế độ học">
+      {modes.map(m => <button key={m} className={m === mode ? primary : secondary} aria-pressed={m === mode}
+        onClick={() => setSearch({ ...Object.fromEntries(search), mode: m })}>{modeLabels[m]}</button>)}
+    </div>
+    {area === 'listening' && (authoring || !matching.length) ? <Empty title="Chưa có bản ghi âm đủ điều kiện">
+      Các bài nghe cần audio đã đối chiếu với kịch bản.
+      {listeningGuide && <Link className={`${secondary} mt-3 block w-fit`} to={`/learn/${listeningGuide.id}`}>Đọc hướng dẫn luyện nghe</Link>}
+    </Empty> : mode === 'structure-study' ? <section className={`${card} p-6`}>
+      <h2 className="text-xl font-bold">Từ loại và vai trò cú pháp</h2>
+      <p className="mt-2 max-w-prose text-muted">Chọn từng cụm để xem vai trò của nó trong mệnh đề. Động từ hữu hạn có thể gồm nhiều từ.</p>
+      <div className="my-4 flex flex-wrap gap-2">
+        {[['The items', 'Cụm danh từ làm chủ ngữ.'], ['ordered yesterday', 'Cụm phân từ bổ nghĩa cho items.'],
+          ['have arrived', 'Chuỗi động từ hữu hạn. Have mang dấu hiệu hòa hợp và thì.']].map(([text, analysis]) =>
+          <details className="rounded-lg bg-tint p-2" key={text}><summary lang="en" className="min-h-8 font-semibold">{text}</summary><p className="max-w-56 px-1 pb-1 text-sm">{analysis}</p></details>)}
+      </div>
+      {structureGuide && <Link className={secondary} to={`/learn/${structureGuide.id}`}>Xem bảy mẫu mệnh đề</Link>}
+    </section> : !matching.length ? <Empty title="Chưa có câu hỏi phát hành trong chế độ này" /> :
+      <form onSubmit={begin} className={`${card} grid max-w-3xl gap-4 p-5 sm:p-6`}>
+        {mode !== 'mixed-test' && <label className="text-sm font-semibold">Chuyên đề
+          <select className={`${inputStyle} mt-1`} value={chosen?.id ?? ''} onChange={e => setSearch({ mode, skill: e.target.value })}>
+            {matching.map(s => <option value={s.id} key={s.id}>{s.title}</option>)}
+          </select></label>}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="text-sm font-semibold">Số câu
+            <select className={`${inputStyle} mt-1`} value={quantity} onChange={e => setQuantity(Number(e.target.value))}>
+              {!options.includes(quantity) && <option value={quantity}>{quantity}</option>}
+              {options.map(x => <option value={x} key={x}>{x}</option>)}
+            </select>
+          </label>
+          {test && <label className="text-sm font-semibold">Giới hạn thời gian
+            <select className={`${inputStyle} mt-1`} value={minutes} onChange={e => setMinutes(Number(e.target.value))}>
+              <option value={0}>Không giới hạn</option><option value={5}>5 phút</option><option value={10}>10 phút</option><option value={20}>20 phút</option>
+            </select></label>}
+        </div>
+        {pack.error ? <ErrorNotice error={pack.error} retry={pack.retry} /> : <p className="text-sm text-muted" aria-live="polite">
+          {pack.value ? `${eligible.length} câu khả dụng${authoring ? ' trong bản nháp' : ''}. ${test ? 'Đã loại các nhóm câu bạn từng trả lời.' : ''}` : 'Đang kiểm tra số câu…'}
+        </p>}
+        {pack.value && questions.length !== quantity && <p className="text-sm text-warn">Chọn số câu khác. Câu dùng chung văn bản được giữ trong cùng một nhóm.</p>}
+        {error ? <ErrorNotice error={error} /> : null}
+        <button disabled={busy || questions.length !== quantity || (test && history === undefined)} className={`${primary} w-fit`}>{busy ? 'Đang lưu phiên…' : 'Bắt đầu'}</button>
+      </form>}
+  </>;
+}
+
+function Passage({ stimulus, evidence }: { stimulus?: Stimulus; evidence?: string }) {
+  if (!stimulus?.documents?.length) return null;
+  return <section className={`${card} min-w-0 space-y-3 self-start p-4`} aria-label="Tài liệu đọc">
+    {stimulus.documents.map((doc, index) => {
+      const position = evidence ? doc.text.toLowerCase().indexOf(evidence.toLowerCase()) : -1;
+      const length = evidence?.length ?? 0;
+      return <details key={doc.id} open={index === 0 || position >= 0}>
+        <summary className="min-h-11 font-bold text-brand">{doc.id} · {doc.title}</summary>
+        <p className="whitespace-pre-wrap break-words leading-relaxed [[data-reading=serif]_&]:font-serif" lang="en">
+          {position < 0 ? doc.text : <>{doc.text.slice(0, position)}<mark className="bg-tint text-ink">{doc.text.slice(position, position + length)}</mark>{doc.text.slice(position + length)}</>}
+        </p>
+      </details>;
+    })}
+  </section>;
+}
+
+export function Explanation({ q, grade }: { q: Question; grade: Grade }) {
+  const selected = q.options.find(o => o.id === grade.selected);
+  const answer = grade.answer;
+  return <section className={`${card} space-y-3 p-5`} aria-label="Lời giải">
+    <h2 tabIndex={-1} className={`font-bold ${grade.correct ? 'text-good' : hasResponse(grade) ? 'text-bad' : 'text-ink'}`}>
+      {grade.correct ? 'Đúng' : hasResponse(grade) ? 'Chưa đúng' : 'Bỏ trống'}
+      {q.roleTask ? ` · ${Object.values(grade.spanResults ?? {}).filter(Boolean).length}/${q.roleTask.spans.length} cụm đúng` : ` · Đáp án ${answer.answerId}`}
+    </h2>
+    {q.roleTask ? <ul className="space-y-1">{q.roleTask.spans.map(span =>
+      <li key={span.id}><span lang="en" className="font-semibold">{span.text}</span> · {q.roleTask!.roles.find(role =>
+        role.id === grade.judgedRubric?.[span.id])?.text} · {grade.spanResults?.[span.id] ? 'Đúng' : 'Cần ôn'}</li>
+    )}</ul> : selected && !grade.correct && <p>Bạn chọn {selected.id}. {answer.rationale[selected.id]}</p>}
+    <p>{answer.correctReasonVi}</p>
+    {answer.sentenceTranslationVi && <p><strong>Bản dịch</strong> {answer.sentenceTranslationVi}</p>}
+    {answer.evidence && <p><strong>Dẫn chứng</strong> <span lang="en">{answer.evidence}</span></p>}
+    {!!answer.transcript?.length && <details><summary className="min-h-10 py-2 font-semibold text-brand">Kịch bản nghe</summary>
+      <ul lang="en" className="space-y-1">{answer.transcript.map((line, i) => <li key={i}>{line.speaker}. {line.text}</li>)}</ul>
+    </details>}
+    {!q.roleTask && <details><summary className="min-h-10 py-2 font-semibold text-brand">Phân tích từng lựa chọn</summary>
+      <ul className="space-y-2 text-sm">{q.options.map(o => <li key={o.id}><strong>{o.id}.</strong> {answer.rationale[o.id]}</li>)}</ul>
+    </details>}
+    <details><summary className="min-h-10 py-2 font-semibold text-brand">Quy tắc và cách nhận biết</summary>
+      <p>{answer.ruleVi}</p><p className="mt-2">{answer.recognitionTipVi}</p>
+      {answer.contrastVi && <p className="mt-2">{answer.contrastVi}</p>}
+      <div className="mt-2 flex flex-wrap gap-3">{q.nodeIds.map((id, i) => <Link key={id} className="text-brand underline" to={`/learn/${id}`}>Mở mục lý thuyết {i + 1}</Link>)}</div>
+    </details>
+  </section>;
+}
+
+function studyClock(initial: Attempt) {
+  const wall = Math.max(initial.updatedAt, Date.now());
+  const monotonic = performance.now();
+  return () => Math.floor(Math.max(Date.now(), wall + performance.now() - monotonic));
+}
+
+function ListeningClip({ stimulus, test, used, onPlay }: {
+  stimulus: Stimulus; test: boolean; used: boolean; onPlay: () => Promise<boolean>;
+}) {
+  const player = useRef<HTMLAudioElement>(null);
+  const [error, setError] = useState<unknown>();
+  const [played, setPlayed] = useState(false);
+  const [speed, setSpeed] = useState(1);
+  return <div className="mb-4 space-y-2">
+    <audio ref={player} src={assetUrl(stimulus.audio!)} controls={!test} preload="metadata" className={test ? 'hidden' : 'max-w-full'} />
+    {test ? <button className={secondary} disabled={played || used} onClick={() => {
+      if (played || used) return;
+      setPlayed(true);
+      const audio = player.current!;
+      void audio.play().then(async () => {
+        if (!await onPlay()) audio.pause();
+      }, cause => { setError(cause); setPlayed(false); });
+    }}>{used || played ? 'Đã mở bản ghi' : 'Nghe một lần'}</button> : <label className="flex max-w-56 items-center gap-2 text-sm">Tốc độ
+      <select className={inputStyle} value={speed} onChange={e => {
+        const rate = Number(e.target.value);
+        setSpeed(rate);
+        if (player.current) player.current.playbackRate = rate;
+      }}><option value={0.75}>0,75×</option><option value={1}>1×</option><option value={1.25}>1,25×</option></select>
+    </label>}
+    {error ? <ErrorNotice error={error} /> : null}
+  </div>;
+}
+
+function Player({ attempt }: { attempt: Attempt }) {
+  const navigate = useNavigate();
+  const q = attempt.questions[attempt.index];
+  const count = attempt.questions.length;
+  const deadline = attempt.deadline;
+  const clock = useRef(studyClock(attempt));
+  const [seconds, setSeconds] = useState(() => deadline === undefined ? 0 : Math.ceil(remaining(deadline, Date.now(), clock.current()) / 1000));
+  const [busy, setBusy] = useState(false);
+  const pending = useRef(false);
+  const auto = useRef(false);
+  const [error, setError] = useState<unknown>();
+  const [dialog, setDialog] = useState<'submit' | 'abandon'>();
+  const [listeningAt, setListeningAt] = useState(0);
+  const [volume, setVolume] = useState(100);
+  const listening = attempt.exam?.section === 'listening';
+  const media = attempt.exam ? listeningSessions.get(attempt.id) : undefined;
+  const minIndex = attempt.exam?.section === 'reading' ? 100 : 0;
+  const maxIndex = listening ? 100 : count;
+  const [retry, setRetry] = useState<Grade>();
+  const test = isTest(attempt.mode);
+  const selected = attempt.selections[q.id];
+  const answered = isAnswered(attempt, q.id);
+  const evaluation = test ? undefined : retry ?? attempt.results[q.id];
+  const act = useCallback(async (change: Parameters<typeof changeAttempt>[2]) => {
+    if (pending.current) return false;
+    pending.current = true;
+    setBusy(true);
+    setError(undefined);
+    try {
+      const saved = await changeAttempt(attempt.id, attempt.sequence, change, clock.current());
+      if (change.type === 'move' || change.type === 'select' || change.type === 'select-span') setRetry(undefined);
+      if (change.type === 'check' && attempt.results[change.questionId]) {
+        const current = attempt.selections[change.questionId] ?? null;
+        setRetry(evaluate(q, change.answer, current, attempt.spanSelections[change.questionId]));
+      }
+      if (saved.status === 'completed') navigate(`/results/${saved.id}`, { replace: true });
+      if (saved.status === 'abandoned') navigate(attempt.exam ? '/mocks' : '/tests', { replace: true });
+      return true;
+    } catch (cause) { setError(cause); return false; } finally {
+      pending.current = false;
+      setBusy(false);
+    }
+  }, [attempt, navigate, q]);
+
+  const submit = useCallback(async () => {
+    if (pending.current) return;
+    setBusy(true);
+    pending.current = true;
+    try {
+      const unansweredKeys = attempt.questions.filter(item => !attempt.results[item.id]);
+      const keys = attempt.exam
+        ? [await loadExamAnswers(attempt.version, attempt.exam.id)]
+        : await Promise.all([...new Set(unansweredKeys.map(item => item.skill))].map(skill => loadAnswers(attempt.version, skill)));
+      const answers = Object.assign({}, ...keys) as Record<string, Answer>;
+      pending.current = false;
+      await act({ type: 'submit', answers });
+    } catch (cause) { setError(cause); } finally {
+      pending.current = false;
+      setBusy(false);
+    }
+  }, [act, attempt]);
+  const check = useCallback(async () => {
+    if (!answered || test || pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    try {
+      const key = attempt.results[q.id]?.answer ?? (await loadAnswers(attempt.version, q.skill))[q.id];
+      pending.current = false;
+      await act({ type: 'check', questionId: q.id, answer: validateAnswer(q, key) });
+    } catch (cause) { setError(cause); } finally { pending.current = false; setBusy(false); }
+  }, [act, answered, attempt.results, attempt.version, q, test]);
+  const current = useRef({ act, attempt });
+  current.current = { act, attempt };
+  useEffect(() => {
+    if (!media) return;
+    if (media.cleanup !== undefined) window.clearTimeout(media.cleanup);
+    if (!listening) return;
+    let lastCue = '';
+    const sync = () => {
+      const now = Math.floor(media.audio.currentTime * 1000);
+      setListeningAt(now);
+      const cue = media.cues.find(item => item.startMs <= now && now < item.endMs);
+      if (!cue || cue.questionId === lastCue || pending.current) return;
+      const index = current.current.attempt.questions.findIndex(item => item.id === cue.questionId);
+      if (index >= 0) {
+        lastCue = cue.questionId;
+        void current.current.act({ type: 'move', index });
+      }
+    };
+    let terminal = false;
+    const stop = (type: 'interrupt' | 'begin-reading') => {
+      if (terminal) return;
+      if (pending.current) { window.setTimeout(() => stop(type), 100); return; }
+      terminal = true;
+      void current.current.act({ type });
+    };
+    const ended = () => stop(Math.abs(media.listeningMs - media.audio.currentTime * 1000) <= 1000 ? 'begin-reading' : 'interrupt');
+    const failed = () => stop('interrupt');
+    const paused = () => { if (!media.audio.ended) failed(); };
+    const seeking = () => failed();
+    const rate = () => { if (media.audio.playbackRate !== 1) failed(); };
+    const events: [string, () => void][] = [
+      ['timeupdate', sync], ['ended', ended], ['error', failed], ['stalled', failed],
+      ['pause', paused], ['seeking', seeking], ['ratechange', rate],
+    ];
+    for (const [event, listener] of events) media.audio.addEventListener(event, listener);
+    sync();
+    if (media.audio.ended) ended();
+    else if (media.audio.paused) failed();
+    const id = current.current.attempt.id;
+    return () => {
+      for (const [event, listener] of events) media.audio.removeEventListener(event, listener);
+      media.cleanup = window.setTimeout(() => {
+        if (current.current.attempt.exam?.section === 'reading') return;
+        media.dispose();
+        listeningSessions.delete(id);
+      }, 0);
+    };
+  }, [listening, media]);
+  useEffect(() => {
+    if (!media) return;
+    const id = attempt.id;
+    return () => {
+      media.cleanup = window.setTimeout(() => {
+        media.dispose();
+        listeningSessions.delete(id);
+      }, 0);
+    };
+  }, [attempt.id, media]);
+
+  useEffect(() => {
+    if (deadline === undefined) return;
+    const tick = () => {
+      const left = Math.ceil(remaining(deadline, Date.now(), clock.current()) / 1000);
+      setSeconds(left);
+      if (!left && !auto.current && !pending.current) {
+        auto.current = true;
+        setDialog(undefined);
+        void submit();
+      }
+    };
+    tick();
+    const id = window.setInterval(tick, 250);
+    document.addEventListener('visibilitychange', tick);
+    return () => { window.clearInterval(id); document.removeEventListener('visibilitychange', tick); };
+  }, [deadline, submit]);
+
+  const expired = deadline !== undefined && seconds <= 0;
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat || busy || expired || dialog
+          || (event.target instanceof HTMLElement && event.target.closest('input, button, a, textarea, select, summary, [contenteditable]'))) return;
+      const key = event.key.toUpperCase();
+      const choice = q.options.find(o => o.id === key) ?? (/^[1-4]$/.test(key) ? q.options[Number(key) - 1] : undefined);
+      if (choice && !q.roleTask) { event.preventDefault(); void act({ type: 'select', questionId: q.id, optionId: choice.id }); }
+      if (key === 'ENTER' && !test && answered) { event.preventDefault(); void check(); }
+      if (key === 'ARROWLEFT' && attempt.index > minIndex) { event.preventDefault(); void act({ type: 'move', index: attempt.index - 1 }); }
+      if (key === 'ARROWRIGHT' && attempt.index + 1 < maxIndex) { event.preventDefault(); void act({ type: 'move', index: attempt.index + 1 }); }
+    };
+    document.addEventListener('keydown', listener);
+    return () => document.removeEventListener('keydown', listener);
+  }, [act, answered, attempt.index, busy, check, dialog, expired, maxIndex, minIndex, q, test]);
+  const timeLabel = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  const guarded = busy || expired;
+  const stimulus = q.stimulusId ? attempt.stimuli[q.stimulusId] : undefined;
+  const hideText = (listening || stimulus?.audio) && (q.part ?? 5) < 3;
+  const unanswered = attempt.questions.filter(item => !isAnswered(attempt, item.id)).length;
+  if (listening && !media) return <Empty title="Bản ghi thi không còn chạy trong thẻ này">
+    <p>Mở lại thẻ đang phát bản ghi. Sau khi tải lại hoặc đóng thẻ, bạn có thể lưu phiên ở trạng thái gián đoạn.</p>
+    <button className={`${secondary} mt-3`} disabled={busy} onClick={() => void act({ type: 'interrupt' })}>Đánh dấu phiên gián đoạn</button>
+    {error ? <ErrorNotice error={error} /> : null}
+  </Empty>;
+  return <>
+    <PageHeader title={modeLabels[attempt.mode] ?? 'Ôn tập'} description={`Câu ${attempt.index + 1} / ${count}`}>
+      <div className="flex flex-wrap items-center gap-3">
+        {listening && media && <>
+          <span className="text-sm text-muted">Listening · {Math.min(100, Math.floor(100 * listeningAt / media.listeningMs))}% bản ghi</span>
+          <label className="flex min-h-11 items-center gap-2 text-sm">Âm lượng
+            <input type="range" min={0} max={100} value={volume} onChange={e => {
+              const v = Number(e.target.value);
+              setVolume(v);
+              media.audio.volume = v / 100;
+            }} />
+          </label>
+        </>}
+        {deadline !== undefined && <span role="timer" aria-label="Thời gian còn lại" className={`inline-flex items-center gap-2 font-semibold tabular-nums ${seconds <= 60 ? 'text-warn' : ''}`}><Timer size={18} aria-hidden="true" />{timeLabel}</span>}
+        <span role="status" className="text-sm text-muted">{busy ? 'Đang xử lý…' : error ? 'Cần thử lại' : 'Đã lưu'}</span>
+        {!listening && <button className={primary} disabled={busy} onClick={() => expired ? void submit() : setDialog('submit')}>Nộp bài</button>}
+      </div>
+    </PageHeader>
+    {error ? <div className="mb-4"><ErrorNotice error={error} /></div> : null}
+    <div className={`grid min-w-0 gap-4 ${stimulus?.documents?.length ? 'xl:grid-cols-2' : ''}`}>
+      <Passage stimulus={stimulus} evidence={evaluation?.answer.evidence} />
+      <div className="min-w-0 space-y-4">
+        <section className={`${card} p-5 sm:p-6`}>
+          {stimulus?.audio && !attempt.exam && <ListeningClip key={stimulus.id} stimulus={stimulus} test={test}
+            used={attempt.playedStimuli.includes(stimulus.id)} onPlay={() => act({ type: 'start-clip', stimulusId: stimulus.id })} />}
+          {stimulus?.visual && <img className="mb-4 h-auto max-w-full rounded-lg"
+            src={media?.urls[stimulus.visual] ?? assetUrl(stimulus.visual)}
+            alt={listening && q.part === 1 ? `Ảnh cho câu ${attempt.index + 1}` : stimulus.visualDescription ?? 'Đồ họa của nhóm câu'} />}
+          <fieldset disabled={guarded} className="min-w-0">
+            <legend className="mb-4 max-w-full break-words text-lg leading-relaxed font-semibold" lang={hideText ? 'vi' : 'en'}>
+              {hideText ? `Câu ${attempt.index + 1}` : q.stem}
+            </legend>
+            {!q.roleTask && q.targetSpan && <p className="mb-4 w-fit rounded-md bg-tint px-2 py-1 font-semibold" lang="en">{q.targetSpan}</p>}
+            {q.roleTask ? <div className="grid gap-3 sm:grid-cols-2">{q.roleTask.spans.map(span => <label key={span.id}
+              className="rounded-lg bg-tint p-3 text-sm font-semibold"><span lang="en">{span.text}</span>
+              <select className={`${inputStyle} mt-1`}
+                value={attempt.spanSelections[q.id]?.[span.id] ?? ''}
+                onChange={event => void act({ type: 'select-span', questionId: q.id, spanId: span.id, role: event.target.value })}>
+                <option disabled value="">Chọn vai trò</option>
+                {q.roleTask!.roles.map(role => <option value={role.id} key={role.id}>{role.text}</option>)}
+              </select>
+            </label>)}</div> : <div className="grid gap-2">
+              {q.options.map(option => <label key={option.id}
+                className={`flex min-h-12 min-w-0 items-center gap-3 rounded-lg border px-3 py-2.5 ${selected === option.id ? 'border-brand bg-tint' : 'border-line hover:bg-canvas'}`}>
+                <input type="radio" name={`option-${q.id}`} checked={selected === option.id}
+                  onChange={() => void act({ type: 'select', questionId: q.id, optionId: option.id })}
+                  className="size-4 shrink-0 accent-brand-solid" />
+                <span className="shrink-0 text-sm font-bold">{option.id}.</span>
+                {!hideText && <span className="min-w-0 break-words">{option.text}</span>}
+              </label>)}
+            </div>}
+          </fieldset>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {!test && <button className={primary} disabled={guarded || !answered} onClick={() => void check()}>{attempt.results[q.id] ? 'Thử lại' : 'Kiểm tra'}</button>}
+            <button className={secondary} disabled={guarded} aria-pressed={attempt.flags.includes(q.id)} onClick={() => void act({ type: 'flag', questionId: q.id })}>
+              <Flag size={16} aria-hidden="true" /> Đánh dấu
+            </button>
+          </div>
+        </section>
+        {evaluation && <Explanation q={q} grade={evaluation} />}
+      </div>
+    </div>
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+      <button className={secondary} disabled={guarded || attempt.index === minIndex} onClick={() => void act({ type: 'move', index: attempt.index - 1 })}><ArrowLeft size={16} aria-hidden="true" />Câu trước</button>
+      <button className={secondary} disabled={guarded || attempt.index + 1 === maxIndex} onClick={() => void act({ type: 'move', index: attempt.index + 1 })}>Câu tiếp<ArrowRight size={16} aria-hidden="true" /></button>
+    </div>
+    <section className={`${card} mt-4 p-4`} aria-label="Phiếu trả lời">
+      <h2 className="mb-3 font-semibold">Phiếu trả lời</h2>
+      <div className="flex flex-wrap gap-2">{attempt.questions.slice(minIndex, maxIndex).map((item, offset) => {
+        const i = offset + minIndex;
+        return <button key={item.id}
+        className={`min-h-11 min-w-11 rounded-lg border border-line p-2 text-sm font-semibold ${attempt.index === i ? 'bg-brand-solid text-white' : isAnswered(attempt, item.id) ? 'bg-tint text-brand' : ''}`}
+        aria-current={attempt.index === i ? 'step' : undefined}
+        aria-label={`Câu ${i + 1}, ${isAnswered(attempt, item.id) ? 'đã trả lời' : 'bỏ trống'}${attempt.flags.includes(item.id) ? ', đánh dấu' : ''}`}
+        disabled={guarded} onClick={() => void act({ type: 'move', index: i })}>{i + 1}{attempt.flags.includes(item.id) ? ' ⚑' : ''}</button>;
+      })}</div>
+      <button className="mt-3 min-h-11 text-sm font-semibold text-bad hover:underline" disabled={busy} onClick={() => setDialog('abandon')}>Hủy phiên</button>
+    </section>
+    {dialog && <Confirm title={dialog === 'submit' ? 'Nộp bài' : 'Hủy phiên học'}
+      confirm={dialog === 'submit' ? 'Xác nhận nộp' : 'Xác nhận hủy'} onClose={() => setDialog(undefined)} onConfirm={() => {
+        setDialog(undefined);
+        if (dialog === 'submit') void submit();
+        else void act({ type: 'abandon' });
+      }}>{dialog === 'submit' ? `Còn ${unanswered} câu chưa trả lời.` : 'Phiên sẽ kết thúc và không được tính là một bài đã nộp.'}</Confirm>}
+  </>;
+}
+
+export function Session() {
+  const { sessionId } = useParams();
+  const attempt = useLiveQuery(() => db.attempts.get(sessionId ?? '').then(a => a ?? null), [sessionId]);
+  if (attempt === undefined) return <p role="status">Đang khôi phục phiên…</p>;
+  if (!attempt || (!authoring && attempt.draft) || attempt.status === 'abandoned') return <Empty title="Không tìm thấy phiên đang hoạt động"><Link className={secondary} to="/practice">Về luyện tập</Link></Empty>;
+  if (attempt.status === 'interrupted') return <Empty title="Phiên thi bị gián đoạn"><Link className={secondary} to="/mocks">Về thư viện đề</Link></Empty>;
+  if (attempt.status === 'completed') return <Empty title="Phiên đã nộp"><Link className={primary} to={`/results/${attempt.id}`}>Mở kết quả</Link></Empty>;
+  return <Player key={attempt.id} attempt={attempt} />;
+}
+
+export function Results() {
+  const { attemptId } = useParams();
+  const [search] = useSearchParams();
+  const attempt = useLiveQuery(() => db.attempts.get(attemptId ?? '').then(a => a ?? null), [attemptId]);
+  const [filter, setFilter] = useState('all');
+  if (attempt === undefined) return <p role="status">Đang tải kết quả…</p>;
+  if (!attempt || attempt.status !== 'completed' || (!authoring && attempt.draft)) return <Empty title="Chưa có kết quả cho phiên này"><Link className={secondary} to="/progress">Mở lịch sử</Link></Empty>;
+  const all = Object.values(attempt.results);
+  const correct = all.filter(r => r.correct).length;
+  const unanswered = all.filter(r => !hasResponse(r)).length;
+  const structureScore = all.some(r => r.score !== undefined)
+    ? all.reduce((sum, result) => sum + (result.score ?? Number(result.correct)), 0) : undefined;
+  return <>
+    <PageHeader title="Kết quả buổi học" description={attempt.draft ? 'Kết quả bản nháp chỉ dùng trong biên tập.' : 'Điểm thô của phiên.'} />
+    {attempt.integrityWarning && <p role="status" className="mb-3 font-semibold text-warn">Phát hiện thay đổi đồng hồ trong phiên.</p>}
+    <div className={`${card} mb-5 grid gap-3 p-5 sm:grid-cols-3`}>
+      <p><strong className="block text-2xl">{correct}/{all.length}</strong> Đúng</p>
+      <p><strong className="block text-2xl">{all.length - correct - unanswered}</strong> Sai</p>
+      <p><strong className="block text-2xl">{unanswered}</strong> Bỏ trống</p>
+    </div>
+    {structureScore !== undefined && <p className="mb-5 text-sm text-muted">Điểm cấu trúc theo từng cụm {structureScore.toLocaleString('vi-VN')}/{all.length}</p>}
+    {attempt.exam && <section className={`${card} mb-5 space-y-2 p-5`}>
+      <h2 className="font-bold">Điểm thô theo phần và Part</h2>
+      <p>Listening {attempt.questions.slice(0, 100).filter(q => attempt.results[q.id].correct).length}/100</p>
+      <p>Reading {attempt.questions.slice(100).filter(q => attempt.results[q.id].correct).length}/100</p>
+      <ul className="flex flex-wrap gap-4">{[1, 2, 3, 4, 5, 6, 7].map(part => {
+        const items = attempt.questions.filter(q => q.part === part);
+        return <li key={part}>Part {part} · {items.filter(q => attempt.results[q.id].correct).length}/{items.length}</li>;
+      })}</ul>
+    </section>}
+    <label className="mb-4 block max-w-xs text-sm font-semibold">Hiện lời giải
+      <select className={`${inputStyle} mt-1`} value={filter} onChange={e => setFilter(e.target.value)}>
+        <option value="all">Tất cả các câu</option><option value="wrong">Câu chưa đúng</option><option value="flagged">Câu đã đánh dấu</option>
+      </select>
+    </label>
+    <div className="space-y-3">{attempt.questions.map((q, i) => {
+      const grade = attempt.results[q.id];
+      if (!grade || (filter === 'wrong' && grade.correct) || (filter === 'flagged' && !attempt.flags.includes(q.id))) return null;
+      return <details key={q.id} className={`${card} p-4`} open={search.get('question') === q.id}>
+        <summary className="min-h-11 py-2 font-semibold"><span className="text-muted">Câu {i + 1} · </span><span lang="en">{q.stem}</span></summary>
+        <div className="grid gap-3">
+          <Passage stimulus={q.stimulusId ? attempt.stimuli[q.stimulusId] : undefined} evidence={grade.answer.evidence} />
+          <Explanation q={q} grade={grade} />
+        </div>
+      </details>;
+    })}</div>
+  </>;
+}

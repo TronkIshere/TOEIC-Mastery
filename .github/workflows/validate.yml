@@ -1,0 +1,29 @@
+name: Validate application
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint && npm run typecheck && npm test
+      - run: npm run build && npm run audit:dist
+        env:
+          VITE_BASE_PATH: /${{ github.event.repository.name }}/
+      - run: npx playwright install --with-deps chromium firefox
+      - run: npm run test:e2e
+        env:
+          TOEIC_E2E_PUBLIC: '1'

@@ -1,0 +1,210 @@
+import { useEffect, useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Bookmark, Check, ChevronRight, Search } from 'lucide-react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { fold, loadLesson, loadVocab } from './content';
+import type { Block, Catalog, Node } from './content';
+import { db, recordLesson, recordLexeme } from './storage';
+import { card, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary, useResource } from './ui';
+
+type Props = { catalog: Catalog; nodes: Node[] };
+const tenseLabels = ['Đơn', 'Tiếp diễn', 'Hoàn thành', 'Hoàn thành tiếp diễn'];
+const times = ['Hiện tại', 'Quá khứ', 'Tương lai'];
+const timelineNotes = [
+  'Thói quen, sự thật và quy trình trong thời gian hiện tại.',
+  'Việc đang diễn ra hoặc mang tính tạm thời ở mốc hiện tại.',
+  'Sự việc trước hiện tại có kết quả hoặc liên hệ ở hiện tại.',
+  'Quá trình bắt đầu trước hiện tại và kéo dài hoặc còn dấu vết.',
+  'Sự kiện, trạng thái hoặc thói quen trong một khoảng quá khứ.',
+  'Hành động đang diễn ra tại một mốc trong quá khứ.',
+  'Sự việc xảy ra trước một mốc hoặc sự kiện quá khứ khác.',
+  'Quá trình diễn ra cho đến một mốc trong quá khứ.',
+  'Dự đoán, quyết định hoặc cam kết về tương lai.',
+  'Hành động sẽ đang diễn ra tại một mốc tương lai.',
+  'Hành động hoàn tất trước hoặc tới một mốc tương lai.',
+  'Thời lượng của một quá trình tính tới một mốc tương lai.',
+];
+
+function TenseTimeline({ tenses, selected }: { tenses: Node[]; selected?: string }) {
+  const index = tenses.findIndex(node => node.id === selected);
+  const [compare, setCompare] = useState('');
+  return <section className={`${card} mb-6 p-4 sm:p-6`}>
+    <h2 className="mb-3 text-lg font-bold">Dòng thời gian của 12 thì</h2>
+    <div className="grid gap-3 sm:grid-cols-3">{times.map((time, group) =>
+      <div key={time} className="rounded-lg bg-canvas p-2"><h3 className="px-2 py-1 font-semibold">{time}</h3>
+        {tenses.slice(group * 4, group * 4 + 4).map((node, aspect) =>
+          <Link key={node.id} to={`/learn/${node.id}`} aria-current={selected === node.id ? 'page' : undefined}
+            className={`block min-h-11 rounded px-2 py-2.5 text-sm ${selected === node.id ? 'bg-tint font-semibold text-brand' : 'hover:bg-panel'}`}>
+            {node.code} {tenseLabels[aspect]}
+          </Link>)}
+      </div>)}
+    </div>
+    {index >= 0 && <div className="mt-4">
+      <div aria-hidden="true" className="relative my-3 grid grid-cols-3 items-center before:absolute before:inset-x-[15%] before:h-0.5 before:bg-line">
+        {times.map((time, i) => <span key={time} className={`relative mx-auto size-3 rounded-full ${i === Math.floor(index / 4) ? 'animate-pulse bg-brand motion-reduce:animate-none' : 'bg-muted'}`} />)}
+      </div>
+      <p className="text-sm">{timelineNotes[index]}</p>
+      <label className="mt-3 block text-sm font-medium">So sánh với
+        <select className={`${inputStyle} mt-1`} value={compare} onChange={e => setCompare(e.target.value)}>
+          <option value="">Chọn một thì khác</option>
+          {tenses.filter(n => n.id !== selected).map(n => <option value={n.id} key={n.id}>{n.title}</option>)}
+        </select>
+      </label>
+      {compare && compare !== selected && <p className="mt-2 text-sm text-muted">{timelineNotes[tenses.findIndex(n => n.id === compare)]}</p>}
+    </div>}
+  </section>;
+}
+
+function TheoryBlock({ block, title }: { block: Block; title: string }) {
+  if (block.kind === 'paragraph') return <p className="max-w-prose whitespace-pre-line leading-relaxed">{block.text}</p>;
+  const [head, ...rows] = block.rows;
+  return head && <div className="max-w-full overflow-x-auto rounded-lg border border-line" tabIndex={0}>
+    <table className="w-full border-collapse text-left text-sm">
+      <caption className="sr-only">Bảng tham khảo trong {title}</caption>
+      <thead className="bg-tint"><tr>{head.map((cell, i) => <th scope="col" className="min-w-32 p-3" key={i}>{cell}</th>)}</tr></thead>
+      <tbody className="divide-y divide-line">{rows.map((row, i) => <tr key={i}>
+        {row.map((cell, j) => <td key={j} className="p-3 align-top break-words">{cell}</td>)}
+      </tr>)}</tbody>
+    </table>
+  </div>;
+}
+
+function CurriculumTree({ nodes, current, query }: { nodes: Node[]; current?: Node; query: string }) {
+  const search = fold(query);
+  const matches = search ? nodes.filter(n => fold(n.title).includes(search)) : [];
+  const selectedChapter = current?.level === 3 ? current.parentId : current?.id;
+  const selectedPart = nodes.find(n => n.id === selectedChapter)?.parentId ?? current?.id;
+  const nodeLink = (n: Node) => <Link to={`/learn/${n.id}`} aria-current={current?.id === n.id ? 'page' : undefined}
+    className={`block min-h-10 rounded px-2 py-2 text-sm hover:bg-tint ${current?.id === n.id ? 'font-semibold text-brand' : ''}`}>{n.title}</Link>;
+  return <nav className={`${card} p-3`} aria-label="Cây giáo trình">
+    {search ? matches.length ? <ul className="max-h-112 overflow-auto">{matches.map(n => <li key={n.id}>{nodeLink(n)}</li>)}</ul>
+      : <p className="p-2 text-sm text-muted">Không tìm thấy mục phù hợp.</p>
+      : nodes.filter(n => n.level === 1).map((part, i) => <details key={part.id} open={selectedPart === part.id || (!current && i === 1)}>
+        <summary className="rounded px-2 py-2.5 text-sm font-bold hover:bg-canvas">{part.title}</summary>
+        <ul className="ml-3 border-l border-line pl-2">{nodes.filter(n => n.parentId === part.id).map(chapter => {
+          const children = nodes.filter(n => n.parentId === chapter.id);
+          return <li key={chapter.id}>{children.length ? <details open={selectedChapter === chapter.id}>
+            <summary className="rounded px-2 py-2.5 text-sm hover:bg-canvas">{chapter.title}</summary>
+            <ul className="ml-2 border-l border-line pl-2"><li><Link className="block min-h-10 px-2 py-2 text-sm text-brand" to={`/learn/${chapter.id}`}>Mở chương</Link></li>
+              {children.map(n => <li key={n.id}>{nodeLink(n)}</li>)}
+            </ul>
+          </details> : nodeLink(chapter)}</li>;
+        })}</ul>
+      </details>)}
+  </nav>;
+}
+
+function Lesson({ catalog, nodes, node }: Props & { node: Node }) {
+  const blocks = useResource(node.id, () => loadLesson(catalog.version, node.id));
+  const state = useLiveQuery(() => db.lessons.get(node.id).catch(() => undefined), [node.id]);
+  const [error, setError] = useState<unknown>();
+  useEffect(() => { recordLesson(node.id).catch(setError); }, [node.id]);
+  const parent = nodes.find(n => n.id === node.parentId);
+  const children = nodes.filter(n => n.parentId === node.id);
+  const tenses = nodes.filter(n => /^3\.(?:[1-9]|1[0-2])$/.test(n.code ?? ''));
+  const skill = catalog.skills.find(s => s.nodeIds[0] === node.id) ?? catalog.skills.find(s => s.nodeIds.includes(node.id));
+  const structureSkill = catalog.skills.find(s => s.kind === 'structure' && s.nodeIds.includes(node.id));
+  const structureUrl = `/structure?${structureSkill ? `skill=${structureSkill.id}` : ''}`;
+  return <article className="min-w-0">
+    <div className="mb-3 flex flex-wrap items-center gap-2 text-sm text-muted">
+      <Link className="text-brand hover:underline" to="/learn">Giáo trình</Link>
+      {parent && <><ChevronRight size={14} aria-hidden="true" /><Link className="text-brand hover:underline" to={`/learn/${parent.id}`}>{parent.title}</Link></>}
+    </div>
+    <PageHeader title={node.title}>
+      <button className={secondary} aria-pressed={state?.bookmarked ?? false} onClick={() => recordLesson(node.id, { bookmarked: !state?.bookmarked }).catch(setError)}>
+        <Bookmark size={16} aria-hidden="true" /> Đánh dấu
+      </button>
+    </PageHeader>
+    {error ? <ErrorNotice error={error} /> : null}
+    {(node.code === '3' || tenses.some(n => n.id === node.id)) && <TenseTimeline tenses={tenses} selected={node.id} />}
+    <section className={`${card} space-y-4 p-5 sm:p-6`} aria-label="Nội dung lý thuyết">
+      {blocks.error ? <ErrorNotice error={blocks.error} retry={blocks.retry} /> : !blocks.value
+        ? <p role="status">Đang tải bài học…</p>
+        : blocks.value.length ? blocks.value.map(b => <TheoryBlock key={b.id} block={b} title={node.title} />)
+          : <p className="text-muted">Chọn một mục bên dưới để đọc nội dung.</p>}
+    </section>
+    <div className="mt-4 flex flex-wrap gap-2">
+      <button className={secondary} aria-pressed={state?.completed ?? false} onClick={() => recordLesson(node.id, { completed: !state?.completed }).catch(setError)}>
+        <Check size={16} aria-hidden="true" /> {state?.completed ? 'Đã học xong' : 'Đánh dấu đã học'}
+      </button>
+      {skill && <><Link className={primary} to={`/practice?skill=${skill.id}`}>Luyện áp dụng</Link>
+        <Link className={secondary} to={`/tests?skill=${skill.id}`}>Kiểm tra vận dụng</Link></>}
+      {(structureSkill || node.code?.startsWith('4') || node.code === '14F.1') && <>
+        <Link className={secondary} to={`${structureUrl}&mode=structure-study`}>Học cấu trúc</Link>
+        <Link className={secondary} to={`${structureUrl}&mode=structure-test`}>Kiểm tra cấu trúc</Link>
+      </>}
+      {catalog.vocabNodes.includes(node.id) && <Link className={secondary} to={`/vocabulary?node=${node.id}`}>Ôn từ vựng</Link>}
+    </div>
+    {!!children.length && <ul className="mt-6 grid gap-2 sm:grid-cols-2">{children.map(n =>
+      <li key={n.id}><Link className={`${card} block p-3 text-brand hover:underline`} to={`/learn/${n.id}`}>{n.title}</Link></li>)}</ul>}
+  </article>;
+}
+
+export function Learn(props: Props) {
+  const { nodeId } = useParams();
+  const [params, setParams] = useSearchParams();
+  const node = props.nodes.find(n => n.id === nodeId || n.code === nodeId);
+  const q = params.get('q') ?? '';
+  if (!props.nodes.length) return <><PageHeader title="Học theo chương" /><Empty title="Chưa có giáo trình phát hành" /></>;
+  return <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[16rem_minmax(0,1fr)]">
+    <div className="min-w-0">
+      <label className="relative mb-3 block"><span className="sr-only">Tìm trong giáo trình</span>
+        <Search className="absolute top-3.5 left-3 text-muted" size={16} aria-hidden="true" />
+        <input className={`${inputStyle} pl-9 text-sm`} type="search" value={q} onChange={e => setParams(e.target.value ? { q: e.target.value } : {}, { replace: true })} placeholder="Mã hoặc tên chương" />
+      </label>
+      <CurriculumTree key={node?.id ?? 'root'} nodes={props.nodes} current={node} query={q} />
+    </div>
+    {node ? <Lesson key={node.id} {...props} node={node} /> : nodeId
+      ? <Empty title="Không tìm thấy mục này"><Link className={secondary} to="/learn">Về giáo trình</Link></Empty>
+      : <section><PageHeader title="Học theo chương" description="Giáo trình theo mã mục và thứ tự từ tài liệu Word." />
+        <div className="grid gap-3">{props.nodes.filter(n => n.level === 1).map(n =>
+          <Link key={n.id} className={`${card} p-5 font-semibold hover:border-brand`} to={`/learn/${n.id}`}>{n.title}</Link>)}</div>
+      </section>}
+  </div>;
+}
+
+export function Vocabulary({ catalog, nodes }: Props) {
+  const [params, setParams] = useSearchParams();
+  const chapters = nodes.filter(n => catalog.vocabNodes.includes(n.id));
+  const id = chapters.find(n => n.id === params.get('node'))?.id ?? chapters[0]?.id;
+  const list = useResource(id ?? '', () => id ? loadVocab(catalog.version, id) : Promise.resolve([]));
+  const states = useLiveQuery(() => db.lexemes.toArray().catch(() => [])) ?? [];
+  const due = new Set(states.filter(s => s.dueAt <= Date.now()).map(s => s.id));
+  const [query, setQuery] = useState('');
+  const [dueOnly, setDueOnly] = useState(false);
+  const [limit, setLimit] = useState(24);
+  const [error, setError] = useState<unknown>();
+  const found = (list.value ?? []).filter(s => (!dueOnly || due.has(s.id)) && fold(`${s.term} ${s.meaningVi} ${s.example}`).includes(fold(query)));
+  return <>
+    <PageHeader title="Ngân hàng từ vựng" description="Tra theo chủ đề, tự nhớ nghĩa và lên lịch ôn lại." />
+    {!id ? <Empty title="Chưa có bộ từ vựng phát hành" /> : <>
+      <div className={`${card} mb-5 grid items-end gap-4 p-4 md:grid-cols-2`}>
+        <label className="text-sm font-semibold">Chủ đề
+          <select className={`${inputStyle} mt-1`} value={id} onChange={e => { setParams({ node: e.target.value }); setLimit(24); }}>
+            {chapters.map(n => <option key={n.id} value={n.id}>{n.title}</option>)}
+          </select></label>
+        <label className="text-sm font-semibold">Tìm từ hoặc nghĩa
+          <input className={`${inputStyle} mt-1`} value={query} onChange={e => { setQuery(e.target.value); setLimit(24); }} />
+        </label>
+        <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={dueOnly} onChange={e => setDueOnly(e.target.checked)} /> Chỉ hiện thẻ đến hạn</label>
+      </div>
+      {error ? <ErrorNotice error={error} /> : null}
+      {list.error ? <ErrorNotice error={list.error} retry={list.retry} /> : !list.value
+        ? <p role="status">Đang tải từ vựng…</p>
+        : !found.length ? <Empty title="Không có thẻ phù hợp" /> : <>
+          <p className="mb-3 text-sm text-muted" aria-live="polite">{found.length} mục trong bộ lọc</p>
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{found.slice(0, limit).map(s =>
+            <details key={s.id} className={`${card} p-4`}>
+              <summary className="min-h-11 font-bold text-brand"><span lang="en">{s.term}</span></summary>
+              <p className="font-semibold">{s.meaningVi}</p><p className="mt-1 text-sm text-muted" lang="en">{s.example}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button className={secondary} onClick={() => recordLexeme(s.id, false).catch(setError)}>Cần ôn</button>
+                <button className={primary} onClick={() => recordLexeme(s.id, true).catch(setError)}>Đã nhớ</button>
+              </div>
+              {states.find(x => x.id === s.id) && <p className="mt-2 text-xs text-muted">Ôn tiếp {new Date(states.find(x => x.id === s.id)!.dueAt).toLocaleDateString('vi-VN')}</p>}
+            </details>)}</div>
+          {found.length > limit && <button className={`${secondary} mt-4`} onClick={() => setLimit(n => n + 24)}>Hiện thêm</button>}
+        </>}
+    </>}
+  </>;
+}

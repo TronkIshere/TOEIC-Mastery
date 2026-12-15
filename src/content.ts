@@ -1,0 +1,172 @@
+import { z } from 'zod';
+
+declare const __AUTHORING__: boolean;
+export const authoring = __AUTHORING__;
+
+const safeKey = z.string().regex(/^[a-z0-9][a-z0-9-]*$/);
+const pool = z.enum(['practice', 'topic-test']);
+const skillSchema = z.object({
+  id: safeKey, title: z.string(), kind: z.string(), nodeIds: z.array(safeKey),
+  approved: z.number().int().nonnegative(), target: z.number().int().positive(),
+  draftPractice: z.number().int().nonnegative(), draftTest: z.number().int().nonnegative(),
+  families: z.number().int().nonnegative(),
+});
+const catalog = z.object({
+  version: safeKey, status: z.enum(['draft', 'published']), skills: z.array(skillSchema),
+  mocks: z.array(z.object({
+    id: safeKey, number: z.number().int().positive(), ready: z.boolean(), candidateRecords: z.number(),
+  })),
+  vocabNodes: z.array(safeKey),
+});
+const node = z.object({
+  id: safeKey, level: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  title: z.string(), code: z.string().nullable(), parentId: safeKey.nullable(),
+  ordinal: z.number(), assessmentPolicy: z.enum(['learn-only', 'container', 'assessment']),
+});
+const block = z.discriminatedUnion('kind', [
+  z.object({ id: safeKey, kind: z.literal('paragraph'), text: z.string() }),
+  z.object({ id: safeKey, kind: z.literal('table'), rows: z.array(z.array(z.string())) }),
+]);
+const sense = z.object({
+  id: safeKey, term: z.string(), meaningVi: z.string(), example: z.string(),
+  sourceNodeId: safeKey, chapterCodes: z.array(z.string()),
+});
+const option = z.object({ id: z.string().min(1), text: z.string().min(1) });
+export const questionSchema = z.object({
+  id: safeKey, revision: z.number().int().positive(), skill: safeKey, family: z.string().min(1),
+  nodeIds: z.array(safeKey), pool, status: z.enum(['draft', 'published']),
+  type: z.enum(['mcq', 'toeic-mcq', 'pattern', 'span-role', 'lexical-recall',
+    'form-recall', 'semantic-classification', 'sound-study-text']),
+  stem: z.string().min(1), options: z.array(option).min(2).max(4),
+  part: z.number().int().min(1).max(7).optional(), stimulusId: safeKey.optional(),
+  sentence: z.string().optional(), targetSpan: z.string().optional(),
+  roleTask: z.object({ spans: z.array(option).min(2), roles: z.array(option).min(2) }).optional(),
+}).refine(q => new Set(q.options.map(o => o.id)).size === q.options.length
+  && (!q.roleTask || (q.type === 'span-role'
+    && new Set(q.roleTask.spans.map(o => o.id)).size === q.roleTask.spans.length
+    && new Set(q.roleTask.roles.map(o => o.id)).size === q.roleTask.roles.length)));
+const document = z.object({ id: z.string(), title: z.string(), text: z.string() });
+const localMedia = z.string().regex(/^media\/[a-z0-9][a-z0-9/_-]*\.(mp3|webp|jpg|png)$/);
+export const stimulusSchema = z.object({
+  id: safeKey, kind: z.string(), documents: z.array(document).optional(),
+  visual: localMedia.optional(), visualDescription: z.string().optional(), audio: localMedia.optional(),
+});
+const pack = z.object({ questions: z.array(questionSchema), stimuli: z.record(z.string(), stimulusSchema) });
+export const answerSchema = z.object({
+  answerId: z.string(), rationale: z.record(z.string(), z.string()),
+  correctReasonVi: z.string(), ruleVi: z.string(), recognitionTipVi: z.string(), evidence: z.string(),
+  sentenceTranslationVi: z.string().optional(), errorCode: z.string().optional(),
+  contrastVi: z.string().optional(), transcript: z.array(z.object({ speaker: z.string(), text: z.string() })).optional(),
+  spanRubrics: z.array(z.record(z.string(), z.string())).min(1).optional(),
+});
+const answerPack = z.record(safeKey, answerSchema);
+const media = z.object({
+  path: localMedia, sha256: z.string().regex(/^[a-f0-9]{64}$/), bytes: z.number().int().positive(),
+  mime: z.enum(['audio/mpeg', 'image/webp', 'image/jpeg', 'image/png']),
+});
+const cue = z.object({
+  questionId: safeKey, startMs: z.number().int().nonnegative(), endMs: z.number().int().positive(),
+});
+const examSchema = pack.extend({
+  id: safeKey, listeningMs: z.number().int().min(2_550_000).max(2_850_000),
+  readingMs: z.literal(4_500_000), assets: z.array(media).min(8),
+  audioPath: localMedia, samplePath: localMedia, cues: z.array(cue).min(1),
+}).superRefine((exam, ctx) => {
+  const blueprint = [6, 25, 39, 30, 30, 16, 54];
+  const assets = new Map(exam.assets.map(a => [a.path, a]));
+  const ids = new Set(exam.questions.map(q => q.id));
+  let cursor = 0;
+  const order = blueprint.flatMap((count, index) => Array<number>(count).fill(index + 1));
+  const cueQuestions = new Set(exam.cues.map(c => c.questionId));
+  if (ids.size !== 200 || exam.questions.length !== 200 || exam.questions.some((q, index) =>
+    q.part !== order[index] || q.status !== 'published' || q.type !== 'toeic-mcq'
+    || q.options.length !== (q.part === 2 ? 3 : 4)
+    || (q.part !== 5 && (!q.stimulusId || !exam.stimuli[q.stimulusId]))
+    || (q.part === 1 && (!exam.stimuli[q.stimulusId!]?.visual || !cueQuestions.has(q.id)))
+    || (q.stimulusId && exam.stimuli[q.stimulusId]?.visual && !assets.has(exam.stimuli[q.stimulusId].visual!)))) {
+    ctx.addIssue({ code: 'custom', message: 'Đề thi không khớp cấu trúc 200 câu.' });
+  }
+  if (exam.cues.some(c => {
+    const invalid = c.startMs < cursor || c.endMs <= c.startMs
+      || exam.questions.findIndex(q => q.id === c.questionId) < 0
+      || exam.questions.findIndex(q => q.id === c.questionId) >= 100;
+    cursor = c.endMs;
+    return invalid;
+  }) || cursor > exam.listeningMs || exam.audioPath === exam.samplePath
+    || assets.get(exam.audioPath)?.mime !== 'audio/mpeg' || assets.get(exam.samplePath)?.mime !== 'audio/mpeg'
+    || assets.size !== exam.assets.length || exam.assets.reduce((sum, a) => sum + a.bytes, 0) > 40_000_000) {
+    ctx.addIssue({ code: 'custom', message: 'Lịch phát hoặc tệp nghe không hợp lệ.' });
+  }
+});
+
+export type Catalog = z.infer<typeof catalog>;
+export type Skill = z.infer<typeof skillSchema>;
+export type Node = z.infer<typeof node>;
+export type Block = z.infer<typeof block>;
+export type Sense = z.infer<typeof sense>;
+export type Pool = z.infer<typeof pool>;
+export type Question = z.infer<typeof questionSchema>;
+export type Stimulus = z.infer<typeof stimulusSchema>;
+export type Answer = z.infer<typeof answerSchema>;
+export type ExamPack = z.infer<typeof examSchema>;
+
+export const emptyCatalog: Catalog = {
+  version: 'unreleased', status: 'published', skills: [], mocks: [], vocabNodes: [],
+};
+
+const cache = new Map<string, Promise<unknown>>();
+
+export function assetUrl(path: string) {
+  return `${import.meta.env.BASE_URL}${path}`;
+}
+
+async function load<S extends z.ZodType>(path: string, schema: S): Promise<z.output<S>> {
+  if (!cache.has(path)) {
+    cache.set(path, fetch(assetUrl(`content/${path}`)).then(async response => {
+      if (!response.ok) throw new Error(`Không tải được nội dung (${response.status}).`);
+      return schema.parse(await response.json());
+    }).catch(error => {
+      cache.delete(path);
+      throw error;
+    }));
+  }
+  return cache.get(path) as Promise<z.output<S>>;
+}
+
+export async function loadCatalog(): Promise<Catalog> {
+  try {
+    const result = await load('manifest.json', catalog);
+    if ((result.status === 'draft') !== authoring) throw new Error('Kênh nội dung không phù hợp.');
+    return result;
+  } catch (error) {
+    if (!authoring && import.meta.env.VITE_REQUIRE_RELEASE !== 'true') return emptyCatalog;
+    throw error;
+  }
+}
+
+export const loadNodes = (version: string) => load(`releases/${safeKey.parse(version)}/curriculum.json`, z.array(node));
+export const loadLesson = (version: string, id: string) => load(`releases/${safeKey.parse(version)}/lessons/${safeKey.parse(id)}.json`, z.array(block));
+export const loadVocab = (version: string, id: string) => load(`releases/${safeKey.parse(version)}/vocab/${safeKey.parse(id)}.json`, z.array(sense));
+export const loadQuestions = (version: string, skill: string) => load(`releases/${safeKey.parse(version)}/questions/${safeKey.parse(skill)}.json`, pack);
+export const loadAnswers = (version: string, skill: string) => load(`releases/${safeKey.parse(version)}/answers/${safeKey.parse(skill)}.json`, answerPack);
+export const loadExam = (version: string, id: string) => load(`releases/${safeKey.parse(version)}/mocks/${safeKey.parse(id)}/exam.json`, examSchema);
+export const loadExamAnswers = (version: string, id: string) => load(`releases/${safeKey.parse(version)}/mocks/${safeKey.parse(id)}/answers.json`, answerPack);
+
+export function fold(text: string) {
+  return text.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/đ/g, 'd').trim();
+}
+
+export function validateAnswer(question: Question, answer: Answer | undefined) {
+  if (!answer || !question.options.some(option => option.id === answer.answerId)
+      || question.options.some(option => !answer.rationale[option.id]?.trim())) {
+    throw new Error(`Không có lời giải hợp lệ cho ${question.id}.`);
+  }
+  if (question.roleTask) {
+    const { roles, spans } = question.roleTask;
+    if (!answer.spanRubrics?.every(rubric => Object.keys(rubric).length === spans.length
+      && spans.every(span => roles.some(role => role.id === rubric[span.id])))) {
+      throw new Error(`Không có bảng chấm cấu trúc hợp lệ cho ${question.id}.`);
+    }
+  }
+  return answer;
+}

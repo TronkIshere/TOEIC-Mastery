@@ -1,0 +1,42 @@
+@import "tailwindcss" source(none);
+@source "./";
+
+@theme {
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-canvas: #f5f7fa;
+  --color-panel: #ffffff;
+  --color-ink: #17212b;
+  --color-muted: #536276;
+  --color-line: #dce3ea;
+  --color-brand: #2456a6;
+  --color-brand-solid: #2456a6;
+  --color-brand-hover: #193f81;
+  --color-tint: #eef4fd;
+  --color-good: #167147;
+  --color-bad: #b42318;
+  --color-warn: #915400;
+  --color-navy: #102c52;
+}
+
+@layer base {
+  :root { color-scheme: light; }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-canvas: #101820;
+    --color-panel: #17212b;
+    --color-ink: #edf1f5;
+    --color-muted: #b5c2d1;
+    --color-line: #344354;
+    --color-brand: #a5c6ff;
+    --color-tint: #1d3553;
+    --color-good: #83dfb0;
+    --color-bad: #ffa5a0;
+    --color-warn: #f0c46d;
+  }
+  :root[data-font="large"] { font-size: 112.5%; }
+  body { min-width: 0; background: var(--color-canvas); color: var(--color-ink); }
+  a, button, summary, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+  button:not(:disabled), summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 3px; }
+  html { scroll-padding-top: 1rem; }
+}

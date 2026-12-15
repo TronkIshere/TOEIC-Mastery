@@ -1,0 +1,53 @@
+name: Publish approved content to GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Require a reviewed release bundle
+        run: |
+          if [ ! -f content/release/manifest.json ]; then
+            echo "::error::An approved release bundle is required to publish to Pages."
+            exit 1
+          fi
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint && npm run typecheck && npm test
+      - run: npm run content:validate
+      - run: sudo apt-get update && sudo apt-get install --yes ffmpeg
+      - run: npm run content:publish
+      - uses: actions/configure-pages@v6
+        id: pages
+      - run: npm run build && npm run audit:dist
+        env:
+          VITE_BASE_PATH: ${{ steps.pages.outputs.base_path && format('{0}/', steps.pages.outputs.base_path) || '/' }}
+          VITE_REQUIRE_RELEASE: 'true'
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deploy

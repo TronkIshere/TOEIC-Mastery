@@ -1,0 +1,261 @@
+"""Validate a prepared release against explicit editorial and media records."""
+
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+from collections import Counter, defaultdict
+from pathlib import Path
+
+KEY = re.compile(r"[a-z0-9][a-z0-9-]*\Z")
+MEDIA = re.compile(r"media/[a-z0-9][a-z0-9/_-]*\.(mp3|webp|jpg|png)\Z")
+EXPECTED_PARTS = [part for part, total in enumerate((6, 25, 39, 30, 30, 16, 54), 1) for _ in range(total)]
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def key(value):
+    require(isinstance(value, str) and KEY.fullmatch(value), f"Invalid stable key: {value!r}")
+    return value
+
+
+def existing(root, path):
+    result = root / path
+    require(result.is_file() and result.resolve().is_relative_to(root.resolve()), f"Missing or unsafe file: {path}")
+    return result
+
+
+def sha256(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def verify_release(root, expected_skill_ids, expected_nodes, publish=False):
+    manifest = read(root / "manifest.json")
+    version = key(manifest["version"])
+    require(manifest["status"] == "published" and not version.startswith("authoring-"), "Release manifest must be published")
+    release = root / "releases" / version
+    rights = read(release / "rights.json")
+    permitted = {
+        record["id"] for record in rights
+        if record["allowedDistribution"] is True and record.get("verifiedBy") and record.get("license")
+        and record.get("author") and record.get("attribution")
+        and record.get("category") in {"original-owner-content", "open-license-allowed"}
+    }
+    approved = {}
+    for line in (root / "review-ledger.jsonl").read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        entry = json.loads(line)
+        item = (entry["itemId"], entry["revision"])
+        require(item not in approved, f"Duplicate approval for {item}")
+        require(entry["status"] == "approved" and entry.get("reviewer") and entry.get("reviewedAt")
+                and entry.get("reviewerRole") in {"owner", "qualified-editor"}
+                and entry.get("sourceRefs") and not entry.get("blockedReasons")
+                and entry.get("rightsId") in permitted and entry.get("semanticKey")
+                and all(entry.get("checks", {}).get(check) == "pass" for check in
+                        ("syntax", "semantics", "option-rationale", "source", "rights", "independence")),
+                f"Editorial approval incomplete: {item}")
+        approved[item] = entry
+
+    nodes = read(release / "curriculum.json")
+    require([(n["id"], n["parentId"], n["title"], n["level"]) for n in nodes] == expected_nodes,
+            "Release curriculum does not match the original Word hierarchy")
+    node_ids = {n["id"] for n in nodes}
+    files = {root / "manifest.json", release / "rights.json", release / "curriculum.json"}
+    media_registry_path = existing(release, "media-manifest.json")
+    files.add(media_registry_path)
+    practice_media = {asset["path"]: asset for asset in read(media_registry_path)}
+    for path, asset in practice_media.items():
+        require(MEDIA.fullmatch(path) and asset.get("rightsId") in permitted
+                and asset.get("reviewStatus") == "approved" and asset.get("reviewedBy"),
+                f"Practice media rights and review required for {path}")
+        file = existing(root, path)
+        require(file.stat().st_size == asset["bytes"] and sha256(file) == asset["sha256"],
+                f"Practice media checksum or size mismatch for {path}")
+        files.add(file)
+    for node in nodes:
+        require(node["assessmentPolicy"] in {"learn-only", "container", "assessment"}, "Missing assessment policy")
+        ident = key(node["id"])
+        require((ident, node["revision"]) in approved, f"Missing approved theory for {ident}")
+        files.add(existing(release, f"lessons/{ident}.json"))
+    for ident in manifest["vocabNodes"]:
+        require(ident in node_ids, f"Vocabulary references unknown chapter {ident}")
+        vocab_path = existing(release, f"vocab/{key(ident)}.json")
+        for sense in read(vocab_path):
+            require((sense["id"], sense["revision"]) in approved, f"Vocabulary sense is unreviewed: {sense['id']}")
+        files.add(vocab_path)
+
+    family_pools = {}
+    semantic_keys = set()
+    item_ids = set()
+    stimulus_pools = {}
+    exact_items = set()
+    downloaded_hashes = {asset["sha256"] for asset in practice_media.values()}
+
+    def verify_item(q, entry, stimulus, effort):
+        ident = key(q["id"])
+        review = approved.get((ident, q["revision"]))
+        require(review and review["semanticKey"] not in semantic_keys and ident not in item_ids,
+                f"{ident}: unresolved editorial approval or reused reasoning")
+        item_ids.add(ident)
+        semantic_keys.add(review["semanticKey"])
+        require(q["status"] == "published" and q["nodeIds"]
+                and set(q["nodeIds"]) <= node_ids and q.get("ruleIds") and q.get("stem", "").strip(),
+                f"{ident}: invalid published question or rule mapping")
+        require(q.get("difficulty") in {"foundation", "standard", "advanced"} and q.get("difficultyVerified") is True,
+                f"{ident}: unverified difficulty")
+        options = q["options"]
+        option_ids = {option["id"] for option in options}
+        require(len(option_ids) == len(options) and 2 <= len(options) <= 4
+                and len({o["text"].strip().casefold() for o in options}) == len(options)
+                and entry["answerId"] in option_ids and set(entry["rationale"]) == option_ids
+                and all(text.strip() for text in entry["rationale"].values())
+                and all(isinstance(entry.get(name), str) and entry[name].strip() for name in
+                        ("correctReasonVi", "ruleVi", "recognitionTipVi", "evidence", "sentenceTranslationVi")),
+                f"{ident}: missing answer, translation, or explanation")
+        if q.get("roleTask"):
+            role_task = q["roleTask"]
+            span_ids = {span["id"] for span in role_task["spans"]}
+            role_ids = {role["id"] for role in role_task["roles"]}
+            rubrics = entry.get("spanRubrics", [])
+            require(q["type"] == "span-role" and len(span_ids) == len(role_task["spans"]) >= 2
+                    and len(role_ids) == len(role_task["roles"]) >= 2 and rubrics
+                    and all(set(rubric) == span_ids and set(rubric.values()) <= role_ids for rubric in rubrics),
+                    f"{ident}: invalid sentence-role rubric")
+        family = q["family"]
+        require(family and family_pools.setdefault(family, effort) == effort, f"{ident}: family leaks between pools")
+        stimulus_key = None
+        if stimulus:
+            stimulus_key = json.dumps({
+                "documents": [" ".join(d["text"].casefold().split()) for d in stimulus.get("documents", [])],
+                "visual": stimulus.get("visual"), "spoken": stimulus.get("transcriptHash"),
+            }, sort_keys=True)
+            require(stimulus_pools.setdefault(stimulus_key, effort) == effort, f"{ident}: stimulus leaks between pools")
+        signature = (
+            " ".join(q["stem"].casefold().split()), tuple(sorted(" ".join(o["text"].casefold().split()) for o in options)),
+            stimulus_key,
+        )
+        require(signature not in exact_items, f"{ident}: exact content duplicate")
+        exact_items.add(signature)
+        if q.get("part", 5) < 5:
+            require(review["checks"].get("media") == "pass" and entry.get("transcript"),
+                    f"{ident}: missing transcript or media review")
+
+    skills = manifest["skills"]
+    require(sorted(s["id"] for s in skills) == sorted(expected_skill_ids), "Required rule groups are missing or duplicated")
+    for skill in skills:
+        ident = key(skill["id"])
+        question_path = existing(release, f"questions/{ident}.json")
+        answers_path = existing(release, f"answers/{ident}.json")
+        files.update((question_path, answers_path))
+        pack, answers = read(question_path), read(answers_path)
+        count = Counter(q["pool"] for q in pack["questions"])
+        require(set(count) == {"practice", "topic-test"} and count["practice"] >= 200 and count["topic-test"] >= 100
+                and len(answers) == len(pack["questions"]) == skill["approved"]
+                and skill["draftPractice"] == skill["draftTest"] == 0,
+                f"{ident}: need at least 200 approved practice and 100 approved holdout questions")
+        for q in pack["questions"]:
+            require(q["skill"] == ident, f"Skill mismatch: {q['id']}")
+            stimulus = pack["stimuli"].get(q.get("stimulusId"))
+            require(not q.get("stimulusId") or stimulus, f"Missing stimulus for {q['id']}")
+            if q.get("part", 5) < 5:
+                require(stimulus and practice_media.get(stimulus.get("audio"), {}).get("mime") == "audio/mpeg",
+                        f"Reviewed practice audio required for {q['id']}")
+            if stimulus and stimulus.get("visual"):
+                require(practice_media.get(stimulus["visual"], {}).get("mime", "").startswith("image/"),
+                        f"Reviewed practice visual required for {q['id']}")
+            if q.get("part") == 1:
+                require(stimulus.get("visual"), f"Reviewed practice photograph required for {q['id']}")
+            verify_item(q, answers[q["id"]], stimulus, q["pool"])
+
+    require(sorted(m["id"] for m in manifest["mocks"]) == [f"mock-{i:02}" for i in range(1, 21)], "Need 20 distinct full mocks")
+    for form in manifest["mocks"]:
+        ident = key(form["id"])
+        require(form["ready"] is True and form["candidateRecords"] == 200, f"{ident} is not ready")
+        exam_path = existing(release, f"mocks/{ident}/exam.json")
+        answers_path = existing(release, f"mocks/{ident}/answers.json")
+        files.update((exam_path, answers_path))
+        exam, answers = read(exam_path), read(answers_path)
+        require(exam["id"] == ident and exam.get("independenceVerified") is True
+                and exam["readingMs"] == 4_500_000 and 2_550_000 <= exam["listeningMs"] <= 2_850_000
+                and [q["part"] for q in exam["questions"]] == EXPECTED_PARTS and len(answers) == 200,
+                f"{ident}: exam structure, timing or independence invalid")
+        assets = {asset["path"]: asset for asset in exam["assets"]}
+        require(len(assets) == len(exam["assets"]), f"{ident}: duplicate asset path")
+        for path, asset in assets.items():
+            require(MEDIA.fullmatch(path) and asset.get("rightsId") in permitted and asset.get("reviewStatus") == "approved"
+                    and asset.get("reviewedBy"), f"{ident}: media rights and review required for {path}")
+            source = existing(root, path)
+            require(source.stat().st_size == asset["bytes"] and sha256(source) == asset["sha256"],
+                    f"{ident}: media checksum or size mismatch for {path}")
+            if path != exam["samplePath"]:
+                require(asset["sha256"] not in downloaded_hashes, f"{ident}: repeated exam asset {path}")
+                downloaded_hashes.add(asset["sha256"])
+            files.add(source)
+        require(exam["samplePath"] != exam["audioPath"]
+                and all(assets.get(path, {}).get("mime") == "audio/mpeg" for path in (exam["audioPath"], exam["samplePath"])),
+                f"{ident}: missing Listening or volume sample")
+        probe = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1",
+             str(root / exam["audioPath"])], check=True, capture_output=True, text=True, timeout=30,
+        )
+        require(abs(float(probe.stdout) * 1000 - exam["listeningMs"]) <= 1000, f"{ident}: recorded length mismatch")
+        grouped = defaultdict(list)
+        for q in exam["questions"]:
+            stimulus = exam["stimuli"].get(q.get("stimulusId"))
+            if q["part"] != 5:
+                require(stimulus, f"{ident}: group missing for {q['id']}")
+                grouped[stimulus["id"]].append(q)
+            require(len(q["options"]) == (3 if q["part"] == 2 else 4), f"Invalid exam option count at {q['id']}")
+            verify_item(q, answers[q["id"]], stimulus, ident)
+        count = Counter()
+        for group_id, questions in grouped.items():
+            stimulus = exam["stimuli"][group_id]
+            part = questions[0]["part"]
+            docs = len(stimulus.get("documents", []))
+            require(all(q["part"] == part for q in questions), f"{group_id}: group spans Parts")
+            if part < 7:
+                require(len(questions) == {1: 1, 2: 1, 3: 3, 4: 3, 6: 4}[part], f"Invalid group size: {group_id}")
+            else:
+                count[docs] += len(questions)
+            if part == 1:
+                photo = stimulus.get("visual")
+                require(assets.get(photo, {}).get("mime", "").startswith("image/"), f"{group_id}: no licensed photo")
+                count["photos"] += 1
+            if part in (3, 4) and stimulus.get("visual") in assets:
+                count["graphics"] += 1
+        require(count[1] == 29 and count[2] == 10 and count[3] == 15
+                and count["graphics"] >= 2 and count["photos"] == 6, f"{ident}: reading sets, photos or graphics missing")
+        cursor = 0
+        shown = set()
+        listening_ids = {q["id"] for q in exam["questions"][:100]}
+        for cue in exam["cues"]:
+            require(cursor <= cue["startMs"] < cue["endMs"] <= exam["listeningMs"] and cue["questionId"] in listening_ids,
+                    f"{ident}: invalid Listening cue")
+            cursor = cue["endMs"]
+            shown.add(cue["questionId"])
+        require(len(shown) >= 54, f"{ident}: too few Listening cue targets")
+
+    require(sum(path.stat().st_size for path in files) <= 740_000_000, "Content exceeds the reserved Pages budget")
+    if publish:
+        target = Path("public/content")
+        receipt = {}
+        # Copy an explicit allowlist only. The source ledger and raw drafts stay outside Pages.
+        for path in sorted(files, key=lambda p: p.name == "manifest.json"):
+            dest = (Path("public") if path.relative_to(root).parts[0] == "media" else target) / path.relative_to(root)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, dest)
+            receipt[dest.relative_to("public").as_posix()] = sha256(dest)
+        receipt_path = Path(".content-audit/release-receipt.json")
+        receipt_path.parent.mkdir(exist_ok=True)
+        receipt_path.write_text(json.dumps(receipt, sort_keys=True), encoding="utf-8")
+    print(f"Release {version}: {len(item_ids)} approved items, 20 verified forms, {len(downloaded_hashes)} checked exam media files.")

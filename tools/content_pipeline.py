@@ -1,0 +1,541 @@
+"""Compile editorial previews, audit source inventories, and block unsafe releases."""
+
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import unicodedata
+import xml.etree.ElementTree as ET
+import zipfile
+from collections import Counter, defaultdict
+from pathlib import Path
+from editorial_part2 import load_replacements, matching_draft_media
+from editorial_visuals import load_visual_replacements, matching_visual_drafts
+from verify_release import sha256, verify_release
+
+ROOT = Path(__file__).resolve().parents[1]
+os.chdir(ROOT)
+CONTENT = Path("content")
+AUDIT = Path(".content-audit")
+PARTS = {1: 6, 2: 25, 3: 39, 4: 30, 5: 30, 6: 16, 7: 54}
+
+
+def read(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def rows(path):
+    return [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def write(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+
+
+def normalized(value):
+    return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
+
+
+def digest(data):
+    return hashlib.sha256(json.dumps(data, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def candidate_near_duplicates(banks, component):
+    """Suggest different-component pairs with similar stems and identical choices."""
+    candidates = []
+    for skill, bank in banks.items():
+        by_choices = defaultdict(list)
+        seen = set()
+        for q in bank:
+            signature = (component(q), q["variantFamilyId"])
+            if signature in seen:
+                continue
+            seen.add(signature)
+            choices = tuple(sorted(normalized(option["text"]) for option in q["options"]))
+            stem = normalized(q["stem"])
+            tokens = re.findall(r"\w+|___", stem)
+            shingles = set(zip(tokens, tokens[1:]))
+            tail = stem.partition("___")[2].strip()
+            core = tail if len(tail.split()) >= 3 else None
+            if shingles:
+                by_choices[choices].append((signature[0], q["id"], shingles, core))
+        for same_choices in by_choices.values():
+            for i, (group, ident, shingles, core) in enumerate(same_choices):
+                for other_group, other, other_shingles, other_core in same_choices[:i]:
+                    if other_group == group:
+                        continue
+                    combined = len(shingles | other_shingles)
+                    similarity = len(shingles & other_shingles) / combined
+                    if similarity >= 0.65 or (core and core == other_core):
+                        candidates.append({"skill": skill, "items": [ident, other], "similarity": round(similarity, 3),
+                                           "sameBlankCompletion": bool(core and core == other_core)})
+    return sorted(candidates, key=lambda pair: -pair["similarity"])
+
+
+def components(groups):
+    """Union family, stimulus and identical question signatures across the entire seed."""
+    parent = {}
+
+    def find(value):
+        root = parent.setdefault(value, value)
+        while root != parent[root]:
+            parent[root] = parent[parent[root]]
+            root = parent[root]
+        return root
+
+    for questions, stimuli in groups:
+        stimulus_hashes = {
+            ident: digest({
+                "part": item["part"],
+                "text": [normalized(d["text"]) for d in item.get("documents", [])],
+                "audio": [normalized(d["text"]) for d in item.get("audioTranscript", [])],
+            })
+            for ident, item in stimuli.items()
+        }
+        for q in questions:
+            root = find("family:" + q["variantFamilyId"])
+            key = q.get("stimulusId")
+            signature = digest([
+                normalized(q["stem"]),
+                sorted(normalized(o["text"]) for o in q["options"]),
+                stimulus_hashes.get(key),
+            ])
+            parent[find("item:" + signature)] = root
+            if key:
+                parent[find("stimulus:" + stimulus_hashes[key])] = root
+    return lambda q: find("family:" + q["variantFamilyId"])
+
+
+def verify_exam(exam):
+    identifier = exam["id"]
+    questions = exam["questions"]
+    stimuli = {s["id"]: s for s in exam["stimuli"]}
+    grouped = defaultdict(list)
+    for q in questions:
+        if q["part"] != 5:
+            grouped[q["stimulusId"]].append(q)
+    if (len(grouped) != len(stimuli) or Counter(q["part"] for q in questions) != PARTS
+            or [q["part"] for q in questions] != sorted(q["part"] for q in questions)
+            or exam["readingSeconds"] != 4500):
+        raise ValueError(f"{identifier}: invalid section blueprint")
+    reading = Counter()
+    for ident, group in grouped.items():
+        stimulus = stimuli[ident]
+        part = stimulus["part"]
+        count = len(group)
+        documents = len(stimulus.get("documents", []))
+        numbers = [q["number"] for q in group]
+        if (any(q["part"] != part for q in group)
+                or numbers != list(range(numbers[0], numbers[0] + count))
+                or (part <= 6 and count != {1: 1, 2: 1, 3: 3, 4: 3, 6: 4}[part])):
+            raise ValueError(f"{identifier}: invalid group {ident}")
+        if part == 7:
+            if documents == 1 and 2 <= count <= 4:
+                reading["single-questions"] += count
+            elif documents in (2, 3) and count == 5:
+                reading[documents] += 1
+            else:
+                raise ValueError(f"{identifier}: invalid reading group {ident}")
+    if reading != {"single-questions": 29, 2: 2, 3: 3}:
+        raise ValueError(f"{identifier}: invalid Part 7 blueprint")
+
+
+def load_seed():
+    manifest = read(CONTENT / "manifest.json")
+    curriculum = read(CONTENT / "source/curriculum.json")
+    blocks = rows(CONTENT / "source/blocks.jsonl")
+    vocab = rows(CONTENT / "source/vocabulary.jsonl")
+    banks = {b["id"]: rows(b["path"]) for b in manifest["buckets"]}
+    practice = {s["id"]: s for s in rows(CONTENT / "stimuli/practice-stimuli.jsonl")}
+    exams = [read(p) for p in sorted((CONTENT / "exams").glob("mock-*.json"))]
+    return manifest, curriculum, blocks, vocab, banks, practice, exams
+
+
+def verify_curriculum(curriculum, blocks):
+    ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+    with zipfile.ZipFile(CONTENT / "source" / curriculum["sourceFile"]) as docx:
+        root = ET.fromstring(docx.read("word/document.xml"))
+    extracted = []
+    parents = {}
+    body = root.find("w:body", ns)
+    for ordinal, element in enumerate(body):
+        style = element.find("w:pPr/w:pStyle", ns)
+        if style is None:
+            continue
+        match = re.fullmatch(r"Heading([123])", style.get("{" + ns["w"] + "}val", ""))
+        if not match:
+            continue
+        level = int(match[1])
+        title = "".join(node.text or "" for node in element.findall(".//w:t", ns)).strip()
+        ident = f"h{ordinal:04}"
+        extracted.append((ident, ordinal, level, parents.get(level - 1), title))
+        parents[level] = ident
+    expected = [(h["id"], h["ordinal"], h["level"], h["parentId"], h["title"]) for h in curriculum["headings"]]
+    if extracted != expected:
+        first = next(((a, b) for a, b in zip(extracted, expected) if a != b), None)
+        raise ValueError(f"Original Word heading hierarchy differs from the seed: {first!r}")
+    ids = {h["id"] for h in curriculum["headings"]}
+    if len(blocks) != 3293 or any(
+        b.get("nodeId") and b["nodeId"] not in ids for b in blocks
+    ):
+        raise ValueError("Invalid source block count or heading reference")
+
+
+def audit(seed):
+    manifest, curriculum, blocks, _, banks, practice, exams = seed
+    all_banks = [q for questions in banks.values() for q in questions]
+    all_mock = [q for exam in exams for q in exam["questions"]]
+    grouped = [(all_banks, practice)] + [
+        (e["questions"], {s["id"]: s for s in e["stimuli"]}) for e in exams
+    ]
+    component = components(grouped)
+    mock_components = defaultdict(set)
+    for e in exams:
+        verify_exam(e)
+        for question in e["questions"]:
+            mock_components[component(question)].add(e["id"])
+    bank_components = defaultdict(set)
+    for q in all_banks:
+        bank_components[component(q)].add(q["pool"])
+    edits = editorial()
+    source_questions = {q["id"]: q for q in all_banks}
+    for ident, edit in edits.items():
+        question = source_questions.get(ident)
+        if question is None or edit.get("originId") != ident or edit.get("status") != "draft" or (
+            edit.get("revision", 0) <= question["revision"]
+        ):
+            raise ValueError(f"Invalid draft revision {ident}")
+        if "options" in edit:
+            option_ids = {option["id"] for option in question["options"]}
+            if (set(edit["options"]) != option_ids or set(edit["rationale"]) != option_ids
+                    or edit.get("answerId") not in option_ids
+                    or len({normalized(text) for text in edit["options"].values()}) != len(option_ids)):
+                raise ValueError(f"Invalid revised options or answer for {ident}")
+    replacements = load_replacements()
+    draft_clips = matching_draft_media(replacements)
+    staged = {q["id"]: (q["family"], q, [{"text": q["prompt"]}, *[
+        {"text": q["options"][option], "optionId": option} for option in ("A", "B", "C")
+    ]]) for q in replacements["items"]}
+    mock_1_visuals = load_visual_replacements()
+    visual_draft_files = matching_visual_drafts(mock_1_visuals)
+    staged_visual_ids = []
+    for group in mock_1_visuals["groups"]:
+        transcript = group["dialogue"] + [{"text": q["prompt"]} for q in group["questions"]]
+        if group["part"] == 1:
+            transcript += [{"text": value} for value in group["questions"][0]["options"].values()]
+        for q in group["questions"]:
+            staged[q["id"]] = (group["family"], q, transcript)
+            staged_visual_ids.append(q["id"])
+    alternate_mock_groups = []
+    for exam in exams:
+        stimuli = {s["id"]: s for s in exam["stimuli"]}
+        questions = []
+        for source in exam["questions"]:
+            if source["id"] not in staged:
+                questions.append(source)
+                continue
+            family, replacement, transcript = staged[source["id"]]
+            question = {**source, "variantFamilyId": family,
+                        "options": [{"id": k, "text": v} for k, v in replacement["options"].items()]}
+            stimulus_id = question["stimulusId"]
+            stimuli[stimulus_id] = {**stimuli[stimulus_id], "audioTranscript": transcript}
+            questions.append(question)
+        alternate_mock_groups.append((questions, stimuli))
+    staged_component = components([(all_banks, practice), *alternate_mock_groups])
+    staged_mock_groups = defaultdict(set)
+    for exam, (questions, _) in zip(exams, alternate_mock_groups, strict=True):
+        for question in questions:
+            staged_mock_groups[staged_component(question)].add(exam["id"])
+    staged_topic_groups = {staged_component(q) for q in all_banks}
+    shared_staged_groups = {group for group, forms in staged_mock_groups.items() if len(forms) > 1 or group in staged_topic_groups}
+    staged_count = sum(
+        staged_component(q) not in shared_staged_groups for group, _ in alternate_mock_groups
+        for q in group if q["id"] in staged
+    )
+    if staged_count != len(staged):
+        raise ValueError("A staged mock replacement is connected to a topic pack or a different mock")
+    report = {
+        "status": "blocked",
+        "requiredTopics": len(banks),
+        "seedRecords": len(all_banks) + len(all_mock),
+        "sourceHeadings": len(curriculum["headings"]),
+        "sourceBlocks": len(blocks),
+        "approvedTopics": 0,
+        "approvedItems": 0,
+        "approvedMockItems": 0,
+        "readyMockForms": 0,
+        "readyMediaAssets": 0,
+        "localDraftTopicRevisions": len(edits),
+        "isolatedMockPart2Drafts": len(replacements["items"]),
+        "isolatedMockVisualDraftItems": len(staged_visual_ids),
+        "checksumMatchedDraftPart2Audio": len(draft_clips),
+        "checksumMatchedMock01VisualAndAudio": len(visual_draft_files),
+        "mockPracticeFamilyOverlap": len(
+            {q["variantFamilyId"] for q in all_banks} & {q["variantFamilyId"] for q in all_mock}
+        ),
+        "mockPracticeComponentOverlap": len(mock_components.keys() & bank_components.keys()),
+        "componentsAcrossMockForms": sum(len(forms) > 1 for forms in mock_components.values()),
+        "componentsAcrossDraftBankPools": sum(len(pools) > 1 for pools in bank_components.values()),
+        "nearDuplicateReview": "pending semantic and editorial review",
+        "topics": [],
+        "mocks": [],
+    }
+    queues = {
+        "status": "draft-worklist",
+        "notes": "Candidate packets remain drafts. Routing uses the seed component graph and does not certify semantic independence.",
+        "topics": [], "mocks": [],
+    }
+    near = candidate_near_duplicates(banks, component)
+    report["nearDuplicateCandidates"] = len(near)
+    by_bucket = {b["id"]: b for b in manifest["buckets"]}
+    for ident, questions in banks.items():
+        bucket = by_bucket[ident]
+        report["topics"].append({
+            "id": ident, "title": bucket["title"], "target": 300,
+            "candidateRecords": len(questions), "approved": 0, "gap": 300,
+            "localRevisions": sum(q["id"] in edits for q in questions),
+            "families": len({q["variantFamilyId"] for q in questions}),
+            "components": len({component(q) for q in questions}),
+            "distinctTextOptions": len({(
+                normalized(q["stem"]), tuple(sorted(normalized(o["text"]) for o in q["options"]))
+            ) for q in questions}),
+        })
+        groups = defaultdict(list)
+        for q in questions:
+            groups[component(q)].append(q)
+        routes = {"practice-review": [], "holdout-review": [], "resolve-overlap": []}
+        for group, items in groups.items():
+            if group in mock_components or len(bank_components[group]) > 1:
+                bucket_name = "resolve-overlap"
+            else:
+                bucket_name = "holdout-review" if bank_components[group] == {"topic-test-draft"} else "practice-review"
+            routes[bucket_name].append({
+                "component": group, "itemIds": [q["id"] for q in items],
+                "promptCandidate": next((q["id"] for q in items if q["id"] in edits), items[0]["id"]),
+            })
+        queues["topics"].append({"id": ident, "target": {"practice": 200, "holdout": 100}, "reviewPackets": routes})
+    for exam in exams:
+        proposed_questions = alternate_mock_groups[len(report["mocks"])][0]
+        replacement_ids = [q["id"] for q in proposed_questions if q["id"] in staged]
+        part2_recordings = [q["id"] for q in proposed_questions if q["id"] in draft_clips]
+        overlapping = [q["id"] for q in proposed_questions if staged_component(q) in shared_staged_groups]
+        report["mocks"].append({
+            "id": exam["id"], "candidateRecords": len(exam["questions"]), "approved": 0, "ready": False,
+            "requiredPhotos": sum(s["kind"] == "photo" for s in exam["stimuli"]),
+            "unrecordedListeningGroups": sum(s["part"] < 5 for s in exam["stimuli"]),
+            "checksumMatchedDraftParts": part2_recordings,
+            "additionalChecksumMatchedDraftMedia": sorted(visual_draft_files) if exam["id"] == "mock-01" else [],
+            "proposedReplacementIds": replacement_ids,
+            "overlappingItemsAfterProposedChanges": len(overlapping),
+            "crossFormComponents": len({
+                component(q) for q in exam["questions"] if len(mock_components[component(q)]) > 1
+            }),
+            "blockers": exam["releaseBlockers"],
+        })
+        queues["mocks"].append({
+            "id": exam["id"], "stillSharedItemIds": overlapping,
+            "stagedQuestionIds": report["mocks"][-1]["proposedReplacementIds"],
+        })
+    write(AUDIT / "content.json", report)
+    write(AUDIT / "near-duplicates.json", near)
+    write(AUDIT / "editorial-worklist.json", queues)
+    lines = [
+        "# Content audit", "",
+        "Release blocked. Seed records retain draft status.", "",
+        f"{len(near)} near-duplicate pairs flagged for manual comparison. Compare near-duplicates.json.", "",
+        f"{len(edits)} local topic revisions and {staged_count} mock replacements remain drafts. "
+        f"{len(draft_clips)} Part 2 clips and {len(visual_draft_files)} Mock 01 photo, graphic and audio files "
+        "match their recorded checksums. See editorial-worklist.json for review routing.", "",
+        "| Topic | Draft records | Families | Connected components | Approved | Gap to 300 |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    for t in report["topics"]:
+        lines.append(f"| {t['id']} | {t['candidateRecords']} | {t['families']} | {t['components']} | 0 | 300 |")
+    lines += ["", "| Mock | Seed questions | Missing approved photos | Seed groups without recordings | Draft media files | Shared items after staged changes | Ready |",
+              "|---|---:|---:|---:|---:|---:|---|"]
+    for e in report["mocks"]:
+        lines.append(f"| {e['id']} | 200 | {e['requiredPhotos']} | {e['unrecordedListeningGroups']} | "
+                     f"{len(e['checksumMatchedDraftParts']) + len(e['additionalChecksumMatchedDraftMedia'])} | "
+                     f"{e['overlappingItemsAfterProposedChanges']} | No |")
+    (AUDIT / "content.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"{report['seedRecords']} drafts. {report['mockPracticeFamilyOverlap']} mock/practice families overlap. "
+          f"{report['componentsAcrossMockForms']} connected components span mock forms. "
+          "0 approved items, 0 ready mock forms, 0 verified assets.")
+    return report, component, mock_components
+
+
+def compile_preview(seed, report, component, mock_components):
+    manifest, curriculum, blocks, vocab, banks, practice, exams = seed
+    version = "authoring-" + digest([curriculum, blocks, vocab, banks, practice, exams, editorial()])[:16]
+    output = Path(".authoring/content")
+    release = output / "releases" / version
+    by_code = {h["code"]: h["id"] for h in curriculum["headings"] if h["code"]}
+    revisions = editorial()
+    glossary = defaultdict(list)
+    for record in vocab:
+        glossary[record["sourceNodeId"]].append(record)
+    by_node = defaultdict(list)
+    for block in blocks:
+        if block["nodeId"] and not block.get("style", "").startswith("Heading") and (
+            block["kind"] == "table" or block.get("text", "").strip()
+        ):
+            by_node[block["nodeId"]].append(block)
+    for node in curriculum["headings"]:
+        ident = node["id"]
+        node["assessmentPolicy"] = (
+            "learn-only" if not by_node[ident] or str(node["code"]).startswith(("59", "60"))
+            else "container" if node["level"] == 1 or str(node["code"]).startswith(("32A.", "32E.", "40E."))
+            else "assessment"
+        )
+        write(release / f"lessons/{ident}.json", by_node[ident])
+        if glossary[ident]:
+            write(release / f"vocab/{ident}.json", glossary[ident])
+    # Every connected component gets one local preview pool. Borrowing a draft from
+    # the other seed split is never counted as formal holdout evidence.
+    draft_pools = defaultdict(set)
+    for all_questions in banks.values():
+        for q in all_questions:
+            draft_pools[component(q)].add(q["pool"])
+    available = []
+    topics = {t["id"]: t for t in report["topics"]}
+    for bucket in manifest["buckets"]:
+        skill = bucket["id"]
+        all_questions = banks[skill]
+        selected = []
+        seen = set()
+        groups = defaultdict(list)
+        for q in all_questions:
+            groups[q.get("stimulusId") or q["id"]].append(q)
+        for group in groups.values():
+            families = {q["variantFamilyId"] for q in group}
+            if families & seen:
+                continue
+            seen.update(families)
+            selected.extend(group)
+        rendered = []
+        keys = {}
+        stimuli = {}
+        for q in selected:
+            edit = revisions.get(q["id"], {})
+            group = component(q)
+            pool = "topic-test" if draft_pools[group] == {"topic-test-draft"} and group not in mock_components else "practice"
+            stimulus = practice.get(q.get("stimulusId"))
+            if stimulus and q.get("part", 0) >= 5:
+                stimuli[stimulus["id"]] = {k: stimulus[k] for k in ("id", "kind", "documents") if k in stimulus}
+            question = {
+                "id": q["id"], "revision": edit.get("revision", q["revision"]), "type": q["type"],
+                "pool": pool, "family": group, "skill": q["primarySkillId"], "status": "draft",
+                "nodeIds": [by_code[c] for c in q["sourceCodes"] if c in by_code],
+                "stem": edit.get("stem", q["stem"]), "options": [{k: a[k] for k in ("id", "text")} for a in q["options"]],
+            }
+            if "options" in edit:
+                for option in question["options"]:
+                    option["text"] = edit["options"][option["id"]]
+            for key in ("part", "stimulusId", "sentence", "targetSpan", "chunks"):
+                if key in q:
+                    question[key] = q[key]
+            if "roleTask" in edit:
+                question["roleTask"] = edit["roleTask"]
+            rationale = {a["id"]: a["reasonVi"] for a in q["options"]}
+            rationale.update(edit.get("rationale", {}))
+            keys[q["id"]] = {"answerId": edit.get("answerId", q["answerOptionId"]), "rationale": rationale,
+                              **q["explanation"], **edit.get("explanation", {})}
+            rendered.append(question)
+        # Include actual draft counts and availability separately from approved counts.
+        counts = Counter(q["pool"] for q in rendered if q.get("part", 5) >= 5)
+        available.append({"id": skill, "title": bucket["title"], "kind": bucket["kind"],
+                          "nodeIds": bucket["sourceNodeIds"], "approved": 0, "target": 300,
+                          "draftPractice": counts["practice"], "draftTest": counts["topic-test"],
+                          "families": topics[skill]["families"]})
+        write(release / f"questions/{skill}.json", {"questions": rendered, "stimuli": stimuli})
+        write(release / f"answers/{skill}.json", keys)
+    write(release / "curriculum.json", curriculum["headings"])
+    write(output / "manifest.json", {
+        "version": version, "status": "draft", "skills": available,
+        "mocks": [{"id": e["id"], "number": i, "ready": False, "candidateRecords": 200}
+                  for i, e in enumerate(exams, 1)],
+        "vocabNodes": list(glossary),
+    })
+    print(f"Private authoring preview: {version}. Answer files are loaded on check or submission.")
+
+
+def editorial():
+    root = CONTENT / "editorial"
+    paths = [root / "question-revisions.json", *sorted((root / "question-revisions").glob("*.json"))]
+    revisions = {}
+    for path in paths:
+        if path.is_file():
+            batch = read(path)
+            if duplicates := revisions.keys() & batch.keys():
+                raise ValueError(f"Draft revision exists twice: {sorted(duplicates)}")
+            revisions.update(batch)
+    return revisions
+
+
+def audit_dist():
+    dist = Path("dist")
+    if not (dist / "index.html").is_file():
+        raise ValueError("dist/index.html missing. Build the release target first.")
+    files = [p for p in dist.rglob("*") if p.is_file()]
+    bytes_total = sum(p.stat().st_size for p in files)
+    if bytes_total > 750_000_000:
+        raise ValueError(f"Pages build exceeds the 750 MB budget: {bytes_total} bytes")
+    built_index = (dist / "index.html").read_text(encoding="utf-8")
+    for url in re.findall(r'(?:src|href)="([^"]+)"', built_index):
+        base = os.environ.get("VITE_BASE_PATH", "/")
+        if not url.startswith(base) or not (dist / url.removeprefix(base)).is_file():
+            raise ValueError(f"Broken build asset path: {url}")
+    receipt_path = AUDIT / "release-receipt.json"
+    receipt = read(receipt_path) if receipt_path.exists() else {}
+    checked = set()
+    for path in files:
+        if path.suffix in {".docx", ".jsonl", ".md", ".map"} or "authoring-" in str(path) or "backup" in path.name:
+            raise ValueError(f"Unexpected release artifact: {path}")
+        if path.suffix == ".json" and re.search(r'"status"\s*:\s*"draft', path.read_text(encoding="utf-8")):
+            raise ValueError(f"Draft included in distribution: {path}")
+        relative = path.relative_to(dist)
+        if relative.parts[0] in {"content", "media"}:
+            name = relative.as_posix()
+            if receipt.get(name) != sha256(path):
+                raise ValueError(f"Unverified release asset: {name}")
+            checked.add(name)
+    if os.environ.get("VITE_REQUIRE_RELEASE") == "true" and (not receipt or checked != receipt.keys()):
+        raise ValueError("The Pages build is missing one or more approved release files.")
+    print(f"Distribution paths and budget verified: {len(files)} files, {bytes_total} bytes.")
+
+
+def main(action):
+    if action == "dist":
+        audit_dist()
+        return 0
+    if action in {"validate", "import", "publish"}:
+        subprocess.run([sys.executable, "-X", "utf8", "tools/verify_seed.py"], check=True)
+    seed = load_seed()
+    if action in {"validate", "import", "publish"}:
+        verify_curriculum(seed[1], seed[2])
+    report, component, mock_components = audit(seed)
+    if action == "import":
+        compile_preview(seed, report, component, mock_components)
+    if action in {"audit", "split", "media-check", "publish"}:
+        staged = CONTENT / "release"
+        if (staged / "manifest.json").is_file():
+            expected_nodes = [(n["id"], n["parentId"], n["title"], n["level"]) for n in seed[1]["headings"]]
+            verify_release(staged, seed[4].keys(), expected_nodes, publish=action == "publish")
+            return 0
+        print(f"{action} blocked. See {AUDIT / 'content.md'} for the per-topic and per-form gaps.", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=["import", "validate", "audit", "split", "media-check", "publish", "dist"])
+    try:
+        sys.exit(main(parser.parse_args().action))
+    except (ValueError, KeyError, OSError, subprocess.SubprocessError) as error:
+        sys.exit(f"Content check failed: {error}")
