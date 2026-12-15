@@ -44,23 +44,28 @@ def script_hash(item):
     return hashlib.sha256(json.dumps(script, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
-def matching_draft_media(data):
+def matching_draft_media(data, *, allow_updated_scripts=False):
     path = MEDIA / "manifest.json"
     if not path.is_file():
         return set()
     manifest = read(path)
     require(manifest["status"] == "draft", "Draft recordings cannot leave the editorial channel")
     items = {q["id"]: q for q in data["items"]}
+    seen = set()
     matched = set()
     for asset in manifest["assets"]:
         ident = asset["itemId"]
         item = items.get(ident)
-        require(item and ident not in matched and asset["status"] == "draft"
-                and asset["filename"] == f"{ident}.mp3" and asset["itemRevision"] == data["revision"]
-                and asset["scriptSha256"] == script_hash(item), f"Outdated or misrouted draft audio for {ident}")
+        require(item and ident not in seen and asset["status"] == "draft"
+                and asset["filename"] == f"{ident}.mp3" and asset["itemRevision"] == data["revision"],
+                f"Misrouted draft audio for {ident}")
         file = MEDIA / asset["filename"]
         require(file.stat().st_size == asset["bytes"] and hash_file(file) == asset["sha256"],
                 f"Draft audio checksum or size mismatch for {ident}")
+        seen.add(ident)
+        if asset["scriptSha256"] != script_hash(item):
+            require(allow_updated_scripts, f"Outdated draft audio for {ident}")
+            continue
         matched.add(ident)
     return matched
 
@@ -180,7 +185,7 @@ def synthesize_mp3(voice, ffmpeg, path, script):
 
 def render(data, ffmpeg):
     MEDIA.mkdir(parents=True, exist_ok=True)
-    reusable = matching_draft_media(data)
+    reusable = matching_draft_media(data, allow_updated_scripts=True)
     existing = {row["itemId"]: row for row in read(MEDIA / "manifest.json")["assets"]} if reusable else {}
     voice = None
     assets = []

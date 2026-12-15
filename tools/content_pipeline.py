@@ -184,6 +184,86 @@ def verify_curriculum(curriculum, blocks):
         raise ValueError("Invalid source block count or heading reference")
 
 
+def has_four_choices(question):
+    options = question["options"]
+    reasons = question["reasonsVi"]
+    return (
+        set(options) == set(reasons) == set("ABCD")
+        and question["answer"] in options
+        and len({normalized(text) for text in options.values() if text.strip()}) == 4
+        and len({normalized(reason) for reason in reasons.values() if len(reason.split()) >= 4}) == 4
+        and bool(question["translationVi"].strip())
+    )
+
+
+def sentence_replacements(curriculum, exams):
+    path = CONTENT / "editorial/mock-01-part-5-replacements.json"
+    if not path.is_file():
+        return []
+    batch = read(path)
+    if (batch["status"], batch["exam"], batch["revision"], batch["part"]) != ("draft", "mock-01", 2, 5):
+        raise ValueError("Part 5 must remain a revision of the Mock 01 draft")
+    source = {q["id"]: q for form in exams if form["id"] == batch["exam"]
+              for q in form["questions"] if q["part"] == batch["part"]}
+    items = batch["items"]
+    if [q["id"] for q in items] != sorted(source) or len(items) != 30:
+        raise ValueError("Expected the full original Q101–Q130 range for Part 5")
+    codes = {heading["code"] for heading in curriculum["headings"]}
+    for field in ("family", "focus", "prompt"):
+        if len({normalized(q[field]) for q in items}) != len(items):
+            raise ValueError(f"Repeated Part 5 {field} in the editorial batch")
+    for q in items:
+        if (q["sourceCode"] not in codes or q["prompt"].count("___") != 1
+                or not has_four_choices(q) or not q["evidence"].strip()
+                or any(normalized(fragment) not in normalized(q["prompt"]) for fragment in q["evidence"].split(";"))
+                or q["family"] == source[q["id"]]["variantFamilyId"]):
+            raise ValueError(f"Invalid evidence, source, options or family for {q['id']}")
+    if sorted(Counter(q["answer"] for q in items).values()) != [7, 7, 8, 8]:
+        raise ValueError("Balance four keyed letters in the complete Part 5 draft")
+    return items
+
+
+def text_completion_replacements(exams):
+    path = CONTENT / "editorial/mock-01-part-6-replacements.json"
+    if not path.is_file():
+        return []
+    batch = read(path)
+    if (batch["status"], batch["exam"], batch["revision"], batch["part"]) != ("draft", "mock-01", 2, 6):
+        raise ValueError("Part 6 must remain a revision of the Mock 01 draft")
+    exam = next(form for form in exams if form["id"] == batch["exam"])
+    source = defaultdict(list)
+    for question in exam["questions"]:
+        if question["part"] == batch["part"]:
+            source[question["stimulusId"]].append(question)
+    groups = batch["groups"]
+    if [group["id"] for group in groups] != list(source):
+        raise ValueError("Expected the four original Part 6 groups in order")
+    for group in groups:
+        original = source[group["id"]]
+        document = group["document"]
+        items = group["items"]
+        markers = [int(value) for value in re.findall(r"\[(\d+)\]", document["text"])]
+        if (document["id"] != "A" or not document["title"].strip()
+                or len(document["text"].split()) < 90 or markers != [1, 2, 3, 4]
+                or [q["blank"] for q in items] != markers
+                or [q["id"] for q in items] != [q["id"] for q in original]
+                or group["family"] in {q["variantFamilyId"] for q in original}):
+            raise ValueError(f"Invalid Part 6 passage, question order or family for {group['id']}")
+        sentence_count = 0
+        for question in items:
+            evidence = question["evidence"]
+            if (not has_four_choices(question) or not evidence
+                    or any(not fragment.strip() or fragment not in document["text"] for fragment in evidence)):
+                raise ValueError(f"Invalid Part 6 options or evidence for {question['id']}")
+            is_sentence = all(text.endswith((".", "?", "!")) for text in question["options"].values())
+            sentence_count += is_sentence
+        if sentence_count != 1:
+            raise ValueError(f"Expected one sentence insertion in {group['id']}")
+    if len({group["family"] for group in groups}) != len(groups):
+        raise ValueError("Part 6 passages need distinct families")
+    return groups
+
+
 def audit(seed):
     manifest, curriculum, blocks, _, banks, practice, exams = seed
     all_banks = [q for questions in banks.values() for q in questions]
@@ -216,9 +296,9 @@ def audit(seed):
                 raise ValueError(f"Invalid revised options or answer for {ident}")
     replacements = load_replacements()
     draft_clips = matching_draft_media(replacements)
-    staged = {q["id"]: (q["family"], q, [{"text": q["prompt"]}, *[
+    staged = {q["id"]: (q["family"], q, {"audioTranscript": [{"text": q["prompt"]}, *[
         {"text": q["options"][option], "optionId": option} for option in ("A", "B", "C")
-    ]]) for q in replacements["items"]}
+    ]]}) for q in replacements["items"]}
     mock_1_visuals = load_visual_replacements()
     visual_draft_files = matching_visual_drafts(mock_1_visuals)
     staged_visual_ids = []
@@ -227,8 +307,16 @@ def audit(seed):
         if group["part"] == 1:
             transcript += [{"text": value} for value in group["questions"][0]["options"].values()]
         for q in group["questions"]:
-            staged[q["id"]] = (group["family"], q, transcript)
+            staged[q["id"]] = (group["family"], q, {"audioTranscript": transcript})
             staged_visual_ids.append(q["id"])
+    sentence_drafts = sentence_replacements(curriculum, exams)
+    for q in sentence_drafts:
+        staged[q["id"]] = (q["family"], q, None)
+    completion_drafts = text_completion_replacements(exams)
+    for group in completion_drafts:
+        for q in group["items"]:
+            question = {**q, "prompt": f"Choose the best option for [{q['blank']}]."}
+            staged[q["id"]] = (group["family"], question, {"documents": [group["document"]]})
     alternate_mock_groups = []
     for exam in exams:
         stimuli = {s["id"]: s for s in exam["stimuli"]}
@@ -237,11 +325,14 @@ def audit(seed):
             if source["id"] not in staged:
                 questions.append(source)
                 continue
-            family, replacement, transcript = staged[source["id"]]
+            family, replacement, stimulus_patch = staged[source["id"]]
             question = {**source, "variantFamilyId": family,
                         "options": [{"id": k, "text": v} for k, v in replacement["options"].items()]}
-            stimulus_id = question["stimulusId"]
-            stimuli[stimulus_id] = {**stimuli[stimulus_id], "audioTranscript": transcript}
+            if stimulus_patch is not None:
+                stimulus_id = question["stimulusId"]
+                stimuli[stimulus_id] = {**stimuli[stimulus_id], **stimulus_patch}
+            if stimulus_patch is None or "documents" in stimulus_patch:
+                question["stem"] = replacement["prompt"]
             questions.append(question)
         alternate_mock_groups.append((questions, stimuli))
     staged_component = components([(all_banks, practice), *alternate_mock_groups])
@@ -270,6 +361,8 @@ def audit(seed):
         "readyMediaAssets": 0,
         "localDraftTopicRevisions": len(edits),
         "isolatedMockPart2Drafts": len(replacements["items"]),
+        "isolatedMockPart5Drafts": len(sentence_drafts),
+        "isolatedMockPart6Drafts": sum(len(group["items"]) for group in completion_drafts),
         "isolatedMockVisualDraftItems": len(staged_visual_ids),
         "checksumMatchedDraftPart2Audio": len(draft_clips),
         "checksumMatchedMock01VisualAndAudio": len(visual_draft_files),

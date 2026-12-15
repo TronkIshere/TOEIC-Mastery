@@ -6,7 +6,7 @@ import type { Catalog, ExamPack } from './content';
 import { listeningSessions, loadListening } from './listening';
 import type { ListeningMedia } from './listening';
 import { changeAttempt, createAttempt } from './storage';
-import { card, Empty, ErrorNotice, PageHeader, primary, secondary, useResource } from './ui';
+import { card, Empty, ErrorNotice, PageHeader, primary, secondary, TextLink, useResource } from './ui';
 
 const mockCheckpoints = [
   ['Listening', '100 câu, khoảng 45 phút theo bản ghi đã đối chiếu.'],
@@ -18,8 +18,11 @@ const mockCheckpoints = [
 export function Mocks({ catalog }: { catalog: Catalog }) {
   const ready = catalog.mocks.filter(m => m.ready).length;
   return <>
-    <PageHeader title="Thư viện đề thi thử" description={`${ready}/20 đề đầy đủ sẵn sàng.`} />
-    {!catalog.mocks.length ? <Empty title="Chưa có đề thi phát hành">Mỗi đề cần đủ 200 câu, tài nguyên nghe nhìn và kiểm định độc lập.</Empty>
+    <PageHeader title="Thư viện đề thi thử" description={ready ? `${ready}/20 đề đầy đủ sẵn sàng.` : undefined} />
+    {!catalog.mocks.length ? <Empty title="Đề thi thử đang được kiểm định">
+      <p>TOEIC Listening &amp; Reading gồm 100 câu nghe và 100 câu đọc. Xem định dạng và bài mẫu để làm quen với từng Part.</p>
+      <TextLink to="/sources">Xem bài mẫu và cấu trúc đề</TextLink>
+    </Empty>
       : <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">{catalog.mocks.map(mock =>
         <article className={`${card} p-5`} key={mock.id}>
           <ClipboardList className="text-brand" size={22} aria-hidden="true" />

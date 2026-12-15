@@ -21,13 +21,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Check access settings for the reviewed bundle
+        if: inputs.include_release
+        env:
+          TOEIC_CONTENT_REPOSITORY: ${{ vars.TOEIC_CONTENT_REPOSITORY }}
+          TOEIC_CONTENT_TOKEN: ${{ secrets.TOEIC_CONTENT_TOKEN }}
+        run: |
+          if [ -z "$TOEIC_CONTENT_REPOSITORY" ] || [ -z "$TOEIC_CONTENT_TOKEN" ]; then
+            echo "::error::Configure read access to the private content repository before deploying the reviewed bundle."
+            exit 1
+          fi
+      - name: Fetch the private source for release validation
+        if: inputs.include_release
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ vars.TOEIC_CONTENT_REPOSITORY }}
+          ref: ${{ vars.TOEIC_CONTENT_REF }}
+          token: ${{ secrets.TOEIC_CONTENT_TOKEN }}
+          path: private/release-source
+          persist-credentials: false
       - name: Require a reviewed release bundle
         if: inputs.include_release
         run: |
-          if [ ! -f content/release/manifest.json ]; then
+          if [ ! -f private/release-source/content/release/manifest.json ]; then
             echo "::error::An approved release bundle is required to publish to Pages."
             exit 1
           fi
+          rsync -a private/release-source/content/ content/
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc

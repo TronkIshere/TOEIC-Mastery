@@ -4,7 +4,7 @@ import { ArrowRight, BookOpen, ClipboardCheck, Repeat2, Target } from 'lucide-re
 import type { Catalog, Node } from './content';
 import { authoring } from './content';
 import { db, hasResponse } from './storage';
-import { card, Empty, PageHeader, primary, TextLink } from './ui';
+import { card, PageHeader, TextLink } from './ui';
 
 export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] }) {
   const lessons = useLiveQuery(() => db.lessons.toArray().catch(() => [])) ?? [];
@@ -18,16 +18,21 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
   const start = lessons.length ? Math.min(...lessons.map(l => l.visitedAt)) : undefined;
   const day = start === undefined ? 1 : Math.min(30, Math.max(1, 1 + Math.floor((Date.now() - start) / 86_400_000)));
   const steps = [
-    { to: '/learn', title: 'Ôn quy tắc', detail: 'Tìm công thức và ví dụ theo mã mục trong Word.', Icon: BookOpen },
-    { to: '/structure', title: 'Phân tích câu', detail: 'Nhận diện vai trò của cụm từ và mẫu mệnh đề.', Icon: Target },
-    { to: '/practice', title: 'Luyện vận dụng', detail: 'Kiểm tra từng lựa chọn và đọc lời giải.', Icon: ClipboardCheck },
+    ...(nodes.length ? [
+      { to: '/learn', title: 'Ôn quy tắc', detail: 'Tìm công thức và ví dụ theo mã mục trong Word.', Icon: BookOpen },
+      { to: '/structure', title: 'Phân tích câu', detail: 'Nhận diện vai trò của cụm từ và mẫu mệnh đề.', Icon: Target },
+      { to: '/practice', title: 'Luyện vận dụng', detail: 'Kiểm tra từng lựa chọn và đọc lời giải.', Icon: ClipboardCheck },
+    ] : [
+      { to: '/structure?mode=structure-study', title: 'Phân tích câu', detail: 'Nhận diện vai trò của cụm từ và mẫu mệnh đề.', Icon: Target },
+      { to: '/sources', title: 'Tự học với bài mẫu', detail: 'Xem tài liệu TOEIC và cách ghi lại lỗi để ôn tập.', Icon: BookOpen },
+    ]),
   ];
   const metrics = [
     ['Bài đã đánh dấu học xong', String(lessons.filter(l => l.completed).length)],
     ['Đúng lần đầu', graded.length ? `${Math.round(graded.filter(g => g.correct).length * 100 / graded.length)}%` : 'Chưa đánh giá'],
     ['Lỗi đến hạn ôn', String(reviews.filter(r => authoring || !r.draft).length)],
-    ['Đề thi sẵn sàng', String(catalog.mocks.filter(e => e.ready).length)],
   ];
+  if (catalog.mocks.length) metrics.push(['Đề thi sẵn sàng', String(catalog.mocks.filter(e => e.ready).length)]);
   return <>
     <PageHeader title="Trang chủ" description="Theo dõi buổi học và chọn kỹ năng cần luyện hôm nay." />
     <section className="relative isolate overflow-hidden rounded-2xl bg-navy p-6 text-white sm:p-9">
@@ -40,14 +45,15 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
         <h2 className="text-3xl leading-tight font-bold tracking-tight sm:text-4xl">Buổi học hôm nay</h2>
         <p className="mt-3 max-w-md text-[#dbe8f9]">{active
           ? 'Mở lại phiên đang làm với các đáp án đã lưu.'
-          : 'Chọn một bài trong giáo trình hoặc kiểm tra kỹ năng để xác định phần cần ôn.'}</p>
+          : nodes.length ? 'Chọn một bài trong giáo trình hoặc kiểm tra kỹ năng để xác định phần cần ôn.'
+            : 'Bắt đầu bằng ví dụ phân tích câu hoặc xem bài mẫu TOEIC để xác định phần cần ôn.'}</p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link to={active ? `/${active.exam ? 'exam' : 'session'}/${active.id}` : '/learn'}
+          <Link to={active ? `/${active.exam ? 'exam' : 'session'}/${active.id}` : nodes.length ? '/learn' : '/structure?mode=structure-study'}
             className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-4 font-semibold text-navy hover:bg-[#e8f1fe]">
-            {active ? 'Tiếp tục buổi học' : 'Mở giáo trình'}<ArrowRight size={17} aria-hidden="true" />
+            {active ? 'Tiếp tục buổi học' : nodes.length ? 'Mở giáo trình' : 'Phân tích một câu'}<ArrowRight size={17} aria-hidden="true" />
           </Link>
-          <Link to="/tests" className="inline-flex min-h-11 items-center rounded-lg border border-[#8299ba] px-4 font-semibold hover:bg-[#27466f]">
-            Kiểm tra chẩn đoán
+          <Link to={catalog.skills.length ? '/tests' : '/sources'} className="inline-flex min-h-11 items-center rounded-lg border border-[#8299ba] px-4 font-semibold hover:bg-[#27466f]">
+            {catalog.skills.length ? 'Kiểm tra chẩn đoán' : 'Xem tài liệu luyện TOEIC'}
           </Link>
         </div>
       </div>
@@ -81,8 +87,5 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
         <TextLink to="/progress">Xem lịch sử</TextLink>
       </section>
     </div>
-    {!nodes.length && <div className="mt-6"><Empty title="Giáo trình đang chờ phát hành">
-      <Link to="/sources" className={primary}>Xem tình trạng nội dung</Link>
-    </Empty></div>}
   </>;
 }

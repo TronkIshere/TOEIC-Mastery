@@ -60,7 +60,7 @@ npm run audit:dist
 npm run preview
 ```
 
-`npm run build` tạo bản tĩnh trong `dist/`. Khi chưa có bộ phát hành, bản này hiển thị trạng thái chưa có nội dung. Dùng `npm run build:authoring` để tạo bản biên tập riêng trong `dist-authoring/` phục vụ kiểm tra cục bộ.
+`npm run build` tạo bản tĩnh trong `dist/` với ví dụ phân tích câu và hướng dẫn dùng bài mẫu TOEIC. Các chương, câu hỏi và đề thi được mở theo danh mục đã duyệt. Dùng `npm run build:authoring` để tạo bản biên tập riêng trong `dist-authoring/` phục vụ kiểm tra cục bộ.
 
 ## Kiểm định và phát hành
 
@@ -74,7 +74,7 @@ npm run content:publish
 
 Các lệnh kiểm định ngưỡng chất lượng trả mã lỗi khi nội dung còn thiếu. Xem `.content-audit/content.md` hoặc JSON cùng thư mục để biết số thiếu theo chuyên đề và từng đề thi. Mã thành công của `content:validate` chỉ xác nhận cấu trúc seed. Hợp đồng bộ phát hành nằm trong [quyết định kỹ thuật](docs/decisions.md).
 
-CI trên nhánh `master` kiểm thử ứng dụng bằng danh mục công khai. Workflow GitHub Pages có thể triển khai giao diện riêng. Chọn `include_release` để đưa nội dung lên sau khi bộ phát hành ở `content/release/` đã vượt qua kiểm định cùng bộ nguồn cục bộ. Đặt `VITE_BASE_PATH=/TOEIC-Mastery/` nếu build thủ công cho project site hoặc `/` cho site gốc. Cấu hình và trạng thái bàn giao được ghi trong [báo cáo triển khai](IMPLEMENTATION_REPORT.md).
+CI trên nhánh `master` kiểm thử ứng dụng bằng danh mục công khai. Workflow GitHub Pages triển khai giao diện theo mặc định. Chế độ `include_release` đọc `content/release/` và bộ nguồn từ kho nội dung riêng, chạy kiểm định rồi đưa các tệp đã xác minh lên Pages. Cấu hình `TOEIC_CONTENT_REPOSITORY`, `TOEIC_CONTENT_REF` và secret chỉ đọc `TOEIC_CONTENT_TOKEN` cho chế độ này. Đặt `VITE_BASE_PATH=/TOEIC-Mastery/` nếu build thủ công cho project site hoặc `/` cho site gốc. [Báo cáo triển khai](IMPLEMENTATION_REPORT.md)
 
 ## Sao lưu tiến độ
 
@@ -105,4 +105,4 @@ Giáo trình nguồn, đáp án, câu hỏi nháp và tư liệu đang duyệt �
 
 ## Giới hạn quan trọng
 
-Bộ nguồn gồm 27.900 bản ghi chuyên đề và 4.000 câu đề nháp. Mục tiêu phát hành là 300 câu khác nhau đã duyệt ở mỗi nhóm và 20 đề độc lập có tư liệu nghe nhìn. Hiện có bản ghi âm và hình minh họa phục vụ duyệt cục bộ. Chưa có nhóm hoặc đề đạt đủ điều kiện phát hành.
+Bộ nguồn gồm 27.900 bản ghi chuyên đề và 4.000 câu đề nháp. Mục tiêu phát hành là 300 câu khác nhau đã duyệt ở mỗi nhóm và 20 đề độc lập có tư liệu nghe nhìn. Các ảnh giao diện trong README được chụp từ bản chạy cục bộ có bộ nguồn. Trang GitHub Pages hiện mở giao diện tiếng Việt. Các gói nội dung và đề thi vẫn khóa trong khi chờ duyệt. [Tiến độ biên tập](docs/content-editorial-round.md)

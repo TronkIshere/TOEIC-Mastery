@@ -5,7 +5,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { fold, loadLesson, loadVocab } from './content';
 import type { Block, Catalog, Node } from './content';
 import { db, recordLesson, recordLexeme } from './storage';
-import { card, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary, useResource } from './ui';
+import { card, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary, TextLink, useResource } from './ui';
 
 type Props = { catalog: Catalog; nodes: Node[] };
 const tenseLabels = ['Đơn', 'Tiếp diễn', 'Hoàn thành', 'Hoàn thành tiếp diễn'];
@@ -145,7 +145,9 @@ export function Learn(props: Props) {
   const [params, setParams] = useSearchParams();
   const node = props.nodes.find(n => n.id === nodeId || n.code === nodeId);
   const q = params.get('q') ?? '';
-  if (!props.nodes.length) return <><PageHeader title="Học theo chương" /><Empty title="Chưa có giáo trình phát hành" /></>;
+  if (!props.nodes.length) return <><PageHeader title="Học theo chương" /><Empty title="Giáo trình đang được rà soát">
+    <TextLink to="/sources">Xem tài liệu ngữ pháp</TextLink>
+  </Empty></>;
   return <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[16rem_minmax(0,1fr)]">
     <div className="min-w-0">
       <label className="relative mb-3 block"><span className="sr-only">Tìm trong giáo trình</span>
@@ -177,7 +179,9 @@ export function Vocabulary({ catalog, nodes }: Props) {
   const found = (list.value ?? []).filter(s => (!dueOnly || due.has(s.id)) && fold(`${s.term} ${s.meaningVi} ${s.example}`).includes(fold(query)));
   return <>
     <PageHeader title="Ngân hàng từ vựng" description="Tra theo chủ đề, tự nhớ nghĩa và lên lịch ôn lại." />
-    {!id ? <Empty title="Chưa có bộ từ vựng phát hành" /> : <>
+    {!id ? <Empty title="Các bộ từ vựng đang được rà soát">
+      <TextLink to="/sources">Xem hướng dẫn tự học</TextLink>
+    </Empty> : <>
       <div className={`${card} mb-5 grid items-end gap-4 p-4 md:grid-cols-2`}>
         <label className="text-sm font-semibold">Chủ đề
           <select className={`${inputStyle} mt-1`} value={id} onChange={e => { setParams({ node: e.target.value }); setLimit(24); }}>

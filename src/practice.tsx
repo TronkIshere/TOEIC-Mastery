@@ -8,7 +8,7 @@ import type { Answer, Catalog, Node, Question, Skill, Stimulus } from './content
 import { changeAttempt, createAttempt, db, evaluate, hasResponse, isAnswered, isTest, remaining } from './storage';
 import type { Attempt, Grade, Mode } from './storage';
 import { listeningSessions } from './listening';
-import { card, Confirm, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary, useResource } from './ui';
+import { card, Confirm, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary, TextLink, useResource } from './ui';
 
 type Area = 'practice' | 'tests' | 'structure' | 'reading' | 'listening';
 const titles: Record<Area, string> = {
@@ -102,9 +102,8 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
       {modes.map(m => <button key={m} className={m === mode ? primary : secondary} aria-pressed={m === mode}
         onClick={() => setSearch({ ...Object.fromEntries(search), mode: m })}>{modeLabels[m]}</button>)}
     </div>
-    {area === 'listening' && (authoring || !matching.length) ? <Empty title="Chưa có bản ghi âm đủ điều kiện">
-      Các bài nghe cần audio đã đối chiếu với kịch bản.
-      {listeningGuide && <Link className={`${secondary} mt-3 block w-fit`} to={`/learn/${listeningGuide.id}`}>Đọc hướng dẫn luyện nghe</Link>}
+    {area === 'listening' && (authoring || !matching.length) ? <Empty title="Các bài nghe đang được đối chiếu với kịch bản">
+      <TextLink to={listeningGuide ? `/learn/${listeningGuide.id}` : '/sources'}>Xem hướng dẫn luyện nghe</TextLink>
     </Empty> : mode === 'structure-study' ? <section className={`${card} p-6`}>
       <h2 className="text-xl font-bold">Từ loại và vai trò cú pháp</h2>
       <p className="mt-2 max-w-prose text-muted">Chọn từng cụm để xem vai trò của nó trong mệnh đề. Động từ hữu hạn có thể gồm nhiều từ.</p>
@@ -114,7 +113,11 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
           <details className="rounded-lg bg-tint p-2" key={text}><summary lang="en" className="min-h-8 font-semibold">{text}</summary><p className="max-w-56 px-1 pb-1 text-sm">{analysis}</p></details>)}
       </div>
       {structureGuide && <Link className={secondary} to={`/learn/${structureGuide.id}`}>Xem bảy mẫu mệnh đề</Link>}
-    </section> : !matching.length ? <Empty title="Chưa có câu hỏi phát hành trong chế độ này" /> :
+    </section> : !matching.length ? <Empty title="Các bộ câu hỏi đang được rà soát">
+      <TextLink to={area === 'structure' ? '/structure?mode=structure-study' : '/sources'}>
+        {area === 'structure' ? 'Xem ví dụ phân tích câu' : 'Xem bài mẫu TOEIC'}
+      </TextLink>
+    </Empty> :
       <form onSubmit={begin} className={`${card} grid max-w-3xl gap-4 p-5 sm:p-6`}>
         {mode !== 'mixed-test' && <label className="text-sm font-semibold">Chuyên đề
           <select className={`${inputStyle} mt-1`} value={chosen?.id ?? ''} onChange={e => setSearch({ mode, skill: e.target.value })}>

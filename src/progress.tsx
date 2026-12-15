@@ -124,7 +124,15 @@ export function Sources({ catalog }: { catalog: Catalog }) {
     <section className={`${card} mb-4 space-y-3 p-5`}>
       <h2 className="text-xl font-bold">Giáo trình gốc</h2>
       <p>Tài liệu Word cung cấp mã chương, lý thuyết và ví dụ. Các ghi chú biên tập được lưu riêng để đối chiếu với bản gốc.</p>
-      <p className="text-sm text-muted">Phiên bản nội dung {catalog.version} · {catalog.skills.reduce((sum, s) => sum + s.approved, 0)} câu đã duyệt · {catalog.mocks.filter(e => e.ready).length} đề sẵn sàng</p>
+      {(catalog.skills.length > 0 || catalog.mocks.length > 0) && <p className="text-sm text-muted">Phiên bản nội dung {catalog.version} · {catalog.skills.reduce((sum, s) => sum + s.approved, 0)} câu đã duyệt · {catalog.mocks.filter(e => e.ready).length} đề sẵn sàng</p>}
+    </section>
+    <section className={`${card} mb-4 space-y-3 p-5`}>
+      <h2 className="text-xl font-bold">Cách tự học với bài mẫu</h2>
+      <ol className="list-decimal space-y-2 pl-6">
+        <li>Làm một cụm câu mẫu trước khi xem đáp án và ghi lại thời gian làm.</li>
+        <li>Với câu nghe sai, ghi từ hoặc âm đã nghe nhầm. Với câu đọc sai, tìm câu trong bài làm bằng chứng rồi so lại với lựa chọn.</li>
+        <li>Ở buổi sau, thử lại dạng câu bị sai bằng một cụm mới để kiểm tra xem lỗi còn lặp lại không.</li>
+      </ol>
     </section>
     <section className={`${card} p-5`}><h2 className="text-xl font-bold">Tài liệu đối chiếu</h2>
       <ul className="mt-4 space-y-2">{resources.map(([title, href]) =>

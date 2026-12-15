@@ -4,7 +4,7 @@
 
 Use GitHub Pages for a Vite-built React app and HashRouter for refreshable project-site routes. Dexie owns the IndexedDB boundary. Attempt updates compare the stored sequence and commit the checkpoint, first-grade events and review changes in one transaction. A checksum covers the backup payload, and a transactional merge retains a local copy when an attempt conflicts. Authoring and release pack versions are attached to attempts. Completed results retain question and explanation snapshots.
 
-The Pages workflow can ship the application shell with an empty catalog or include an approved content bundle. The application-only build rejects generated content and media directories. The content build requires the release verifier and distribution receipt.
+The Pages workflow can ship the application with its public study guide or include an approved content bundle. The application-only build rejects generated content and media directories. For a content build, Actions reads the bundle and source from the private repository named by `TOEIC_CONTENT_REPOSITORY`. `TOEIC_CONTENT_REF` selects the version to check out, and `TOEIC_CONTENT_TOKEN` grants read access. The build requires the release verifier and the distribution receipt.
 
 ## Answer and media boundaries
 
@@ -12,7 +12,7 @@ Question packs contain prompts and choices. The browser requests the answer pack
 
 ## Source files and approved release layout
 
-The Word document, original question books, seed JSONL and candidate mocks are editorial inputs. The import command reads the verified seed IDs and writes a watermarked local preview to `.authoring/content/`. The preview retains one candidate group per seed family and assigns each connected family or stimulus component to one local preview pool. The release verifier requires separate editorial approval of each revision.
+The Word document, original question books, seed JSONL and candidate mocks are editorial inputs. The import command reads the verified seed IDs and writes a local preview to `.authoring/content/`. The preview retains one candidate group per seed family and assigns each connected family or stimulus component to one local preview pool. The release verifier requires separate editorial approval of each revision.
 
 The release validator accepts an independently prepared `content/release/` directory. Its `manifest.json` lists the version, skill counts, vocabulary nodes and twenty ready mocks. Place the curriculum, lessons, vocabulary, rights registry, topic question and answer packs, and mock exam and answer packs in `releases/<version>/`. Place encoded audio and image assets under `media/`. The runtime shapes are in `src/content.ts`. The release validator also requires source, rights and review fields that the runtime does not render.
 

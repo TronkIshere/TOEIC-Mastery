@@ -1,8 +1,8 @@
 # TOEIC-Mastery implementation report
 
-**Status as of 16 December 2026 — local authoring application runs, release remains blocked.**
+**Status as of 16 December 2026. The Vietnamese application is live on GitHub Pages. Content release is gated.**
 
-The follow-up adds 21 topic revisions across three categories, 24 staged mock replacements, 22 draft audio clips, one generated photograph-style image, and one original graphic. The staged corpus and media remain outside the public artifact. The README now shows the Vietnamese interface and the local and planned public URLs. [Follow-up editorial record](docs/content-editorial-round.md)
+The local editorial corpus has 42 topic revisions, 94 staged mock replacements, 46 draft recordings, one generated photograph-style image, and one original graphic. The staged corpus and media remain outside the public artifact. The README shows the Vietnamese interface and links to the live deployment. [Editorial record](docs/content-editorial-round.md), [GitHub Pages](https://tronkishere.github.io/TOEIC-Mastery/)
 
 ## Delivered
 
@@ -11,18 +11,18 @@ The follow-up adds 21 topic revisions across three categories, 24 staged mock re
 - IndexedDB sessions and answer events, lesson bookmarks and progress, a spaced review schedule for vocabulary, history, settings, and JSON backup export and merge. Stale concurrent writes are rejected using the stored attempt sequence.
 - A mock setup route and exam runtime for a future verified release. The runtime preloads checksummed media, starts Listening from an explicit action, uses cue-driven navigation and persists Reading’s 75-minute deadline. Candidate mocks stay locked.
 - Source validation and import commands, audit and release tooling, separate CI and Pages workflows, repository documentation, and an approved-file allowlist for the Pages artifact.
-- The GitHub repository is named `TOEIC-Mastery`. The requested description and all 18 topics were applied and read back. Source changes are in the workspace, and GitHub Pages deployment remains pending. [GitHub repository](https://github.com/TronkIshere/TOEIC-Mastery)
+- The GitHub repository is named `TOEIC-Mastery`. The requested description, all 18 topics, and the live website link were applied and read back. [GitHub repository](https://github.com/TronkIshere/TOEIC-Mastery)
 
 ## Content and release gaps
 
 | Acceptance gate | Verified inventory | Still required |
 |---|---|---|
 | Curriculum source | Original Word SHA-256 matches. 383 headings, 127 tables, and 3,293 exported blocks. | Editorial approval of lessons and rule coverage. |
-| Questions by category | 93 supplied packs with 300 draft records each. Twenty-six local editorial revisions retain original IDs and source references. Zero approved questions. | 300 independently meaningful, approved questions per category. Minimum gap across the 93 supplied categories is 27,900 approvals, with rewrites and replacements needed wherever drafts repeat a template. |
+| Questions by category | 93 supplied packs with 300 draft records each. The 42 local editorial revisions retain original IDs and source references. | 300 independently meaningful, approved questions per category, with rewrites and replacements wherever drafts repeat a template. |
 | Independent assessment | 189 family IDs shared between topic packs and mocks. After connecting families, repeated content, and stimuli, 104 components span topic packs and mocks, 40 span the seed’s draft topic pools, and 107 span mock forms. | Human semantic review, corrected families and holdout groups, and independent mock pools. |
 | Full mocks | All 20 have the structural distribution 6/25/39/30/30/16/54 and 200 draft questions. Zero forms are approved or available for strict testing. | Editorial approval of 4,000 independently usable items, correct evidence and rationale, complete Listening and photo material, and required graphics. |
-| Exam media | Zero assets cleared for release. The follow-up has 22 recordings and two visuals with technical verification. The source seed's baseline remains 1,080 Listening groups and 120 photo briefs. | Original or licensed media for the remaining groups, cue and transcript alignment, full listen-through and visual review, and rights approval. |
-| Deployment | Local Pages-base build and distribution audit pass for the release shell. | A fully approved release bundle and a successful GitHub Pages run. |
+| Exam media | 46 recordings and two visuals have technical verification. The source seed's baseline remains 1,080 Listening groups and 120 photo briefs. | Original or licensed media for the remaining groups, cue and transcript alignment, full listen-through and visual review, and rights approval. |
+| Deployment | The public application passed the production build and distribution audit, deployed to GitHub Pages, and passed a live Chrome test for navigation, refresh, and locked mocks. | An approved release bundle for the learning content. |
 
 `.content-audit/content.md` and `.content-audit/content.json` contain the gaps for every category and mock. `.content-audit/near-duplicates.json` flags 412 additional question pairs for review based on shared choices, wording and blank completions. The browser preview reports available drafts. Release counts require owner or qualified-editor approval.
 
