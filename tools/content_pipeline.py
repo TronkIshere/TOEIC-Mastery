@@ -12,7 +12,7 @@ import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
 from editorial_part2 import load_replacements, matching_draft_media
-from editorial_talks import load_talks, matching_talk_assets
+from editorial_talks import load_groups, matching_assets, stimulus_words
 from editorial_visuals import load_visual_replacements, matching_visual_drafts
 from verify_release import sha256, verify_release
 
@@ -333,12 +333,13 @@ def audit(seed):
         for q in group["questions"]:
             staged[q["id"]] = (group["family"], q, {"audioTranscript": transcript})
             staged_visual_ids.append(q["id"])
-    talk_drafts = load_talks()
-    talk_assets = matching_talk_assets(talk_drafts)
-    for group in talk_drafts:
-        transcript = [{"text": text} for text in group["talk"]]
-        for q in group["questions"]:
-            staged[q["id"]] = (group["family"], q, {"audioTranscript": transcript})
+    listening_drafts = {part: load_groups(part) for part in (1, 3, 4)}
+    listening_assets = {part: matching_assets(part, groups) for part, groups in listening_drafts.items()}
+    for part, groups in listening_drafts.items():
+        for group in groups:
+            transcript = [{"text": text} for text in stimulus_words(part, group)]
+            for q in group["questions"]:
+                staged[q["id"]] = (group["family"], q, {"audioTranscript": transcript})
     sentence_drafts = sentence_replacements(curriculum, exams)
     for q in sentence_drafts:
         staged[q["id"]] = (q["family"], q, None)
@@ -392,14 +393,15 @@ def audit(seed):
         "readyMediaAssets": 0,
         "localDraftTopicRevisions": len(edits),
         "isolatedMockPart2Drafts": len(replacements["items"]),
-        "isolatedMockPart4Drafts": sum(len(group["questions"]) for group in talk_drafts),
+        **{f"isolatedMockPart{part}Drafts": sum(len(group["questions"]) for group in groups)
+           for part, groups in listening_drafts.items()},
         "isolatedMockPart5Drafts": len(sentence_drafts),
         "isolatedMockPart6Drafts": sum(len(group["items"]) for group in completion_drafts),
         "isolatedMockPart7Drafts": sum(len(group["items"]) for group in reading_drafts),
         "isolatedMockVisualDraftItems": len(staged_visual_ids),
         "checksumMatchedDraftPart2Audio": len(draft_clips),
         "checksumMatchedMock01VisualAndAudio": len(visual_draft_files),
-        "checksumMatchedMock01Part4Media": len(talk_assets),
+        **{f"checksumMatchedMock01Part{part}Media": len(assets) for part, assets in listening_assets.items()},
         "mockPracticeFamilyOverlap": len(
             {q["variantFamilyId"] for q in all_banks} & {q["variantFamilyId"] for q in all_mock}
         ),
@@ -451,18 +453,30 @@ def audit(seed):
         replacement_ids = [q["id"] for q in proposed_questions if q["id"] in staged]
         part2_recordings = [q["id"] for q in proposed_questions if q["id"] in draft_clips]
         overlapping = [q["id"] for q in proposed_questions if staged_component(q) in shared_staged_groups]
+        media = []
+        if exam["id"] == "mock-01":
+            media = sorted(visual_draft_files | {name for assets in listening_assets.values() for name in assets})
+        missing_recordings = sum(s["part"] < 5 for s in exam["stimuli"]) - len(part2_recordings) - sum(
+            filename.endswith(".mp3") for filename in media
+        )
+        blockers = ["independent editorial review pending", "difficulty calibration unavailable",
+                    "human media review and publication rights pending"]
+        if missing_recordings:
+            blockers.append("draft Listening recordings are incomplete")
+        if overlapping:
+            blockers.append("assessment overlaps remain in the draft graph")
         report["mocks"].append({
             "id": exam["id"], "candidateRecords": len(exam["questions"]), "approved": 0, "ready": False,
             "requiredPhotos": sum(s["kind"] == "photo" for s in exam["stimuli"]),
-            "unrecordedListeningGroups": sum(s["part"] < 5 for s in exam["stimuli"]),
+            "unrecordedListeningGroups": missing_recordings,
             "checksumMatchedDraftParts": part2_recordings,
-            "additionalChecksumMatchedDraftMedia": sorted(visual_draft_files) if exam["id"] == "mock-01" else [],
+            "additionalChecksumMatchedDraftMedia": media,
             "proposedReplacementIds": replacement_ids,
             "overlappingItemsAfterProposedChanges": len(overlapping),
             "crossFormComponents": len({
                 component(q) for q in exam["questions"] if len(mock_components[component(q)]) > 1
             }),
-            "blockers": exam["releaseBlockers"],
+            "blockers": blockers,
         })
         queues["mocks"].append({
             "id": exam["id"], "stillSharedItemIds": overlapping,
@@ -476,14 +490,15 @@ def audit(seed):
         "Release blocked. Seed records retain draft status.", "",
         f"{len(near)} near-duplicate pairs flagged for manual comparison. Compare near-duplicates.json.", "",
         f"{len(edits)} local topic revisions and {staged_count} mock replacements remain drafts. "
-        f"{len(draft_clips)} Part 2 clips and {len(visual_draft_files)} Mock 01 photo, graphic and audio files "
+        f"{len(draft_clips)} Part 2 clips and {len(visual_draft_files) + sum(len(a) for a in listening_assets.values())} "
+        "Mock 01 photo, graphic and audio files "
         "match their recorded checksums. See editorial-worklist.json for review routing.", "",
         "| Topic | Draft records | Families | Connected components | Approved | Gap to 300 |",
         "|---|---:|---:|---:|---:|---:|",
     ]
     for t in report["topics"]:
         lines.append(f"| {t['id']} | {t['candidateRecords']} | {t['families']} | {t['components']} | 0 | 300 |")
-    lines += ["", "| Mock | Seed questions | Missing approved photos | Seed groups without recordings | Draft media files | Shared items after staged changes | Ready |",
+    lines += ["", "| Mock | Seed questions | Photos awaiting approval | Groups without draft recordings | Draft media files | Shared items after staged changes | Ready |",
               "|---|---:|---:|---:|---:|---:|---|"]
     for e in report["mocks"]:
         lines.append(f"| {e['id']} | 200 | {e['requiredPhotos']} | {e['unrecordedListeningGroups']} | "

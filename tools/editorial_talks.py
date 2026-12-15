@@ -1,4 +1,4 @@
-"""Render and verify the Mock 01 Part 4 draft talks and tables."""
+"""Render and verify Mock 01 draft photographs, conversations, talks and tables."""
 
 import argparse
 import hashlib
@@ -13,34 +13,59 @@ from editorial_part2 import (
 )
 from editorial_visuals import check_png
 
-BANK = EDITORIAL / "mock-01-part-4-replacements.json"
-MEDIA = EDITORIAL / "media/mock-01/part-4"
+MEDIA = EDITORIAL / "media/mock-01"
 CHOICES = "ABCD"
 SPEAKERS = {2, 10, 15}
+DIALOGUE_SPEAKERS = {8, 10, 15}
+GROUP_COUNTS = {1: 5, 3: 12, 4: 10}
 
 
-def load_talks():
-    if not BANK.is_file():
+def load_groups(part):
+    bank = EDITORIAL / f"mock-01-part-{part}-replacements.json"
+    if not bank.is_file():
         return []
-    batch = read(BANK)
-    require((batch["status"], batch["exam"], batch["part"], batch["revision"]) == ("draft", "mock-01", 4, 2),
-            "Part 4 must remain a revision of Mock 01 with draft status")
+    batch = read(bank)
+    require((batch["status"], batch["exam"], batch["part"], batch["revision"]) == ("draft", "mock-01", part, 2),
+            f"Part {part} must remain a revision of Mock 01 with draft status")
     groups = batch["groups"]
     exam = read(ROOT / "content/exams/mock-01.json")
-    originals = [q for q in exam["questions"] if q["part"] == 4]
+    # The first photo and conversation remain in the original visual batch.
+    size = 1 if part == 1 else 3
+    originals = [q for q in exam["questions"] if q["part"] == part]
+    if part != 4:
+        originals = originals[size:]
     require([q["id"] for group in groups for q in group["questions"]] == [q["id"] for q in originals],
-            "Part 4 must use the original question numbers in order")
-    require(len(groups) == 10 and len({g["family"] for g in groups}) == 10, "Expected ten Part 4 talk families")
-    require(len({text_key(" ".join(g["talk"])) for g in groups}) == 10, "Duplicate Part 4 talk")
-    require(sum(bool(g.get("graphic")) for g in groups) == 2, "Expected two graphic-dependent draft groups")
+            f"Part {part} must use the original question numbers in order")
+    require(len(groups) == len({g["family"] for g in groups}) == GROUP_COUNTS[part], f"Invalid Part {part} families")
+    require(len({text_key(" ".join(stimulus_words(part, group))) for group in groups}) == len(groups),
+            f"Duplicate Part {part} stimulus")
+    if part != 1:
+        require(sum(bool(g.get("graphic")) for g in groups) == 2, "Expected two graphic-dependent draft groups")
+    if part == 3:
+        participant_counts = {len({line["speakerId"] for line in g["dialogue"]}) for g in groups}
+        require(participant_counts == {2, 3}, "Part 3 needs two- and three-speaker conversations")
     for index, group in enumerate(groups):
         ident = group["originStimulusId"]
-        original = originals[index * 3:index * 3 + 3]
+        original = originals[index * size:(index + 1) * size]
         questions = group["questions"]
-        talk = " ".join(group["talk"])
-        require(len(questions) == 3 and group["speakerId"] in SPEAKERS and 75 <= len(talk.split()) <= 130
-                and all(q["stimulusId"] == ident and q["variantFamilyId"] != group["family"] for q in original),
-                f"Invalid Part 4 script, length or question group for {ident}")
+        require(len(questions) == size and all(q["stimulusId"] == ident and q["variantFamilyId"] != group["family"]
+                                              for q in original), f"Invalid question group for {ident}")
+        if part == 1:
+            photo = group["photo"]
+            require(photo["filename"] == f"{ident}.png" and photo["source"] == "OpenAI ImageGen"
+                    and all(photo[field].strip() for field in ("sourceUrl", "prompt", "alt", "visibleEvidence")),
+                    f"Invalid draft photo provenance for {ident}")
+            evidence = photo["visibleEvidence"]
+        else:
+            evidence = " ".join(stimulus_words(part, group))
+            require(75 <= len(evidence.split()) <= 135, f"Invalid speech script length for {ident}")
+        if part == 3:
+            turns = group["dialogue"]
+            speakers = [turn["speakerId"] for turn in turns]
+            require(set(speakers) <= DIALOGUE_SPEAKERS and all(a != b for a, b in zip(speakers, speakers[1:])),
+                    f"Invalid dialogue speaker turns for {ident}")
+        if part == 4:
+            require(group["speakerId"] in SPEAKERS, f"Invalid talk speaker for {ident}")
         graphic = group.get("graphic")
         graphic_questions = [q for q in questions if "graphicRows" in q]
         require(len(graphic_questions) == int(bool(graphic)), f"Invalid graphic dependency for {ident}")
@@ -56,13 +81,31 @@ def load_talks():
                     and set(q["options"]) == set(q["reasonsVi"]) == set(CHOICES)
                     and len({text_key(s) for s in q["options"].values() if s.strip()}) == 4
                     and len({text_key(s) for s in q["reasonsVi"].values() if len(s.split()) >= 4}) == 4
-                    and q["evidence"] and all(s.strip() and s in talk for s in q["evidence"]),
+                    and q["evidence"] and all(s.strip() and s in evidence for s in q["evidence"]),
                     f"Invalid choices, rationale or script evidence for {q['id']}")
     return groups
 
 
-def audio_script(group):
-    lines = [("talk", None, line, line, group["speakerId"], 250) for line in group["talk"]]
+def stimulus_words(part, group):
+    if part == 1:
+        return list(group["questions"][0]["options"].values())
+    if part == 3:
+        return [line["text"] for line in group["dialogue"]]
+    return group["talk"]
+
+
+def audio_script(part, group):
+    if part == 1:
+        question = group["questions"][0]
+        number = f"Number {int(question['id'][-3:])}."
+        return [("number", None, number, number, 2, 550), *[
+            ("response", choice, question["options"][choice], f"{choice}. {question['options'][choice]}", 2, 500)
+            for choice in CHOICES
+        ], ("answer-window", None, "", "", None, 5000)]
+    if part == 3:
+        lines = [("dialogue", None, line["text"], line["text"], line["speakerId"], 330) for line in group["dialogue"]]
+    else:
+        lines = [("talk", None, line, line, group["speakerId"], 250) for line in group["talk"]]
     for question in group["questions"]:
         prompt = question["prompt"]
         spoken = f"Number {int(question['id'][-3:])}. {prompt}"
@@ -88,7 +131,7 @@ def draw_table(graphic, path):
     title = ImageFont.load_default(size=34)
     body = ImageFont.load_default(size=25)
     draw.text((35, 29), graphic["title"], font=title, fill="#162a43")
-    columns = (48, 268, 525, 683)
+    columns = (48, 268, 506, 750)
     for index, row in enumerate([graphic["headers"], *graphic["rows"]]):
         top = 84 + index * 53
         background = "#1e3a58" if index == 0 else ("#eef4f9" if index % 2 else "#ffffff")
@@ -100,80 +143,94 @@ def draw_table(graphic, path):
     image.save(path)
 
 
-def render(groups, ffmpeg):
+def render(part, groups, ffmpeg):
     voice = load_voice()
-    MEDIA.mkdir(parents=True, exist_ok=True)
+    media = MEDIA / f"part-{part}"
+    media.mkdir(parents=True, exist_ok=True)
     assets = []
     for group in groups:
         ident = group["originStimulusId"]
-        audio = MEDIA / f"{ident}.mp3"
-        script = audio_script(group)
+        audio = media / f"{ident}.mp3"
+        script = audio_script(part, group)
         cues = synthesize_mp3(voice, ffmpeg, audio, script)
         assets.append({**asset_record(group, audio, "audio"), "scriptSha256": digest(script),
                        "durationMs": cues[-1]["endMs"], "cues": cues})
         if graphic := group.get("graphic"):
-            image = MEDIA / f"{ident}.png"
+            image = media / f"{ident}.png"
             draw_table(graphic, image)
             assets.append({**asset_record(group, image, "visual"), **check_png(image, ffmpeg),
                            "graphicSha256": digest(graphic)})
+        if photo := group.get("photo"):
+            image = media / photo["filename"]
+            assets.append({**asset_record(group, image, "visual"), **check_png(image, ffmpeg),
+                           "photoBriefSha256": digest(photo)})
     manifest = {"status": "draft", "editorialListenThrough": "pending", "rightsApproval": "pending",
                 "engine": f"Piper {version('piper-tts')}", "source": VOICE_SOURCE,
                 "modelSha256": MODEL_SHA, "assets": assets}
-    (MEDIA / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (media / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def matching_talk_assets(groups):
-    path = MEDIA / "manifest.json"
+def matching_assets(part, groups):
+    media = MEDIA / f"part-{part}"
+    path = media / "manifest.json"
     if not groups or not path.is_file():
         return {}
     manifest = read(path)
     require(manifest["status"] == "draft" and manifest["rightsApproval"] == "pending"
             and manifest["editorialListenThrough"] == "pending" and manifest["modelSha256"] == MODEL_SHA,
-            "Part 4 draft has unexpected provenance or status")
+            f"Part {part} draft has unexpected provenance or status")
     assets = {entry["filename"]: entry for entry in manifest["assets"]}
-    require(len(assets) == len(manifest["assets"]) == 12, "Expected ten talk recordings and two graphics")
-    require(len({entry["sha256"] for entry in assets.values()}) == len(assets), "Part 4 assets are not independent")
+    expected_count = len(groups) + sum("graphic" in group or "photo" in group for group in groups)
+    require(len(assets) == len(manifest["assets"]) == expected_count, f"Wrong number of Part {part} assets")
+    require(len({entry["sha256"] for entry in assets.values()}) == len(assets), f"Shared Part {part} asset")
     for group in groups:
         ident = group["originStimulusId"]
-        audio = MEDIA / f"{ident}.mp3"
+        audio = media / f"{ident}.mp3"
         entry = assets[audio.name]
         require(all(entry[k] == value for k, value in asset_record(group, audio, "audio").items())
-                and entry["scriptSha256"] == digest(audio_script(group)), f"Mismatch in talk {ident}")
+                and entry["scriptSha256"] == digest(audio_script(part, group)), f"Mismatch in audio {ident}")
         if graphic := group.get("graphic"):
-            image = MEDIA / f"{ident}.png"
+            image = media / f"{ident}.png"
             entry = assets[image.name]
             require(all(entry[k] == value for k, value in asset_record(group, image, "visual").items())
                     and entry["graphicSha256"] == digest(graphic), f"Mismatch in graphic {ident}")
+        if photo := group.get("photo"):
+            image = media / photo["filename"]
+            entry = assets[image.name]
+            require(all(entry[k] == value for k, value in asset_record(group, image, "visual").items())
+                    and entry["photoBriefSha256"] == digest(photo), f"Mismatch in photo {ident}")
     return assets
 
 
-def verify(groups, ffmpeg):
-    assets = matching_talk_assets(groups)
-    require(assets, "Render the Part 4 drafts before verifying media")
+def verify(part, groups, ffmpeg):
+    assets = matching_assets(part, groups)
+    require(assets, f"Render Part {part} drafts before verifying media")
+    media = MEDIA / f"part-{part}"
     for group in groups:
         ident = group["originStimulusId"]
-        audio = MEDIA / f"{ident}.mp3"
+        audio = media / f"{ident}.mp3"
         entry = assets[audio.name]
-        expected = [(kind, choice, text, speaker) for kind, choice, text, _, speaker, _ in audio_script(group)]
+        expected = [(kind, choice, text, speaker) for kind, choice, text, _, speaker, _ in audio_script(part, group)]
         require([(cue["kind"], cue["choice"], cue["text"], cue["speakerId"]) for cue in entry["cues"]] == expected,
                 f"Cue text or order differs for {ident}")
         verify_audio_signal(audio, entry["cues"], entry["durationMs"], ffmpeg)
-        if "graphic" in group:
-            image = MEDIA / f"{ident}.png"
+        if "graphic" in group or "photo" in group:
+            image = media / f"{ident}.png"
             require(all(assets[image.name][k] == value for k, value in check_png(image, ffmpeg).items()),
-                    f"Incorrect graphic dimensions for {ident}")
-    print(f"Verified {len(groups)} draft recordings and {len(assets) - len(groups)} draft graphics in Mock 01 Part 4.")
+                    f"Incorrect image dimensions for {ident}")
+    print(f"Verified {len(groups)} draft recordings and {len(assets) - len(groups)} draft images in Mock 01 Part {part}.")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("validate", "render", "verify"))
+    parser.add_argument("--part", type=int, choices=GROUP_COUNTS, default=4)
     parser.add_argument("--ffmpeg")
     args = parser.parse_args()
-    groups = load_talks()
-    require(groups, "Missing Mock 01 Part 4 drafts")
+    groups = load_groups(args.part)
+    require(groups, f"Missing Mock 01 Part {args.part} drafts")
     if args.action == "validate":
-        print(f"Validated the draft structure and evidence for {len(groups)} Part 4 groups.")
+        print(f"Validated the draft structure and evidence for {len(groups)} Part {args.part} groups.")
         return
     sys.path.insert(0, str(CACHE / "python"))
     if args.ffmpeg:
@@ -183,12 +240,12 @@ def main():
         ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
     if args.action == "render":
         sys.path.insert(0, str(CACHE / "graphics-python"))
-        render(groups, ffmpeg)
-    verify(groups, ffmpeg)
+        render(args.part, groups, ffmpeg)
+    verify(args.part, groups, ffmpeg)
 
 
 if __name__ == "__main__":
     try:
         main()
     except (ImportError, KeyError, OSError, subprocess.SubprocessError, ValueError) as error:
-        sys.exit(f"Part 4 draft check failed: {error}")
+        sys.exit(f"Listening draft check failed: {error}")

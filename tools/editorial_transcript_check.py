@@ -10,8 +10,8 @@ from pathlib import Path
 
 from editorial_part2 import MEDIA as PART2_MEDIA
 from editorial_part2 import CACHE, ROOT, hash_file, load_replacements, matching_draft_media, read, require
-from editorial_talks import MEDIA as TALK_MEDIA
-from editorial_talks import load_talks, matching_talk_assets
+from editorial_talks import MEDIA as LISTENING_MEDIA
+from editorial_talks import load_groups, matching_assets
 from editorial_visuals import MEDIA as VISUAL_MEDIA, load_visual_replacements, matching_visual_drafts
 
 MODEL = CACHE / "asr/tiny.en"
@@ -102,7 +102,7 @@ def with_question_numbers(asset, questions):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--form", choices=["mock-01", "all"], default="all")
+    parser.add_argument("--form", choices=["all", *[f"mock-{number:02}" for number in range(1, 21)]], default="all")
     parser.add_argument("--ffmpeg")
     args = parser.parse_args()
     require(MODEL.is_dir(), f"Install the recognizer model revision {MODEL_REVISION} at {MODEL}")
@@ -119,23 +119,24 @@ def main():
         ffmpeg = get_ffmpeg_exe()
     part2 = load_replacements()
     matched = matching_draft_media(part2)
-    visual = load_visual_replacements()
-    verified_visual = matching_visual_drafts(visual)
     require(len(matched) == len(part2["items"]), "Render the full draft audio before comparing it")
-    require(len(verified_visual) == 4, "Render the mock photo and graphic clips before comparison")
     assets = [
         (PART2_MEDIA / a["filename"], a) for a in read(PART2_MEDIA / "manifest.json")["assets"]
         if args.form == "all" or a["itemId"].startswith(f"{args.form}-")
     ]
-    visual_questions = {group["part"]: group["questions"] for group in visual["groups"]}
-    assets += [(VISUAL_MEDIA / a["filename"], with_question_numbers(a, visual_questions[a["part"]]))
-               for a in read(VISUAL_MEDIA / "manifest.json")["assets"] if a["kind"] == "audio"]
-    talks = load_talks()
-    talk_assets = matching_talk_assets(talks)
-    require(not talks or talk_assets, "Render the full Part 4 draft audio before comparing it")
-    talk_questions = {group["originStimulusId"]: group["questions"] for group in talks}
-    assets += [(TALK_MEDIA / filename, with_question_numbers(asset, talk_questions[asset["stimulusId"]]))
-               for filename, asset in talk_assets.items() if asset["kind"] == "audio"]
+    if args.form in {"all", "mock-01"}:
+        visual = load_visual_replacements()
+        require(len(matching_visual_drafts(visual)) == 4, "Render the mock photo and graphic clips before comparison")
+        visual_questions = {group["part"]: group["questions"] for group in visual["groups"]}
+        assets += [(VISUAL_MEDIA / a["filename"], with_question_numbers(a, visual_questions[a["part"]]))
+                   for a in read(VISUAL_MEDIA / "manifest.json")["assets"] if a["kind"] == "audio"]
+        for part in (1, 3, 4):
+            groups = load_groups(part)
+            matched = matching_assets(part, groups)
+            require(not groups or matched, f"Render the full Part {part} draft audio before comparing it")
+            questions = {group["originStimulusId"]: group["questions"] for group in groups}
+            assets += [(LISTENING_MEDIA / f"part-{part}" / filename, with_question_numbers(asset, questions[asset["stimulusId"]]))
+                       for filename, asset in matched.items() if asset["kind"] == "audio"]
     model = WhisperModel(str(MODEL), device="cpu", compute_type="int8", cpu_threads=4, local_files_only=True)
     results = [check_asset(model, ffmpeg, path, asset) for path, asset in assets]
     cues = [cue for row in results for cue in row["cues"]]

@@ -79,13 +79,23 @@ def load_replacements():
     data = read(BANK)
     require(data["status"] == "draft" and data["revision"] == 2 and data["part"] == 2,
             "Part 2 replacements must remain in the draft channel")
-    completion = read(MOCK01)
-    require(all(completion[key] == data[key] for key in ("status", "revision", "part", "sourceCodes")),
-            "Mock 01 completion metadata does not match the draft bank")
-    require([item["id"] for item in data["items"]] == [f"mock-{number:02}-q007" for number in range(1, 21)]
-            and [item["id"] for item in completion["items"]] == [f"mock-01-q{number:03}" for number in range(8, 32)],
-            "Expected one Q7 per form and Q8–Q31 in Mock 01")
-    data["items"] = sorted([*data["items"], *completion["items"]], key=lambda item: item["id"])
+    forms = [f"mock-{number:02}" for number in range(1, 21)]
+    require([item["id"] for item in data["items"]] == [f"{form}-q007" for form in forms], "Expected one Q7 per form")
+    paths = sorted(EDITORIAL.glob("mock-??-part-2-completion.json"))
+    require(MOCK01 in paths, "Missing the Mock 01 Part 2 completion")
+    for path in paths:
+        form = path.stem.removesuffix("-part-2-completion")
+        completion = read(path)
+        require(form in forms and all(completion[key] == data[key] for key in ("status", "revision", "part", "sourceCodes")),
+                f"Part 2 completion metadata does not match the draft bank for {form}")
+        require([item["id"] for item in completion["items"]] == [f"{form}-q{number:03}" for number in range(8, 32)],
+                f"Expected Q8–Q31 in the Part 2 completion for {form}")
+        complete = [item for item in data["items"] if item["id"] == f"{form}-q007"] + completion["items"]
+        answers = Counter(item["answer"] for item in complete)
+        require(set(answers) == set(CHOICES) and max(answers.values()) - min(answers.values()) <= 1,
+                f"Balance keyed letters in the complete Part 2 draft for {form}")
+        data["items"].extend(completion["items"])
+    data["items"].sort(key=lambda item: item["id"])
     codes = {n["code"] for n in read(ROOT / "content/source/curriculum.json")["headings"]}
     require(set(data["sourceCodes"]) <= codes, "A replacement refers to a chapter missing from the source")
     source_prompts = set()
@@ -132,9 +142,6 @@ def load_replacements():
         require(item["translationVi"].strip() and text_key(item["evidence"])
                 and text_key(item["evidence"]) in text_key(item["options"][item["answer"]]),
                 f"Evidence must occur in the keyed response for {ident}")
-    counts = Counter(item["answer"] for item in data["items"] if item["id"].startswith("mock-01-"))
-    require(max(counts.values()) - min(counts.values()) <= 1 and len(counts) == 3,
-            "Balance the keyed letters within the complete Mock 01 Part 2 draft")
     return data
 
 
