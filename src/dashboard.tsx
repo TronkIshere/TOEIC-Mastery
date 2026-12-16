@@ -33,7 +33,9 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
     ['Đúng lần đầu', first && first.total >= 20 ? `${Math.round(100 * first.correct / first.total)}%` : 'Chưa đủ mẫu'],
     ['Lỗi đến hạn ôn', String(reviews.filter(r => authoring || !r.draft).length)],
   ];
-  if (catalog.mocks.length) metrics.push(['Đề thi sẵn sàng', String(catalog.mocks.filter(e => e.ready).length)]);
+  if (catalog.status !== 'study' && catalog.mocks.length) {
+    metrics.push(['Đề thi sẵn sàng', String(catalog.mocks.filter(e => e.ready).length)]);
+  }
   return <>
     <PageHeader title="Trang chủ" description="Theo dõi buổi học và chọn kỹ năng cần luyện hôm nay." />
     <section className="relative isolate overflow-hidden rounded-2xl bg-navy p-6 text-white sm:p-9">
@@ -46,6 +48,7 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
         <h2 className="text-3xl leading-tight font-bold tracking-tight sm:text-4xl">Buổi học hôm nay</h2>
         <p className="mt-3 max-w-md text-[#dbe8f9]">{active
           ? 'Mở lại phiên đang làm với các đáp án đã lưu.'
+          : catalog.status === 'study' ? 'Chọn một bài trong giáo trình và ôn lại bằng ví dụ song ngữ.'
           : nodes.length ? 'Chọn một bài trong giáo trình hoặc kiểm tra kỹ năng để xác định phần cần ôn.'
             : 'Bắt đầu bằng ví dụ phân tích câu hoặc xem bài mẫu TOEIC để xác định phần cần ôn.'}</p>
         <div className="mt-6 flex flex-wrap gap-3">
@@ -64,6 +67,20 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
         <dt className="text-sm text-muted">{label}</dt><dd className="mt-2 text-xl font-bold">{value}</dd>
       </div>)}
     </dl>
+    {catalog.status === 'study' && <section className={`${card} mt-5 p-5`} aria-labelledby="project-progress">
+      <h2 id="project-progress" className="mb-3 text-lg font-bold">Tiến độ nội dung</h2>
+      <dl className="grid gap-3 sm:grid-cols-3">
+        <div><dt className="font-semibold">Giáo trình</dt>
+          <dd>{nodes.filter(node => node.hasLesson).length} bài đã mở trên web</dd>
+          <TextLink to="/learn/3.5">Xem bài 3.5 Quá khứ đơn</TextLink>
+        </div>
+        <div><dt className="font-semibold">Luyện tập theo chương</dt><dd>Đang hoàn thiện ngân hàng câu hỏi</dd></div>
+        <div><dt className="font-semibold">Đề thi thử</dt>
+          <dd>{catalog.mocks.length} đề đã biên soạn, đang kiểm định</dd>
+          <TextLink to="/mocks">Xem tiến độ từng đề</TextLink>
+        </div>
+      </dl>
+    </section>}
     <section aria-labelledby="today" className="mt-8">
       <h2 id="today" className="mb-3 text-xl font-bold">Lộ trình hôm nay</h2>
       <div className="grid gap-3 md:grid-cols-3">{steps.map(({ to, title, detail, Icon }) => <Link key={to} to={to}

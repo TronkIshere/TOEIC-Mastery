@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('public checkout opens without any authoring corpus', async ({ page }) => {
+  await page.route('**/study/manifest.json', route => route.fulfill({ status: 404 }));
   await page.goto('./#/');
   await expect(page.getByRole('heading', { name: 'Buổi học hôm nay' })).toBeVisible();
   await page.getByRole('link', { name: 'Phân tích một câu' }).click();
@@ -19,6 +20,24 @@ test('public checkout opens without any authoring corpus', async ({ page }) => {
   await page.getByRole('link', { name: 'Xem bài mẫu và cấu trúc đề' }).click();
   await expect(page.getByRole('heading', { name: 'Cách tự học với bài mẫu' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'ETS · Tài nguyên luyện thi' })).toBeVisible();
+});
+
+test('public study library shows the lesson, audio and mock progress', async ({ page }) => {
+  await page.goto('./#/');
+  await expect(page.getByRole('heading', { name: 'Tiến độ nội dung' })).toBeVisible();
+  await expect(page.getByText('364 bài đã mở trên web')).toBeVisible();
+  await page.getByRole('link', { name: 'Xem bài 3.5 Quá khứ đơn' }).click();
+  await expect(page.getByRole('heading', { name: '3.5 Quá khứ đơn' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Dòng thời gian của 12 thì' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ví dụ đối chiếu' })).toBeVisible();
+  await expect(page.getByText('The courier dropped off the samples at noon yesterday.', { exact: true })).toBeVisible();
+  await page.goto('./#/learn/40B.5');
+  const audio = page.locator('#lesson-audio audio');
+  await expect(audio).toHaveAttribute('src', /\/study\/audio\/h3145\.mp3$/);
+  expect((await page.request.get(await audio.getAttribute('src') ?? '')).ok()).toBe(true);
+  await page.goto('./#/mocks');
+  await expect(page.getByText('Đã biên soạn 200 câu')).toHaveCount(2);
+  await expect(page.getByRole('link', { name: 'Chuẩn bị thi' })).toHaveCount(0);
 });
 
 test('opens an approved lesson under a navigation-only chapter', async ({ page }) => {

@@ -4,6 +4,8 @@ declare const __AUTHORING__: boolean;
 export const authoring = __AUTHORING__;
 
 const safeKey = z.string().regex(/^[a-z0-9][a-z0-9-]*$/);
+const studyGroup = z.enum(['part-1', 'part-2', 'part-3', 'part-4', 'part-5']);
+const studyVersion = 'study-v1';
 const pool = z.enum(['practice', 'topic-test']);
 const skillSchema = z.object({
   id: safeKey, title: z.string(), kind: z.string(), nodeIds: z.array(safeKey),
@@ -12,7 +14,7 @@ const skillSchema = z.object({
   families: z.number().int().nonnegative(),
 });
 const catalog = z.object({
-  version: safeKey, status: z.enum(['draft', 'published']), skills: z.array(skillSchema),
+  version: safeKey, status: z.enum(['draft', 'published', 'study']), skills: z.array(skillSchema),
   mocks: z.array(z.object({
     id: safeKey, number: z.number().int().positive(), ready: z.boolean(), candidateRecords: z.number(),
   })),
@@ -23,18 +25,19 @@ const node = z.object({
   title: z.string(), code: z.string().nullable(), parentId: safeKey.nullable(),
   ordinal: z.number(), assessmentPolicy: z.enum(['learn-only', 'container', 'assessment']),
   hasLesson: z.boolean().default(true),
+  studyGroup: studyGroup.optional(),
 });
 const visualTable = z.object({
   title: z.string().min(1), headers: z.array(z.string().min(1)).min(2), rows: z.array(z.array(z.string())).min(1),
 }).refine(table => table.rows.every(row => row.length === table.headers.length));
 const guide = z.object({
   id: safeKey, kind: z.literal('guide'), sourceNodeId: safeKey, sourceBlockId: safeKey, ruleId: safeKey,
-  status: z.enum(['draft', 'published']), related: z.array(safeKey),
+  status: z.enum(['draft', 'published', 'study']), related: z.array(safeKey),
   goal: z.string().trim().min(1),
   examples: z.array(z.object({ en: z.string().trim().min(1), vi: z.string().trim().min(1) })).min(2),
   trap: z.object({ text: z.string().trim().min(1), why: z.string().trim().min(1) }),
   audio: z.object({
-    path: z.string().regex(/^media\/[a-z0-9][a-z0-9/_-]*\.mp3$/),
+    path: z.string().regex(/^(media|study\/audio)\/[a-z0-9][a-z0-9/_-]*\.mp3$/),
     transcript: z.array(z.object({ speaker: z.string().min(1), en: z.string().min(1), vi: z.string().min(1) })).min(2),
     table: visualTable.optional(),
   }).optional(),
@@ -146,9 +149,10 @@ export function assetUrl(path: string) {
   return `${import.meta.env.BASE_URL}${path}`;
 }
 
-async function load<S extends z.ZodType>(path: string, schema: S): Promise<z.output<S>> {
+async function load<S extends z.ZodType>(relative: string, schema: S, root = 'content'): Promise<z.output<S>> {
+  const path = `${root}/${relative}`;
   if (!cache.has(path)) {
-    cache.set(path, fetch(assetUrl(`content/${path}`)).then(async response => {
+    cache.set(path, fetch(assetUrl(path)).then(async response => {
       if (!response.ok) throw new Error(`Không tải được nội dung (${response.status}).`);
       return schema.parse(await response.json());
     }).catch(error => {
@@ -162,23 +166,40 @@ async function load<S extends z.ZodType>(path: string, schema: S): Promise<z.out
 export async function loadCatalog(): Promise<Catalog> {
   try {
     const result = await load('manifest.json', catalog);
-    if ((result.status === 'draft') !== authoring) throw new Error('Kênh nội dung không phù hợp.');
+    if (result.status !== (authoring ? 'draft' : 'published') || result.version === studyVersion) {
+      throw new Error('Kênh nội dung không phù hợp.');
+    }
     return result;
   } catch (error) {
-    if (!authoring && import.meta.env.VITE_REQUIRE_RELEASE !== 'true') return emptyCatalog;
-    throw error;
+    if (authoring || import.meta.env.VITE_REQUIRE_RELEASE === 'true') throw error;
+    try {
+      return await load('manifest.json', catalog.refine(data => data.status === 'study' && data.version === studyVersion
+        && !data.skills.length && !data.vocabNodes.length && data.mocks.every(mock => !mock.ready)), 'study');
+    } catch {
+      return emptyCatalog;
+    }
   }
 }
 
-export const loadNodes = (version: string) => load(`releases/${safeKey.parse(version)}/curriculum.json`, z.array(node));
-export async function loadLesson(version: string, id: string) {
-  const blocks = await load(`releases/${safeKey.parse(version)}/lessons/${safeKey.parse(id)}.json`,
-    z.array(z.union([theoryBlock, guide])));
+export const loadNodes = (version: string) => version === studyVersion
+  ? load('curriculum.json', z.array(node), 'study')
+  : load(`releases/${safeKey.parse(version)}/curriculum.json`, z.array(node));
+const lessonBlocks = z.array(z.union([theoryBlock, guide]));
+const studyLessons = z.record(safeKey, lessonBlocks);
+export async function loadLesson(version: string, { id, studyGroup: group }: Node) {
+  const isStudy = version === studyVersion;
+  const blocks = isStudy
+    ? (await load(`lessons/${studyGroup.parse(group)}.json`, studyLessons, 'study'))[id]
+    : await load(`releases/${safeKey.parse(version)}/lessons/${safeKey.parse(id)}.json`, lessonBlocks);
+  if (!blocks?.length) throw new Error('Không tìm thấy nội dung của bài học.');
   const source = blocks.filter((block): block is Block => block.kind !== 'guide');
   const guides = blocks.filter((block): block is LessonGuide => block.kind === 'guide');
+  const status = isStudy ? 'study' : authoring ? 'draft' : 'published';
   if (guides.length > 1 || guides.some(item => item.sourceNodeId !== id ||
       item.ruleId !== `rule-${item.sourceBlockId}` ||
-      (item.status === 'draft') !== authoring || !source.some(block => block.id === item.sourceBlockId))) {
+      item.status !== status || (!source.some(block => block.id === item.sourceBlockId) &&
+        !(isStudy && item.sourceBlockId === 'lesson-examples')) ||
+      (item.audio && item.audio.path.startsWith('study/audio/') !== isStudy))) {
     throw new Error('Bản hướng dẫn không khớp với nguồn của bài học.');
   }
   return { source, guide: guides[0] };

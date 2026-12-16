@@ -761,6 +761,19 @@ def audit_dist():
             raise ValueError(f"Broken build asset path: {url}")
     receipt_path = AUDIT / "release-receipt.json"
     receipt = read(receipt_path) if receipt_path.exists() else {}
+    study_root = dist / "study"
+    if study_root.exists():
+        study_files = {path.relative_to(study_root).as_posix(): sha256(path)
+                       for path in files if path.is_relative_to(study_root) and path != study_root / "files.json"}
+        expected_study = read(study_root / "files.json")
+        if not isinstance(expected_study, dict) or study_files != expected_study or any(
+                not re.fullmatch(r"(manifest|curriculum|lessons/part-[1-5])\.json|audio/h[0-9]+\.mp3", name)
+                for name in study_files):
+            raise ValueError("Unexpected file or checksum mismatch in the web study material.")
+        study_manifest = read(study_root / "manifest.json")
+        if (study_manifest["status"] != "study" or study_manifest["skills"] or study_manifest["vocabNodes"]
+                or any(item["ready"] for item in study_manifest["mocks"])):
+            raise ValueError("The web study manifest cannot unlock assessments.")
     checked = set()
     for path in files:
         if path.suffix in {".docx", ".jsonl", ".md", ".map"} or "authoring-" in str(path) or "backup" in path.name:

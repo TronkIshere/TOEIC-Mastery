@@ -16,16 +16,17 @@ export function StudyContents({ guide, node, nodes, onSource }: {
   return <aside className={`${card} p-4 2xl:sticky 2xl:top-24`} aria-label="Mục nhanh và tham chiếu">
     <nav aria-label="Mục học" className="flex flex-wrap gap-2 text-sm 2xl:flex-col 2xl:items-start">
       {[
-        ['lesson-goal', 'Mục tiêu'], ['lesson-theory', 'Lý thuyết'],
+        ['lesson-goal', 'Mục tiêu'],
+        ...(guide.sourceBlockId !== 'lesson-examples' ? [['lesson-theory', 'Lý thuyết']] : []),
         ['lesson-examples', 'Ví dụ đối chiếu'], ['lesson-trap', 'Phân tích lỗi'],
         ...(guide.audio ? [['lesson-audio', 'Nghe minh họa']] : []),
       ].map(([id, label]) => <button key={id} type="button" className="cursor-pointer rounded px-1 py-1 text-brand hover:underline"
         onClick={() => focusLessonSection(id)}>{label}</button>)}
     </nav>
     <div className="mt-3 border-t border-line pt-3 text-sm">
-      <h2 className="font-semibold">Tham chiếu Word</h2>
+      <h2 className="font-semibold">{guide.status === 'study' ? 'Tham chiếu giáo trình' : 'Tham chiếu Word'}</h2>
       <button type="button" className="mt-1 cursor-pointer text-left text-brand underline"
-        onClick={onSource}>Nguồn Word · {node.code ?? node.title}</button>
+        onClick={onSource}>{guide.status === 'study' ? 'Mục' : 'Nguồn Word'} · {node.code ?? node.title}</button>
       {guide.related.map(id => {
         const related = nodes.find(item => item.id === id);
         return related && <Link key={id} className="mt-2 block text-brand hover:underline" to={`/learn/${id}`}>{related.title}</Link>;
@@ -51,6 +52,10 @@ function Demonstration({ audio }: { audio: NonNullable<LessonGuide['audio']> }) 
         </li>)}
       </ol>
     </details>
+    {audio.path.startsWith('study/audio/') && <p className="text-xs text-muted">
+      Giọng tổng hợp Piper LibriTTS-R. Nguồn dữ liệu giọng{' '}
+      <a href="https://www.openslr.org/141/" className="text-brand underline">LibriTTS-R (CC BY 4.0)</a>.
+    </p>}
   </section>;
 }
 

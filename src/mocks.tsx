@@ -18,7 +18,8 @@ const mockCheckpoints = [
 export function Mocks({ catalog }: { catalog: Catalog }) {
   const ready = catalog.mocks.filter(m => m.ready).length;
   return <>
-    <PageHeader title="Thư viện đề thi thử" description={ready ? `${ready}/20 đề đầy đủ sẵn sàng.` : undefined} />
+    <PageHeader title="Thư viện đề thi thử" description={ready ? `${ready}/20 đề đầy đủ sẵn sàng.`
+      : catalog.status === 'study' ? 'Xem các đề đã biên soạn và trạng thái mở thi.' : undefined} />
     {!catalog.mocks.length ? <Empty title="Đề thi thử đang được kiểm định">
       <p>TOEIC Listening &amp; Reading gồm 100 câu nghe và 100 câu đọc. Xem định dạng và bài mẫu để làm quen với từng Part.</p>
       <TextLink to="/sources">Xem bài mẫu và cấu trúc đề</TextLink>
@@ -30,6 +31,7 @@ export function Mocks({ catalog }: { catalog: Catalog }) {
           <p className={`mt-1 flex items-center gap-2 text-sm ${mock.ready ? 'text-good' : 'text-warn'}`}>
             {!mock.ready && <LockKeyhole size={15} aria-hidden="true" />}{mock.ready ? 'Sẵn sàng' : 'Chờ kiểm định'}
           </p>
+          {catalog.status === 'study' && <p className="mt-2 text-sm text-muted">Đã biên soạn {mock.candidateRecords} câu</p>}
           <Link className={`${secondary} mt-4`} to={`/mocks/${mock.id}/setup`}>{mock.ready ? 'Chuẩn bị thi' : 'Xem trạng thái'}</Link>
         </article>)}</div>}
   </>;
@@ -43,7 +45,8 @@ export function MockSetup({ catalog }: { catalog: Catalog }) {
   return <>
     <PageHeader title={`Đề thi thử ${String(mock.number).padStart(2, '0')}`} description="Phiên thi sẽ mở khi nội dung, tài nguyên và tính độc lập được xác nhận." />
     <section className={`${card} max-w-3xl space-y-4 p-5`}>
-      <p className="flex items-center gap-2 font-semibold text-warn"><LockKeyhole size={17} aria-hidden="true" /> Chưa sẵn sàng</p>
+      <p className="flex items-center gap-2 font-semibold text-warn"><LockKeyhole size={17} aria-hidden="true" />
+        {catalog.status === 'study' ? `Đã biên soạn ${mock.candidateRecords} câu · chờ kiểm định` : 'Chưa sẵn sàng'}</p>
       <dl className="divide-y divide-line">{mockCheckpoints.map(([label, value]) => <div key={label} className="py-3">
         <dt className="font-semibold">{label}</dt><dd className="mt-1 text-sm text-muted">{value}</dd></div>)}</dl>
       <Link className={secondary} to="/mocks">Về thư viện đề</Link>

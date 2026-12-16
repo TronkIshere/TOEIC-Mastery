@@ -79,7 +79,7 @@ function WordFamilyIndex({ nodes, version }: { nodes: Node[]; version: string })
   const [query, setQuery] = useState('');
   const groups = nodes.filter(item => /^32A\.[1-7]$/.test(item.code ?? '') && item.hasLesson);
   const tables = useResource(version, () => Promise.all(groups.map(async node => ({
-    node, source: (await loadLesson(version, node.id)).source,
+    node, source: (await loadLesson(version, node)).source,
   }))));
   const needle = fold(query.trim());
   const results = !needle ? [] : tables.value?.flatMap(({ node, source }) => source.flatMap(block => {
@@ -169,7 +169,7 @@ function CurriculumTree({ nodes, current, query }: { nodes: Node[]; current?: No
 
 function Lesson({ catalog, nodes, node, progress }: Props & { node: Node; progress: Map<string, LessonState> }) {
   const blocks = useResource(`${catalog.version}:${node.id}`, () =>
-    node.hasLesson ? loadLesson(catalog.version, node.id) : Promise.resolve(undefined));
+    node.hasLesson ? loadLesson(catalog.version, node) : Promise.resolve(undefined));
   const [query, setQuery] = useState('');
   const guide = blocks.value?.guide;
   const state = progress.get(node.id);
@@ -217,13 +217,14 @@ function Lesson({ catalog, nodes, node, progress }: Props & { node: Node; progre
           <h2 className="mb-2 text-lg font-semibold">Mục tiêu bài học</h2>
           <p className="max-w-prose">{guide.goal}</p>
         </section>}
-        <section id="lesson-theory" tabIndex={-1} className={`${card} scroll-mt-24 space-y-4 p-5 sm:p-6`} aria-label="Nội dung lý thuyết">
+        {(!guide || blocks.value?.source.length) && <section id="lesson-theory" tabIndex={-1}
+          className={`${card} scroll-mt-24 space-y-4 p-5 sm:p-6`} aria-label="Nội dung lý thuyết">
       {blocks.error ? <ErrorNotice error={blocks.error} retry={blocks.retry} /> : !blocks.value
         ? <p role="status">Đang tải bài học…</p>
         : blocks.value.source.length ? <LessonText blocks={blocks.value.source} title={node.title}
             wordFamily={node.code?.startsWith('32A.') ?? false} query={query} setQuery={setQuery} />
           : <p className="text-muted">Chọn một mục bên dưới để đọc nội dung.</p>}
-        </section>
+        </section>}
         {guide && <StudyExamples guide={guide} />}
       </div>
     </div>}
@@ -294,7 +295,8 @@ export function Learn(props: Props) {
     </div>
     {node ? <Lesson key={node.id} {...props} node={node} progress={progress} /> : nodeId
       ? <Empty title="Không tìm thấy mục này"><Link className={secondary} to="/learn">Về giáo trình</Link></Empty>
-      : <section><PageHeader title="Học theo chương" description="Giáo trình theo mã mục và thứ tự từ tài liệu Word." />
+      : <section><PageHeader title="Học theo chương" description={props.catalog.status === 'study'
+        ? 'Mục tiêu, lý thuyết và ví dụ song ngữ theo từng chương.' : 'Giáo trình theo mã mục và thứ tự từ tài liệu Word.'} />
         {recent ? <Link className={`${primary} mb-4`} to={`/learn/${recent.id}`}>Đọc tiếp · {lessonLinks.get(recent.id)?.title}</Link>
           : firstLesson && <Link className={`${primary} mb-4`} to={`/learn/${firstLesson.id}`}>Mở mục đầu tiên</Link>}
         {bookmarked.length > 0 && <details className={`${card} mb-4 p-4`}>
