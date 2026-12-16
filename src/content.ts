@@ -22,6 +22,7 @@ const node = z.object({
   id: safeKey, level: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   title: z.string(), code: z.string().nullable(), parentId: safeKey.nullable(),
   ordinal: z.number(), assessmentPolicy: z.enum(['learn-only', 'container', 'assessment']),
+  hasLesson: z.boolean().default(true),
 });
 const block = z.discriminatedUnion('kind', [
   z.object({ id: safeKey, kind: z.literal('paragraph'), text: z.string() }),
@@ -109,6 +110,14 @@ export type Question = z.infer<typeof questionSchema>;
 export type Stimulus = z.infer<typeof stimulusSchema>;
 export type Answer = z.infer<typeof answerSchema>;
 export type ExamPack = z.infer<typeof examSchema>;
+
+export function chapterScope(nodes: Node[], rootId: string) {
+  const ids = new Set<string>();
+  for (const node of nodes) {
+    if (node.id === rootId || (node.parentId && ids.has(node.parentId))) ids.add(node.id);
+  }
+  return ids;
+}
 
 export const emptyCatalog: Catalog = {
   version: 'unreleased', status: 'published', skills: [], mocks: [], vocabNodes: [],

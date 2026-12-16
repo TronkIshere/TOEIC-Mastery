@@ -15,7 +15,7 @@
 | Khu vực | Tính năng |
 |---|---|
 | Trang chủ | Gợi ý hoạt động học, ví dụ phân tích câu, bài mẫu TOEIC, lịch ôn và kết quả gần đây. |
-| Học theo chương | Tìm theo mã hoặc tên bài, xem lý thuyết từ tài liệu Word, so sánh 12 thì và đánh dấu tiến độ. |
+| Học theo chương | Tìm theo mã hoặc tên bài, xem lý thuyết từ tài liệu Word, so sánh 12 thì và mở bộ luyện trong phạm vi chương đang học. |
 | Phân tích cấu trúc, luyện tập và kiểm tra | Xem chú giải từng cụm cho bảy mẫu mệnh đề, luyện chọn đáp án có lời giải riêng và làm bài kiểm tra có giới hạn thời gian tùy chọn. |
 | Từ vựng và luyện đọc | Tra từ theo chủ đề, thẻ ôn từ có lịch nhắc và các đoạn đọc kèm câu hỏi. |
 | Thi thử | Thư viện và trình làm bài theo giờ cho các đề đã qua kiểm định. |
@@ -77,6 +77,8 @@ npm run content:publish
 Các lệnh kiểm định ngưỡng chất lượng trả mã lỗi khi nội dung còn thiếu. Xem `.content-audit/content.md` hoặc JSON cùng thư mục để biết số thiếu theo chuyên đề và từng đề thi. Mã thành công của `content:validate` chỉ xác nhận cấu trúc seed. Hợp đồng bộ phát hành nằm trong [quyết định kỹ thuật](docs/decisions.md).
 
 CI trên nhánh `master` kiểm thử ứng dụng bằng danh mục công khai. Workflow GitHub Pages triển khai giao diện theo mặc định. Chế độ `include_release` đọc `content/release/` và bộ nguồn từ kho nội dung riêng, chạy kiểm định rồi đưa các tệp đã xác minh lên Pages. Cấu hình `TOEIC_CONTENT_REPOSITORY`, `TOEIC_CONTENT_REF` và secret chỉ đọc `TOEIC_CONTENT_TOKEN` cho chế độ này. Đặt `VITE_BASE_PATH=/TOEIC-Mastery/` nếu build thủ công cho project site hoặc `/` cho site gốc. [Báo cáo triển khai](IMPLEMENTATION_REPORT.md)
+
+Manifest `scope: "learning"` hỗ trợ đưa riêng các bài học đã duyệt lên website với `mocks: []`. Giữ các mục cha của bài học trong cây giáo trình. Mục cha dùng để điều hướng có thể đặt `hasLesson: false`. Mỗi nhóm bài tập trong manifest vẫn cần 200 câu luyện và 100 câu kiểm tra độc lập đã duyệt. Sổ duyệt dùng `contentSha256` để gắn xác nhận với nội dung cụ thể. Truyền danh sách các khối bài học, một mục từ, hoặc `[question, answer, stimulus]` vào hàm `review_digest` trong `tools/verify_release.py`. Dùng `null` nếu câu hỏi không có tư liệu đi kèm.
 
 ## Sao lưu tiến độ
 

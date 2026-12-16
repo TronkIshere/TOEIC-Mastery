@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Bookmark, Check, ChevronRight, Search } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { fold, loadLesson, loadVocab } from './content';
+import { chapterScope, fold, loadLesson, loadVocab } from './content';
 import type { Block, Catalog, Node } from './content';
 import { db, recordLesson, recordLexeme } from './storage';
 import { card, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary, TextLink, useResource } from './ui';
@@ -95,16 +95,21 @@ function CurriculumTree({ nodes, current, query }: { nodes: Node[]; current?: No
 }
 
 function Lesson({ catalog, nodes, node }: Props & { node: Node }) {
-  const blocks = useResource(node.id, () => loadLesson(catalog.version, node.id));
+  const blocks = useResource(`${catalog.version}:${node.id}`, () =>
+    node.hasLesson ? loadLesson(catalog.version, node.id) : Promise.resolve([]));
   const state = useLiveQuery(() => db.lessons.get(node.id).catch(() => undefined), [node.id]);
   const [error, setError] = useState<unknown>();
   useEffect(() => { recordLesson(node.id).catch(setError); }, [node.id]);
   const parent = nodes.find(n => n.id === node.parentId);
   const children = nodes.filter(n => n.parentId === node.id);
   const tenses = nodes.filter(n => /^3\.(?:[1-9]|1[0-2])$/.test(n.code ?? ''));
-  const skill = catalog.skills.find(s => s.nodeIds[0] === node.id) ?? catalog.skills.find(s => s.nodeIds.includes(node.id));
-  const structureSkill = catalog.skills.find(s => s.kind === 'structure' && s.nodeIds.includes(node.id));
-  const structureUrl = `/structure?${structureSkill ? `skill=${structureSkill.id}` : ''}`;
+  const scope = chapterScope(nodes, node.id);
+  const groups = catalog.skills.filter(skill => skill.nodeIds.some(id => scope.has(id)));
+  const structure = groups.some(skill => skill.id.startsWith('structure-'));
+  const listening = groups.some(skill => /^part-[1-4]$/.test(skill.id));
+  const reading = groups.some(skill => /^part-[5-7]$/.test(skill.id));
+  const applied = groups.some(skill => !skill.id.startsWith('structure-') && !/^part-[1-7]$/.test(skill.id));
+  const structureUrl = `/structure?node=${node.id}`;
   return <article className="min-w-0">
     <div className="mb-3 flex flex-wrap items-center gap-2 text-sm text-muted">
       <Link className="text-brand hover:underline" to="/learn">Giáo trình</Link>
@@ -117,22 +122,25 @@ function Lesson({ catalog, nodes, node }: Props & { node: Node }) {
     </PageHeader>
     {error ? <ErrorNotice error={error} /> : null}
     {(node.code === '3' || tenses.some(n => n.id === node.id)) && <TenseTimeline tenses={tenses} selected={node.id} />}
-    <section className={`${card} space-y-4 p-5 sm:p-6`} aria-label="Nội dung lý thuyết">
+    {node.hasLesson && <section className={`${card} space-y-4 p-5 sm:p-6`} aria-label="Nội dung lý thuyết">
       {blocks.error ? <ErrorNotice error={blocks.error} retry={blocks.retry} /> : !blocks.value
         ? <p role="status">Đang tải bài học…</p>
         : blocks.value.length ? blocks.value.map(b => <TheoryBlock key={b.id} block={b} title={node.title} />)
           : <p className="text-muted">Chọn một mục bên dưới để đọc nội dung.</p>}
-    </section>
+    </section>}
     <div className="mt-4 flex flex-wrap gap-2">
-      <button className={secondary} aria-pressed={state?.completed ?? false} onClick={() => recordLesson(node.id, { completed: !state?.completed }).catch(setError)}>
+      {node.hasLesson && <button className={secondary} aria-pressed={state?.completed ?? false} onClick={() => recordLesson(node.id, { completed: !state?.completed }).catch(setError)}>
         <Check size={16} aria-hidden="true" /> {state?.completed ? 'Đã học xong' : 'Đánh dấu đã học'}
-      </button>
-      {skill && <><Link className={primary} to={`/practice?skill=${skill.id}`}>Luyện áp dụng</Link>
-        <Link className={secondary} to={`/tests?skill=${skill.id}`}>Kiểm tra vận dụng</Link></>}
-      {(structureSkill || node.code?.startsWith('4') || node.code === '14F.1') && <>
-        <Link className={secondary} to={`${structureUrl}&mode=structure-study`}>Học cấu trúc</Link>
-        <Link className={secondary} to={`${structureUrl}&mode=structure-test`}>Kiểm tra cấu trúc</Link>
-      </>}
+      </button>}
+      {applied && <><Link className={primary} to={`/practice?node=${node.id}`}>{children.length ? 'Luyện theo chương' : 'Luyện áp dụng'}</Link>
+        <Link className={secondary} to={`/tests?node=${node.id}`}>Kiểm tra vận dụng</Link></>}
+      {(structure || /^4(?:[A-Z]?(?:\.|$))/.test(node.code ?? '') || node.code === '14F.1') &&
+        <Link className={secondary} to={`${structureUrl}&mode=structure-study`}>Học cấu trúc</Link>}
+      {structure && <>
+        <Link className={secondary} to={`${structureUrl}&mode=structure-practice`}>Luyện cấu trúc</Link>
+        <Link className={secondary} to={`${structureUrl}&mode=structure-test`}>Kiểm tra cấu trúc</Link></>}
+      {listening && <Link className={secondary} to={`/skills/listening?node=${node.id}`}>Luyện nghe</Link>}
+      {reading && <Link className={secondary} to={`/skills/reading?node=${node.id}`}>Luyện đọc</Link>}
       {catalog.vocabNodes.includes(node.id) && <Link className={secondary} to={`/vocabulary?node=${node.id}`}>Ôn từ vựng</Link>}
     </div>
     {!!children.length && <ul className="mt-6 grid gap-2 sm:grid-cols-2">{children.map(n =>

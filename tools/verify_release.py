@@ -40,10 +40,19 @@ def sha256(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def review_digest(value):
+    canonical = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
 def verify_release(root, expected_skill_ids, expected_nodes, publish=False):
     manifest = read(root / "manifest.json")
     version = key(manifest["version"])
     require(manifest["status"] == "published" and not version.startswith("authoring-"), "Release manifest must be published")
+    scope = manifest.get("scope", "complete")
+    require(scope in {"learning", "complete"}, "Unknown release scope")
+    learning_only = scope == "learning"
+    require(not learning_only or manifest["mocks"] == [], "A learning release cannot include mock exams")
     release = root / "releases" / version
     rights = read(release / "rights.json")
     permitted = {
@@ -64,14 +73,18 @@ def verify_release(root, expected_skill_ids, expected_nodes, publish=False):
                 and entry.get("sourceRefs") and not entry.get("blockedReasons")
                 and entry.get("rightsId") in permitted and entry.get("semanticKey")
                 and all(entry.get("checks", {}).get(check) == "pass" for check in
-                        ("syntax", "semantics", "option-rationale", "source", "rights", "independence")),
+                        ("syntax", "semantics", "source", "rights")
+                        + (() if learning_only else ("option-rationale", "independence"))),
                 f"Editorial approval incomplete: {item}")
         approved[item] = entry
 
     nodes = read(release / "curriculum.json")
-    require([(n["id"], n["parentId"], n["title"], n["level"]) for n in nodes] == expected_nodes,
-            "Release curriculum does not match the original Word hierarchy")
     node_ids = {n["id"] for n in nodes}
+    required_nodes = [node for node in expected_nodes if not learning_only or node[0] in node_ids]
+    require([(n["id"], n["parentId"], n["title"], n["level"], n["code"], n["ordinal"]) for n in nodes] == required_nodes
+            and all(not n["parentId"] or n["parentId"] in node_ids for n in nodes),
+            "Release curriculum does not match the original Word hierarchy or lacks a parent")
+    lesson_ids = set()
     files = {root / "manifest.json", release / "rights.json", release / "curriculum.json"}
     media_registry_path = existing(release, "media-manifest.json")
     files.add(media_registry_path)
@@ -87,13 +100,40 @@ def verify_release(root, expected_skill_ids, expected_nodes, publish=False):
     for node in nodes:
         require(node["assessmentPolicy"] in {"learn-only", "container", "assessment"}, "Missing assessment policy")
         ident = key(node["id"])
-        require((ident, node["revision"]) in approved, f"Missing approved theory for {ident}")
-        files.add(existing(release, f"lessons/{ident}.json"))
+        has_lesson = node.get("hasLesson", True)
+        require(isinstance(has_lesson, bool), f"Invalid lesson availability for {ident}")
+        if not has_lesson:
+            require(learning_only and node["assessmentPolicy"] == "container"
+                    and any(child["parentId"] == ident for child in nodes),
+                    f"Only a curriculum parent may omit theory: {ident}")
+            continue
+        lesson_ids.add(ident)
+        approval = approved.get((ident, node["revision"]))
+        require(approval, f"Missing approved theory for {ident}")
+        lesson_path = existing(release, f"lessons/{ident}.json")
+        if learning_only:
+            lesson = read(lesson_path)
+            require(isinstance(lesson, list) and lesson
+                    and approval.get("contentSha256") == review_digest(lesson)
+                    and all(isinstance(block, dict) and key(block.get("id")) and not block.get("revisedDraft")
+                            and block.get("status") in (None, "published")
+                            and (block.get("kind") == "paragraph" and isinstance(block.get("text"), str) and block["text"].strip()
+                                 or block.get("kind") == "table" and isinstance(block.get("rows"), list)
+                                 and block["rows"] and all(isinstance(row, list) and row and
+                                                          all(isinstance(cell, str) for cell in row)
+                                                          for row in block["rows"]))
+                            for block in lesson)
+                    and len({block["id"] for block in lesson}) == len(lesson),
+                    f"Missing or changed approved lesson content for {ident}")
+        files.add(lesson_path)
+    require(lesson_ids, "A release must include approved lessons")
     for ident in manifest["vocabNodes"]:
-        require(ident in node_ids, f"Vocabulary references unknown chapter {ident}")
+        require(ident in lesson_ids, f"Vocabulary references unavailable lesson {ident}")
         vocab_path = existing(release, f"vocab/{key(ident)}.json")
         for sense in read(vocab_path):
-            require((sense["id"], sense["revision"]) in approved, f"Vocabulary sense is unreviewed: {sense['id']}")
+            approval = approved.get((sense["id"], sense["revision"]))
+            require(approval and (not learning_only or approval.get("contentSha256") == review_digest(sense)),
+                    f"Vocabulary sense is unreviewed or changed: {sense['id']}")
         files.add(vocab_path)
 
     family_pools = {}
@@ -108,6 +148,9 @@ def verify_release(root, expected_skill_ids, expected_nodes, publish=False):
         review = approved.get((ident, q["revision"]))
         require(review and review["semanticKey"] not in semantic_keys and ident not in item_ids,
                 f"{ident}: unresolved editorial approval or reused reasoning")
+        require(all(review["checks"].get(check) == "pass" for check in ("option-rationale", "independence"))
+                and (not learning_only or review.get("contentSha256") == review_digest([q, entry, stimulus])),
+                f"{ident}: question, answer or stimulus changed after approval, or review is incomplete")
         item_ids.add(ident)
         semantic_keys.add(review["semanticKey"])
         require(q["status"] == "published" and q["nodeIds"]
@@ -153,18 +196,31 @@ def verify_release(root, expected_skill_ids, expected_nodes, publish=False):
                     f"{ident}: missing transcript or media review")
 
     skills = manifest["skills"]
-    require(sorted(s["id"] for s in skills) == sorted(expected_skill_ids), "Required rule groups are missing or duplicated")
+    skill_ids = {s["id"] for s in skills}
+    require(len(skill_ids) == len(skills) and skill_ids <= set(expected_skill_ids)
+            and (learning_only or skill_ids == set(expected_skill_ids)),
+            "Rule groups are unknown, duplicated or missing from a complete release")
     for skill in skills:
         ident = key(skill["id"])
+        require(not learning_only or (skill.get("title", "").strip() and skill.get("kind", "").strip()
+                                     and skill.get("target") == 300
+                                     and set(skill["nodeIds"]) <= node_ids and set(skill["nodeIds"]) & lesson_ids),
+                f"{ident}: missing link to an approved lesson")
         question_path = existing(release, f"questions/{ident}.json")
         answers_path = existing(release, f"answers/{ident}.json")
         files.update((question_path, answers_path))
         pack, answers = read(question_path), read(answers_path)
+        if learning_only:
+            require(set(pack) == {"questions", "stimuli"}
+                    and set(pack["stimuli"]) == {q["stimulusId"] for q in pack["questions"] if q.get("stimulusId")},
+                    f"{ident}: question pack contains material outside the reviewed items")
         count = Counter(q["pool"] for q in pack["questions"])
         require(set(count) == {"practice", "topic-test"} and count["practice"] >= 200 and count["topic-test"] >= 100
                 and len(answers) == len(pack["questions"]) == skill["approved"]
                 and skill["draftPractice"] == skill["draftTest"] == 0,
                 f"{ident}: need at least 200 approved practice and 100 approved holdout questions")
+        require(not learning_only or skill.get("families") == len({q["family"] for q in pack["questions"]}),
+                f"{ident}: catalog family count differs from the question pack")
         for q in pack["questions"]:
             require(q["skill"] == ident, f"Skill mismatch: {q['id']}")
             stimulus = pack["stimuli"].get(q.get("stimulusId"))
@@ -179,7 +235,8 @@ def verify_release(root, expected_skill_ids, expected_nodes, publish=False):
                 require(stimulus.get("visual"), f"Reviewed practice photograph required for {q['id']}")
             verify_item(q, answers[q["id"]], stimulus, q["pool"])
 
-    require(sorted(m["id"] for m in manifest["mocks"]) == [f"mock-{i:02}" for i in range(1, 21)], "Need 20 distinct full mocks")
+    require(learning_only or sorted(m["id"] for m in manifest["mocks"]) == [f"mock-{i:02}" for i in range(1, 21)],
+            "Need 20 distinct full mocks in a complete release")
     for form in manifest["mocks"]:
         ident = key(form["id"])
         require(form["ready"] is True and form["candidateRecords"] == 200, f"{ident} is not ready")
@@ -260,4 +317,5 @@ def verify_release(root, expected_skill_ids, expected_nodes, publish=False):
         receipt_path = Path(".content-audit/release-receipt.json")
         receipt_path.parent.mkdir(exist_ok=True)
         receipt_path.write_text(json.dumps(receipt, sort_keys=True), encoding="utf-8")
-    print(f"Release {version}: {len(item_ids)} approved items, 20 verified forms, {len(downloaded_hashes)} checked exam media files.")
+    print(f"Release {version}: {len(lesson_ids)} approved lessons, {len(item_ids)} approved items, "
+          f"{len(manifest['mocks'])} verified forms, {len(downloaded_hashes)} checked media files.")

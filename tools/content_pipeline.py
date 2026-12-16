@@ -160,29 +160,61 @@ def verify_curriculum(curriculum, blocks):
     with zipfile.ZipFile(CONTENT / "source" / curriculum["sourceFile"]) as docx:
         root = ET.fromstring(docx.read("word/document.xml"))
     extracted = []
+    word_blocks = []
     parents = {}
     body = root.find("w:body", ns)
+    node_id = None
+
+    def word_text(element):
+        prefix = "{" + ns["w"] + "}"
+        separate = {prefix + "br": "\n", prefix + "cr": "\n"}
+        return "".join((run.text or "") if run.tag == prefix + "t" else separate.get(run.tag, "")
+                       for run in element.iter()).strip()
+
     for ordinal, element in enumerate(body):
         style = element.find("w:pPr/w:pStyle", ns)
-        if style is None:
+        match = re.fullmatch(r"Heading([123])", style.get("{" + ns["w"] + "}val", "")) if style is not None else None
+        if match:
+            level = int(match[1])
+            node_id = f"h{ordinal:04}"
+            extracted.append((node_id, ordinal, level, parents.get(level - 1), word_text(element)))
+            parents[level] = node_id
+        tag = element.tag.rsplit("}", maxsplit=1)[-1]
+        if node_id is None:
             continue
-        match = re.fullmatch(r"Heading([123])", style.get("{" + ns["w"] + "}val", ""))
-        if not match:
-            continue
-        level = int(match[1])
-        title = "".join(node.text or "" for node in element.findall(".//w:t", ns)).strip()
-        ident = f"h{ordinal:04}"
-        extracted.append((ident, ordinal, level, parents.get(level - 1), title))
-        parents[level] = ident
+        block_id = f"b{ordinal:04}"
+        if tag == "p":
+            word_blocks.append((block_id, node_id, "paragraph", word_text(element)))
+        elif tag == "tbl":
+            cells = [[word_text(cell).replace("\u200b", "") for cell in row.findall("w:tc", ns)]
+                     for row in element.findall("w:tr", ns)]
+            word_blocks.append((block_id, node_id, "table", cells))
     expected = [(h["id"], h["ordinal"], h["level"], h["parentId"], h["title"]) for h in curriculum["headings"]]
     if extracted != expected:
         first = next(((a, b) for a, b in zip(extracted, expected) if a != b), None)
         raise ValueError(f"Original Word heading hierarchy differs from the seed: {first!r}")
-    ids = {h["id"] for h in curriculum["headings"]}
-    if len(blocks) != 3293 or any(
-        b.get("nodeId") and b["nodeId"] not in ids for b in blocks
-    ):
-        raise ValueError("Invalid source block count or heading reference")
+    saved_blocks = [(b["id"], b.get("nodeId"), b["kind"], b.get("rows") if b["kind"] == "table" else b.get("text"))
+                    for b in blocks]
+    if saved_blocks != word_blocks or len(blocks) != 3293:
+        first = next((actual[0] for actual, source in zip(saved_blocks, word_blocks) if actual != source), None)
+        raise ValueError(f"Source paragraphs or table cells differ from Word at {first or 'block count'}")
+
+
+def stage_lesson_revisions(curriculum, blocks, edits):
+    originals = {block["id"]: block for block in blocks}
+    codes = {node["id"]: node["code"] for node in curriculum["headings"]}
+    for ident, edit in edits.items():
+        source = originals.get(ident, {})
+        refs = edit.get("sourceRefs", [])
+        if (source.get("kind") != "paragraph" or source.get("style", "").startswith("Heading")
+                or source.get("nodeId") != edit.get("nodeId") or not source.get("text", "").strip()
+                or source.get("text") != edit.get("originalText") or edit.get("status") != "draft"
+                or not edit.get("text", "").strip() or edit["text"] == source["text"]
+                or not codes.get(source.get("nodeId")) or codes[source["nodeId"]] not in refs
+                or not any(ref.startswith("https://") for ref in refs)):
+            raise ValueError(f"Draft lesson revision lacks a matching Word block or source reference: {ident}")
+    return [{**block, "text": edits[block["id"]]["text"], "revisedDraft": True}
+            if block["id"] in edits else block for block in blocks]
 
 
 def has_four_choices(question):
@@ -422,6 +454,7 @@ def audit(seed, edits):
         "seedRecords": len(all_banks) + len(all_mock),
         "sourceHeadings": len(curriculum["headings"]),
         "sourceBlocks": len(blocks),
+        "localDraftLessonBlocks": [b["id"] for b in blocks if b.get("revisedDraft")],
         "approvedTopics": 0,
         "approvedItems": 0,
         "approvedMockItems": 0,
@@ -694,14 +727,17 @@ def main(action):
     if action in {"validate", "import", "publish"}:
         verify_curriculum(curriculum, blocks)
     edits = editorial()
-    authored = (manifest, curriculum, blocks, vocab, stage_topic_revisions(banks, edits), practice, exams)
+    lesson_edits = CONTENT / "editorial/lesson-revisions.json"
+    revised_blocks = stage_lesson_revisions(curriculum, blocks, read(lesson_edits) if lesson_edits.is_file() else {})
+    authored = (manifest, curriculum, revised_blocks, vocab, stage_topic_revisions(banks, edits), practice, exams)
     report, component, mock_components = audit(authored, edits)
     if action == "import":
         compile_preview(authored, report, component, mock_components, edits)
     if action in {"audit", "split", "media-check", "publish"}:
         staged = CONTENT / "release"
         if (staged / "manifest.json").is_file():
-            expected_nodes = [(n["id"], n["parentId"], n["title"], n["level"]) for n in curriculum["headings"]]
+            expected_nodes = [(n["id"], n["parentId"], n["title"], n["level"], n["code"], n["ordinal"])
+                              for n in curriculum["headings"]]
             verify_release(staged, banks.keys(), expected_nodes, publish=action == "publish")
             return 0
         print(f"{action} blocked. See {AUDIT / 'content.md'} for the per-topic and per-form gaps.", file=sys.stderr)

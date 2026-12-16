@@ -1,6 +1,21 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+test('starts practice from a chapter and keeps the selected scope', async ({ page }) => {
+  await page.goto('./#/learn/3');
+  await page.getByRole('link', { name: 'Luyện theo chương' }).click();
+  const topic = page.getByLabel('Chuyên đề');
+  await expect(topic.locator('option')).toHaveCount(12);
+  await expect(topic.locator('option[value="articles"]')).toHaveCount(0);
+  await topic.selectOption('tense-present-perfect');
+  await expect(page.getByRole('link', { name: /Mười hai thì/ })).toBeVisible();
+  await page.reload();
+  await expect(topic).toHaveValue('tense-present-perfect');
+  await page.getByLabel('Số câu').selectOption('1');
+  await page.getByRole('button', { name: 'Bắt đầu', exact: true }).click();
+  await expect(page.getByRole('radio')).toHaveCount(4);
+});
+
 test('past-simple lesson, first check, persisted error and result', async ({ page }) => {
   await page.goto('./#/learn/3.5');
   await expect(page.getByRole('heading', { name: '3.5 Quá khứ đơn' })).toBeVisible();

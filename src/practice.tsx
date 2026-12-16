@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ArrowLeft, ArrowRight, Flag, Timer } from 'lucide-react';
-import { assetUrl, authoring, loadAnswers, loadExamAnswers, loadQuestions, validateAnswer } from './content';
+import { assetUrl, authoring, chapterScope, loadAnswers, loadExamAnswers, loadQuestions, validateAnswer } from './content';
 import type { Answer, Catalog, Node, Question, Skill, Stimulus } from './content';
 import { changeAttempt, createAttempt, db, evaluate, exposedFamilies, hasResponse, isAnswered, isTest, remaining } from './storage';
 import type { Attempt, Grade, Mode } from './storage';
@@ -76,7 +76,10 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
   const navigate = useNavigate();
   const modes = availableModes(area);
   const mode = modes.find(m => m === search.get('mode')) ?? (area === 'structure' ? 'structure-practice' : modes[0]);
-  const matching = catalog.skills.filter(s => permitted(area, mode, s));
+  const chapterId = search.get('node');
+  const chapter = nodes.find(n => n.id === chapterId);
+  const scope = chapterId ? chapterScope(nodes, chapterId) : undefined;
+  const matching = catalog.skills.filter(s => permitted(area, mode, s) && (!scope || s.nodeIds.some(id => scope.has(id))));
   const chosen = matching.find(s => s.id === search.get('skill')) ?? matching[0];
   const [quantity, setQuantity] = useState(5);
   const [minutes, setMinutes] = useState(0);
@@ -119,21 +122,22 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
   return <>
     <PageHeader title={titles[area]} description={area === 'tests'
       ? 'Chọn bộ kiểm tra. Đáp án mở sau khi nộp.'
-      : 'Chọn chuyên đề để xem số câu có thể dùng trong phiên.'} />
+      : mode === 'structure-study' ? undefined : 'Chọn chuyên đề để xem số câu có thể dùng trong phiên.'} />
+    {chapter && <p className="mb-4 text-sm"><Link className="font-medium text-brand hover:underline" to={`/learn/${chapter.id}`}>{chapter.title}</Link></p>}
     <div className="mb-4 flex flex-wrap gap-2" aria-label="Chế độ học">
       {modes.map(m => <button key={m} className={m === mode ? primary : secondary} aria-pressed={m === mode}
         onClick={() => setSearch({ ...Object.fromEntries(search), mode: m })}>{modeLabels[m]}</button>)}
     </div>
     {area === 'listening' && (authoring || !matching.length) ? <Empty title="Các bài nghe đang được đối chiếu với kịch bản">
       <TextLink to={listeningGuide ? `/learn/${listeningGuide.id}` : '/sources'}>Xem hướng dẫn luyện nghe</TextLink>
-    </Empty> : mode === 'structure-study' ? <StructureStudy guideId={structureGuide?.id} /> : !matching.length ? <Empty title="Các bộ câu hỏi đang được rà soát">
+    </Empty> : mode === 'structure-study' ? <StructureStudy guideId={structureGuide?.id} /> : !matching.length ? <Empty title={chapterId ? 'Mục này chưa có bộ câu hỏi phù hợp' : 'Các bộ câu hỏi đang được rà soát'}>
       <TextLink to={area === 'structure' ? '/structure?mode=structure-study' : '/sources'}>
         {area === 'structure' ? 'Xem ví dụ phân tích câu' : 'Xem bài mẫu TOEIC'}
       </TextLink>
     </Empty> :
       <form onSubmit={begin} className={`${card} grid max-w-3xl gap-4 p-5 sm:p-6`}>
         {mode !== 'mixed-test' && <label className="text-sm font-semibold">Chuyên đề
-          <select className={`${inputStyle} mt-1`} value={chosen?.id ?? ''} onChange={e => setSearch({ mode, skill: e.target.value })}>
+          <select className={`${inputStyle} mt-1`} value={chosen?.id ?? ''} onChange={e => setSearch({ ...Object.fromEntries(search), mode, skill: e.target.value })}>
             {matching.map(s => <option value={s.id} key={s.id}>{s.title}</option>)}
           </select></label>}
         <div className="grid gap-4 sm:grid-cols-2">
