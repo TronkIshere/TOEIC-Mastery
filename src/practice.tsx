@@ -5,9 +5,10 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { ArrowLeft, ArrowRight, Flag, Timer } from 'lucide-react';
 import { assetUrl, authoring, loadAnswers, loadExamAnswers, loadQuestions, validateAnswer } from './content';
 import type { Answer, Catalog, Node, Question, Skill, Stimulus } from './content';
-import { changeAttempt, createAttempt, db, evaluate, hasResponse, isAnswered, isTest, remaining } from './storage';
+import { changeAttempt, createAttempt, db, evaluate, exposedFamilies, hasResponse, isAnswered, isTest, remaining } from './storage';
 import type { Attempt, Grade, Mode } from './storage';
 import { listeningSessions } from './listening';
+import { StructureStudy } from './structure-study';
 import { card, Confirm, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary, TextLink, useResource } from './ui';
 
 type Area = 'practice' | 'tests' | 'structure' | 'reading' | 'listening';
@@ -35,18 +36,39 @@ function permitted(area: Area, mode: Mode | 'structure-study', skill: Skill) {
   return !skill.id.startsWith('structure-');
 }
 
-export function groupQuestions(questions: Question[], size: number) {
+function questionGroups(questions: Question[]) {
   const groups = new Map<string, Question[]>();
   for (const question of questions) {
-    const key = question.stimulusId ?? question.id;
-    groups.set(key, [...(groups.get(key) ?? []), question]);
+    const key = question.stimulusId ? `stimulus:${question.stimulusId}` : question.id;
+    const group = groups.get(key);
+    if (group) group.push(question);
+    else groups.set(key, [question]);
   }
-  const selected: Question[] = [];
-  for (const group of groups.values()) {
-    if (group.length <= size - selected.length) selected.push(...group);
-    if (selected.length === size) break;
+  return [...groups.values()];
+}
+
+function selectQuestions(groups: Question[][], size: number, mixed: boolean) {
+  if (mixed) {
+    const turns = new Map<string, number>();
+    const ranked = groups.map(group => {
+      const skill = group[0].skill;
+      const turn = turns.get(skill) ?? 0;
+      turns.set(skill, turn + 1);
+      return { group, turn };
+    });
+    groups = ranked.sort((a, b) => a.turn - b.turn).map(entry => entry.group);
   }
-  return selected;
+  const reachable = new Map<number, Question[]>([[0, []]]);
+  for (const group of groups) {
+    for (const [count, questions] of [...reachable]) {
+      const total = count + group.length;
+      if (total > size || reachable.has(total)) continue;
+      const selected = [...questions, ...group];
+      if (total === size) return selected;
+      reachable.set(total, selected);
+    }
+  }
+  return [];
 }
 
 export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; nodes: Node[] }) {
@@ -69,15 +91,15 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
       q.pool === (test ? 'topic-test' : 'practice')
       && (q.part === undefined || q.part >= 5 || (!authoring && q.stimulusId && set.stimuli[q.stimulusId]?.audio))
       && q.status === (authoring ? 'draft' : 'published')));
-    const questions = mode === 'mixed-test' ? bySkill.flatMap((set, i) => set[0] ? [set[0], ...set.slice(1).filter(q => q.stimulusId && q.stimulusId === set[0].stimulusId)] : bySkill[i]) : bySkill.flat();
-    return { questions, stimuli: Object.assign({}, ...sets.map(s => s.stimuli)) as Record<string, Stimulus> };
+    return { questions: bySkill.flat(), stimuli: Object.assign({}, ...sets.map(s => s.stimuli)) as Record<string, Stimulus> };
   });
   const history = useLiveQuery(() => db.attempts.toArray().catch(() => []));
-  const used = new Set((history ?? []).filter(a => a.draft === authoring)
-    .flatMap(a => a.questions.filter(q => isAnswered(a, q.id) || a.results[q.id]).map(q => q.family)));
-  const eligible = (pack.value?.questions ?? []).filter(q => !test || !used.has(q.family));
-  const options = [...new Set([1, 5, 10, 20, 30, Math.min(50, eligible.length)].filter(x => x > 0))].sort((a, b) => a - b);
-  const questions = groupQuestions(eligible, quantity);
+  const used = exposedFamilies(history ?? [], authoring);
+  const eligible = questionGroups(pack.value?.questions ?? [])
+    .filter(group => !test || group.every(q => !used.has(q.family)));
+  const eligibleCount = eligible.reduce((count, group) => count + group.length, 0);
+  const options = [...new Set([1, 5, 10, 20, 30, Math.min(50, eligibleCount)].filter(x => x > 0))].sort((a, b) => a - b);
+  const questions = selectQuestions(eligible, quantity, mode === 'mixed-test');
 
   async function begin(event: FormEvent) {
     event.preventDefault();
@@ -104,16 +126,7 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
     </div>
     {area === 'listening' && (authoring || !matching.length) ? <Empty title="Các bài nghe đang được đối chiếu với kịch bản">
       <TextLink to={listeningGuide ? `/learn/${listeningGuide.id}` : '/sources'}>Xem hướng dẫn luyện nghe</TextLink>
-    </Empty> : mode === 'structure-study' ? <section className={`${card} p-6`}>
-      <h2 className="text-xl font-bold">Từ loại và vai trò cú pháp</h2>
-      <p className="mt-2 max-w-prose text-muted">Chọn từng cụm để xem vai trò của nó trong mệnh đề. Động từ hữu hạn có thể gồm nhiều từ.</p>
-      <div className="my-4 flex flex-wrap gap-2">
-        {[['The items', 'Cụm danh từ làm chủ ngữ.'], ['ordered yesterday', 'Cụm phân từ bổ nghĩa cho items.'],
-          ['have arrived', 'Chuỗi động từ hữu hạn. Have mang dấu hiệu hòa hợp và thì.']].map(([text, analysis]) =>
-          <details className="rounded-lg bg-tint p-2" key={text}><summary lang="en" className="min-h-8 font-semibold">{text}</summary><p className="max-w-56 px-1 pb-1 text-sm">{analysis}</p></details>)}
-      </div>
-      {structureGuide && <Link className={secondary} to={`/learn/${structureGuide.id}`}>Xem bảy mẫu mệnh đề</Link>}
-    </section> : !matching.length ? <Empty title="Các bộ câu hỏi đang được rà soát">
+    </Empty> : mode === 'structure-study' ? <StructureStudy guideId={structureGuide?.id} /> : !matching.length ? <Empty title="Các bộ câu hỏi đang được rà soát">
       <TextLink to={area === 'structure' ? '/structure?mode=structure-study' : '/sources'}>
         {area === 'structure' ? 'Xem ví dụ phân tích câu' : 'Xem bài mẫu TOEIC'}
       </TextLink>
@@ -136,7 +149,7 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
             </select></label>}
         </div>
         {pack.error ? <ErrorNotice error={pack.error} retry={pack.retry} /> : <p className="text-sm text-muted" aria-live="polite">
-          {pack.value ? `${eligible.length} câu khả dụng${authoring ? ' trong bản nháp' : ''}. ${test ? 'Đã loại các nhóm câu bạn từng trả lời.' : ''}` : 'Đang kiểm tra số câu…'}
+          {pack.value ? `${eligibleCount} câu khả dụng${authoring ? ' trong bản nháp' : ''}. ${test ? 'Đã loại các nhóm câu từng đưa vào phiên.' : ''}` : 'Đang kiểm tra số câu…'}
         </p>}
         {pack.value && questions.length !== quantity && <p className="text-sm text-warn">Chọn số câu khác. Câu dùng chung văn bản được giữ trong cùng một nhóm.</p>}
         {error ? <ErrorNotice error={error} /> : null}

@@ -144,7 +144,7 @@ export function App() {
     <Route path="mocks/:examId/setup" element={<MockSetup catalog={catalog} />} />
     <Route path="exam/:sessionId" element={<Session />} />
     <Route path="review" element={<Review />} />
-    <Route path="progress" element={<Progress />} />
+    <Route path="progress" element={<Progress catalog={catalog} />} />
     <Route path="sources" element={<Sources catalog={catalog} />} />
     <Route path="settings" element={<Preferences />} />
     <Route path="*" element={<Empty title="Không tìm thấy trang"><Link to="/" className={primary}>Về trang chủ</Link></Empty>} />

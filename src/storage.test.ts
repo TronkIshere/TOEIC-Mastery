@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { changeAttempt, clearProgress, createAttempt, db, evaluate, exportBackup, mergeBackup, parseBackup, remaining } from './storage';
+import { summarizeLearning } from './learning-stats';
 import type { Answer, Question } from './content';
 
 const question: Question = {
@@ -36,6 +37,47 @@ describe('IndexedDB session transactions', () => {
     await expect(changeAttempt(attempt.id, saved.sequence, { type: 'submit', answers: {} })).rejects.toThrow(/lời giải/);
     expect(await db.attempts.get(attempt.id)).toEqual(saved);
     expect(await db.events.count()).toBe(1);
+  });
+
+  it('reserves a holdout family in one transaction even before an answer exists', async () => {
+    const start = (id: string, draft = false) => createAttempt({ version: 'fixture', draft, mode: 'topic-test',
+      questions: [{ ...question, id, pool: 'topic-test', status: draft ? 'draft' : 'published' }], stimuli: {}, minutes: 0 });
+    await start('draft-only', true);
+    const competing = await Promise.allSettled([start('test-one'), start('test-two')]);
+    expect(competing.filter(result => result.status === 'fulfilled')).toHaveLength(1);
+    expect(competing.find(result => result.status === 'rejected')).toMatchObject({ reason: expect.objectContaining({
+      message: expect.stringContaining('đã xuất hiện'),
+    }) });
+    expect(await db.attempts.count()).toBe(2);
+  });
+
+  it('uses distinct first grades and independent completed holdout questions for mastery', async () => {
+    const makeQuestion = (n: number, skill = 'part-5'): Question => ({
+      ...question, id: `question-${n}`, family: `family-${n}`, skill, status: 'published', pool: n >= 10 ? 'topic-test' : 'practice',
+    });
+    const practice = await createAttempt({ version: 'fixture', draft: false, mode: 'practice',
+      questions: Array.from({ length: 10 }, (_, n) => makeQuestion(n)), stimuli: {}, minutes: 0 });
+    const holdout = await createAttempt({ version: 'fixture', draft: false, mode: 'topic-test',
+      questions: Array.from({ length: 11 }, (_, n) => makeQuestion(n + 10)), stimuli: {}, minutes: 0 });
+    const correct = (q: Question) => evaluate(q, key, 'B');
+    const first = { ...practice, createdAt: 10, updatedAt: 20,
+      results: Object.fromEntries(practice.questions.map(q => [q.id, correct(q)])) };
+    const independent = { ...holdout, createdAt: 30, updatedAt: 40, submittedAt: 40, status: 'completed' as const,
+      results: Object.fromEntries(holdout.questions.map((q, n) => [q.id, n < 10 ? correct(q) : evaluate(q, key, null)])) };
+    const draft = { ...independent, id: crypto.randomUUID(), draft: true, createdAt: 1 };
+    const stats = summarizeLearning([first, independent, draft], []);
+    expect(stats.first).toEqual({ correct: 20, total: 20 });
+    expect(stats.skills[0]).toMatchObject({ id: 'part-5', families: 20, status: 'Khá vững', unseen: { correct: 10, total: 11 } });
+    const exposed = { ...first, id: crypto.randomUUID(), questions: holdout.questions.slice(0, 2), results: {} };
+    expect(summarizeLearning([first, exposed, independent], []).skills[0])
+      .toMatchObject({ status: 'Chưa đủ mẫu', unseen: { correct: 8, total: 9 } });
+    const interrupted = { ...independent, integrityWarning: true };
+    expect(summarizeLearning([first, interrupted], []).skills[0])
+      .toMatchObject({ status: 'Chưa đủ mẫu', unseen: { correct: 0, total: 0 } });
+    const repeatedError = (at: number) => ({ ...first, id: crypto.randomUUID(), createdAt: at, updatedAt: at,
+      questions: [first.questions[0]], results: { [first.questions[0].id]: evaluate(first.questions[0], key, 'A') } });
+    expect(summarizeLearning([first, independent, repeatedError(50), repeatedError(60)], []).skills[0])
+      .toMatchObject({ status: 'Cần ôn thêm', first: { correct: 20, total: 20 } });
   });
 
   it('round-trips validated backup data and rejects tampering', async () => {

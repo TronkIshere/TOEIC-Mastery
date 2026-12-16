@@ -16,10 +16,10 @@
 |---|---|
 | Trang chủ | Gợi ý hoạt động học, ví dụ phân tích câu, bài mẫu TOEIC, lịch ôn và kết quả gần đây. |
 | Học theo chương | Tìm theo mã hoặc tên bài, xem lý thuyết từ tài liệu Word, so sánh 12 thì và đánh dấu tiến độ. |
-| Phân tích cấu trúc, luyện tập và kiểm tra | Bài phân tích cấu trúc, luyện chọn đáp án có lời giải từng lựa chọn và bài kiểm tra có thể đặt giới hạn thời gian. |
+| Phân tích cấu trúc, luyện tập và kiểm tra | Xem chú giải từng cụm cho bảy mẫu mệnh đề, luyện chọn đáp án có lời giải riêng và làm bài kiểm tra có giới hạn thời gian tùy chọn. |
 | Từ vựng và luyện đọc | Tra từ theo chủ đề, thẻ ôn từ có lịch nhắc và các đoạn đọc kèm câu hỏi. |
 | Thi thử | Thư viện và trình làm bài theo giờ cho các đề đã qua kiểm định. |
-| Sổ lỗi, thống kê và cài đặt | Xem lại câu sai, ghi chú, lịch sử, đổi giao diện và xuất hoặc nhập bản sao lưu. |
+| Sổ lỗi, thống kê và cài đặt | Ôn câu sai, ghi chú và xem độ chính xác lần đầu cùng kết quả trên các câu kiểm tra độc lập theo kỹ năng. Có lịch sử, cài đặt giao diện và sao lưu. |
 
 ## Ảnh chụp website
 

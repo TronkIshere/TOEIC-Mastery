@@ -89,6 +89,11 @@ export const hasResponse = (grade: Grade) => grade.selected !== null || Object.k
 export const isAnswered = (attempt: Attempt, questionId: string) =>
   questionId in attempt.selections || Object.keys(attempt.spanSelections[questionId] ?? {}).length > 0;
 
+export function exposedFamilies(attempts: Attempt[], draft: boolean) {
+  return new Set(attempts.filter(attempt => attempt.draft === draft)
+    .flatMap(attempt => attempt.questions.map(question => question.family)));
+}
+
 export const db = new Dexie('toeic-mastery-english900-study-local') as Dexie & {
   attempts: EntityTable<Attempt, 'id'>;
   events: EntityTable<AnswerEvent, 'id'>;
@@ -132,7 +137,15 @@ export async function createAttempt(input: {
     index: 0, sequence: 0, selections: {}, flags: [], results: {}, integrityWarning: false,
     exam: input.examId ? { id: input.examId, section: 'listening', sectionStartedAt: createdAt } : undefined,
   });
-  await db.attempts.add(attempt);
+  await db.transaction('rw', db.attempts, async () => {
+    if (isTest(attempt.mode) && !attempt.exam) {
+      const seen = exposedFamilies(await db.attempts.toArray(), attempt.draft);
+      if (attempt.questions.some(question => seen.has(question.family))) {
+        throw new Error('Một nhóm câu đã xuất hiện trong phiên khác. Hãy chọn lại bộ câu hỏi.');
+      }
+    }
+    await db.attempts.add(attempt);
+  });
   return attempt;
 }
 

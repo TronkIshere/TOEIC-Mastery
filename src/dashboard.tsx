@@ -3,17 +3,18 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, ClipboardCheck, Repeat2, Target } from 'lucide-react';
 import type { Catalog, Node } from './content';
 import { authoring } from './content';
-import { db, hasResponse } from './storage';
+import { loadLearningHistory } from './learning-stats';
+import { db } from './storage';
 import { card, PageHeader, TextLink } from './ui';
 
 export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] }) {
   const lessons = useLiveQuery(() => db.lessons.toArray().catch(() => [])) ?? [];
-  const attempts = useLiveQuery(() => db.attempts.orderBy('updatedAt').reverse().toArray().catch(() => [])) ?? [];
+  const history = useLiveQuery(() => loadLearningHistory().catch(() => undefined));
   const reviews = useLiveQuery(() => db.reviews.where('dueAt').belowOrEqual(Date.now()).toArray().catch(() => [])) ?? [];
-  const eligible = attempts.filter(a => authoring || !a.draft);
+  const eligible = (history?.attempts ?? []).filter(a => authoring || !a.draft);
   const active = eligible.find(a => a.status === 'active');
   const recent = eligible.filter(a => a.status === 'completed').slice(0, 5);
-  const graded = eligible.filter(a => !a.draft).flatMap(a => Object.values(a.results).filter(hasResponse));
+  const first = history?.first;
   const weak = [...new Set(reviews.filter(r => authoring || !r.draft).map(r => r.skill))].slice(0, 4);
   const start = lessons.length ? Math.min(...lessons.map(l => l.visitedAt)) : undefined;
   const day = start === undefined ? 1 : Math.min(30, Math.max(1, 1 + Math.floor((Date.now() - start) / 86_400_000)));
@@ -29,7 +30,7 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
   ];
   const metrics = [
     ['Bài đã đánh dấu học xong', String(lessons.filter(l => l.completed).length)],
-    ['Đúng lần đầu', graded.length ? `${Math.round(graded.filter(g => g.correct).length * 100 / graded.length)}%` : 'Chưa đánh giá'],
+    ['Đúng lần đầu', first && first.total >= 20 ? `${Math.round(100 * first.correct / first.total)}%` : 'Chưa đủ mẫu'],
     ['Lỗi đến hạn ôn', String(reviews.filter(r => authoring || !r.draft).length)],
   ];
   if (catalog.mocks.length) metrics.push(['Đề thi sẵn sàng', String(catalog.mocks.filter(e => e.ready).length)]);
@@ -52,7 +53,7 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
             className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-4 font-semibold text-navy hover:bg-[#e8f1fe]">
             {active ? 'Tiếp tục buổi học' : nodes.length ? 'Mở giáo trình' : 'Phân tích một câu'}<ArrowRight size={17} aria-hidden="true" />
           </Link>
-          <Link to={catalog.skills.length ? '/tests' : '/sources'} className="inline-flex min-h-11 items-center rounded-lg border border-[#8299ba] px-4 font-semibold hover:bg-[#27466f]">
+          <Link to={catalog.skills.length ? '/tests?mode=mixed-test' : '/sources'} className="inline-flex min-h-11 items-center rounded-lg border border-[#8299ba] px-4 font-semibold hover:bg-[#27466f]">
             {catalog.skills.length ? 'Kiểm tra chẩn đoán' : 'Xem tài liệu luyện TOEIC'}
           </Link>
         </div>

@@ -3,7 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { authoring } from './content';
 import type { Catalog } from './content';
-import { clearProgress, db, exportBackup, hasResponse, mergeBackup, parseBackup } from './storage';
+import { loadLearningHistory } from './learning-stats';
+import { clearProgress, db, exportBackup, mergeBackup, parseBackup } from './storage';
 import type { Backup, Review as ReviewRow, Settings } from './storage';
 import { card, Confirm, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary } from './ui';
 
@@ -72,19 +73,13 @@ export function Review() {
   </>;
 }
 
-export function Progress() {
-  const attempts = useLiveQuery(() => db.attempts.orderBy('updatedAt').reverse().toArray());
+export function Progress({ catalog }: { catalog: Catalog }) {
+  const history = useLiveQuery(loadLearningHistory);
   const lessons = useLiveQuery(() => db.lessons.toArray());
-  const finished = attempts?.filter(a => a.status === 'completed' && (authoring || !a.draft)) ?? [];
-  const production = finished.filter(a => !a.draft);
-  const graded = production.flatMap(a => a.questions.map(q => ({ q, result: a.results[q.id] })))
-    .filter(({ result }) => result !== undefined && hasResponse(result));
-  const byQuestion = new Map<string, (typeof graded)[number]>();
-  for (const grade of graded.toReversed()) {
-    if (!byQuestion.has(grade.q.id)) byQuestion.set(grade.q.id, grade);
-  }
-  const first = [...byQuestion.values()];
-  const accuracy = first.length ? `${Math.round(100 * first.filter(x => x.result.correct).length / first.length)}%` : 'Chưa đánh giá';
+  const finished = history?.attempts.filter(a => a.status === 'completed' && (authoring || !a.draft)) ?? [];
+  const first = history?.first;
+  const accuracy = first && first.total >= 20 ? `${Math.round(100 * first.correct / first.total)}%` : 'Chưa đủ mẫu';
+  const skillTitles = new Map(catalog.skills.map(skill => [skill.id, skill.title]));
   return <>
     <PageHeader title="Thống kê học tập" description="Tiến độ dựa trên các phiên được lưu trên thiết bị này." />
     <div className="mb-5 grid gap-3 sm:grid-cols-3">
@@ -94,7 +89,21 @@ export function Progress() {
       ].map(([label, value]) => <div className={`${card} p-4`} key={label}>
         <p className="text-sm text-muted">{label}</p><p className="mt-2 text-xl font-bold">{value}</p></div>)}
     </div>
-    {attempts === undefined ? <p role="status">Đang mở lịch sử…</p> : !finished.length
+    {history && history.skills.length > 0 && <div className={`${card} mb-5 overflow-x-auto`} tabIndex={0}>
+      <table className="w-full border-collapse text-left text-sm">
+        <caption className="px-4 pt-4 pb-2 text-left text-lg font-bold">Mức độ nắm vững theo kỹ năng</caption>
+        <thead className="bg-tint"><tr>{['Kỹ năng', 'Đúng lần đầu', 'Đúng trên câu độc lập', 'Nhóm câu đã làm', 'Đánh giá']
+          .map(label => <th key={label} scope="col" className="p-3">{label}</th>)}</tr></thead>
+        <tbody className="divide-y divide-line">{history.skills.map(skill => <tr key={skill.id}>
+          <th scope="row" className="p-3 font-medium">{skillTitles.get(skill.id) ?? skill.id}</th>
+          <td className="p-3">{skill.first.correct}/{skill.first.total}</td>
+          <td className="p-3">{skill.unseen.total ? `${skill.unseen.correct}/${skill.unseen.total}` : 'Chưa có mẫu'}</td>
+          <td className="p-3">{skill.families}</td>
+          <td className="p-3">{skill.status}</td>
+        </tr>)}</tbody>
+      </table>
+    </div>}
+    {history === undefined ? <p role="status">Đang mở lịch sử…</p> : !finished.length
       ? <Empty title="Chưa có bài đã nộp" />
       : <div className={`${card} overflow-x-auto`} tabIndex={0}>
         <table className="w-full border-collapse text-left text-sm">
