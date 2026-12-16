@@ -203,19 +203,38 @@ def verify_curriculum(curriculum, blocks):
 
 def stage_lesson_revisions(curriculum, blocks, edits):
     originals = {block["id"]: block for block in blocks}
-    codes = {node["id"]: node["code"] for node in curriculum["headings"]}
+    codes = {node["id"]: node["code"] or node["id"] for node in curriculum["headings"]}
+    revised = {}
     for ident, edit in edits.items():
         source = originals.get(ident, {})
         refs = edit.get("sourceRefs", [])
-        if (source.get("kind") != "paragraph" or source.get("style", "").startswith("Heading")
-                or source.get("nodeId") != edit.get("nodeId") or not source.get("text", "").strip()
-                or source.get("text") != edit.get("originalText") or edit.get("status") != "draft"
-                or not edit.get("text", "").strip() or edit["text"] == source["text"]
-                or not codes.get(source.get("nodeId")) or codes[source["nodeId"]] not in refs
+        node_id = source.get("nodeId")
+        if (not source or not node_id or node_id != edit.get("nodeId") or edit.get("status") != "draft"
+                or codes.get(node_id) not in refs
                 or not any(ref.startswith("https://") for ref in refs)):
             raise ValueError(f"Draft lesson revision lacks a matching Word block or source reference: {ident}")
-    return [{**block, "text": edits[block["id"]]["text"], "revisedDraft": True}
-            if block["id"] in edits else block for block in blocks]
+        if source["kind"] == "table":
+            rows = [row.copy() for row in source["rows"]]
+            seen = set()
+            if not edit.get("cells"):
+                raise ValueError(f"Draft table revision has no changed cells: {ident}")
+            for cell in edit["cells"]:
+                row, column = cell["row"], cell["column"]
+                if (type(row) is not int or type(column) is not int or (row, column) in seen
+                        or not 0 <= row < len(rows) or not 0 <= column < len(rows[row])
+                        or rows[row][column] != cell["originalText"]
+                        or not cell["text"].strip() or cell["text"] == cell["originalText"]):
+                    raise ValueError(f"Draft table revision lacks a matching Word cell: {ident} [{row}, {column}]")
+                rows[row][column] = cell["text"]
+                seen.add((row, column))
+            revised[ident] = {**source, "rows": rows, "revisedDraft": True}
+        else:
+            if (source["kind"] != "paragraph" or source.get("style", "").startswith("Heading")
+                    or not source["text"].strip() or source["text"] != edit.get("originalText")
+                    or not edit.get("text", "").strip() or edit["text"] == source["text"]):
+                raise ValueError(f"Draft lesson revision lacks a matching Word paragraph: {ident}")
+            revised[ident] = {**source, "text": edit["text"], "revisedDraft": True}
+    return [revised.get(block["id"], block) for block in blocks]
 
 
 def lesson_blocks(blocks):

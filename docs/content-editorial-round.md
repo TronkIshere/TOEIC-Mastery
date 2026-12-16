@@ -1,6 +1,24 @@
 # Đợt biên tập bổ sung
 
-Tất cả câu và tư liệu trong đợt này ở khu vực biên tập. Cổng phát hành vẫn yêu cầu duyệt nội dung, bằng chứng quyền và kiểm định độc lập trước khi mở đề.
+Giáo trình, câu hỏi và tư liệu đang biên tập được lưu cục bộ. Cổng phát hành yêu cầu sổ duyệt gắn với nội dung cụ thể. Tư liệu nghe nhìn và đề thi còn có yêu cầu riêng về quyền sử dụng và kiểm định độc lập.
+
+## Lý thuyết theo Word
+
+Lượt hiệu đính 16/12/2026 bổ sung 254 đoạn và 132 ô bảng, nâng tổng số lên 309 đoạn và 122 bảng có chỉnh sửa. Cả 364 bài đều có ít nhất một chỉnh sửa nội dung. Cây 383 đề mục giữ nguyên 19 mục điều hướng.
+
+| Phần | Bài đã hiệu đính | Đoạn hiệu đính lũy kế | Ô bảng hiệu đính |
+| --- | ---: | ---: | ---: |
+| I. Định hướng và kế hoạch | 6 | 7 | 0 |
+| II. Ngữ pháp | 186 | 189 | 29 |
+| III. Từ vựng | 108 | 71 | 69 |
+| IV. Chiến thuật 7 Part | 55 | 33 | 34 |
+| V. Nguồn và cách sử dụng | 9 | 9 | 0 |
+
+- Phần I phân biệt số câu đúng dùng khi tự ôn với điểm quy đổi ETS. Phần IV có lịch Reading tham khảo cộng đúng 75 phút và giải thích cách giữ phạm vi khi đối chiếu lời nói, đồ họa và văn bản. [Hướng dẫn thí sinh ETS](https://www.ets.org/pdfs/toeic/toeic-listening-reading-test-examinee-handbook.pdf)
+- Phần II làm rõ các cặp cấu trúc dễ lẫn như SVA và SVOA, hai hướng của điều kiện hỗn hợp, dạng chủ động và bị động của nguyên mẫu. [Mẫu mệnh đề](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/clause-structure-verb-patterns), [điều kiện hỗn hợp](https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2/conditionals-third-mixed), [nguyên mẫu chủ động và bị động](https://dictionary.cambridge.org/us/grammar/british-grammar/infinitive-active-or-passive)
+- Phần III và IV sửa cách dùng, nghĩa tiếng Việt, phạm vi của câu diễn đạt lại và một số mục phát âm. Phần V nêu rõ nên tra ETS cho thể thức, từ điển cho cách dùng và phát âm, ấn phẩm thương mại cho phạm vi công khai của từng sách. [Phát âm của Cambridge](https://dictionary.cambridge.org/pronunciation/english/refund), [cách cập nhật mục lục Word](https://support.microsoft.com/en-au/word/update-a-table-of-contents)
+
+Tệp riêng `content/editorial/lesson-revisions.json` lưu mã khối, mã đề mục và nguồn đối chiếu cho từng chỉnh sửa. Với một đoạn, bản sửa giữ `originalText` và `text`. Với bảng, danh sách `cells` giữ hai giá trị này cùng chỉ số `row` và `column` tính từ 0, kể cả hàng tiêu đề. Công cụ kiểm vị trí và giá trị gốc trước khi áp dụng vào bản xem trước. `npm run content:import` tạo chỉ mục riêng `.content-audit/theory-review.json` để tra bài và các khối đã sửa. Lượt hiệu đính chưa thay thế bước duyệt nội dung độc lập trước khi mở khóa.
 
 ## Câu hỏi và phân luồng
 
