@@ -394,9 +394,11 @@ def audit(seed, edits):
         for q in group["questions"]:
             staged[q["id"]] = (group["family"], q, {"audioTranscript": transcript})
             staged_visual_ids.append(q["id"])
-    listening_drafts = {part: load_groups(part) for part in (1, 3, 4)}
-    listening_assets = {part: matching_assets(part, groups) for part, groups in listening_drafts.items()}
-    for part, groups in listening_drafts.items():
+    listening_drafts = {(e["id"], part): groups for e in exams for part in (1, 3, 4)
+                        if (groups := load_groups(part, e["id"]))}
+    listening_assets = {(form, part): matching_assets(part, groups, form)
+                        for (form, part), groups in listening_drafts.items()}
+    for (_, part), groups in listening_drafts.items():
         for group in groups:
             transcript = [{"text": text} for text in stimulus_words(part, group)]
             for q in group["questions"]:
@@ -463,15 +465,18 @@ def audit(seed, edits):
         "localDraftTopicRevisions": len(edits),
         "isolatedNewTopicDraftFamilies": len(new_topic_families),
         "isolatedMockPart2Drafts": len(replacements["items"]),
-        **{f"isolatedMockPart{part}Drafts": sum(len(group["questions"]) for group in groups)
-           for part, groups in listening_drafts.items()},
+        **{f"isolatedMockPart{part}Drafts": sum(len(group["questions"])
+                                             for (_, group_part), groups in listening_drafts.items()
+                                             if part == group_part for group in groups)
+           for part in (1, 3, 4)},
         "isolatedMockPart5Drafts": len(sentence_drafts),
         "isolatedMockPart6Drafts": sum(len(group["items"]) for group in completion_drafts),
         "isolatedMockPart7Drafts": sum(len(group["items"]) for group in reading_drafts),
         "isolatedMockVisualDraftItems": len(staged_visual_ids),
         "checksumMatchedDraftPart2Audio": len(draft_clips),
         "checksumMatchedMock01VisualAndAudio": len(visual_draft_files),
-        **{f"checksumMatchedMock01Part{part}Media": len(assets) for part, assets in listening_assets.items()},
+        **{f"checksumMatchedMock{form[-2:]}Part{part}Media": len(assets)
+           for (form, part), assets in listening_assets.items()},
         "mockPracticeFamilyOverlap": len(
             {q["variantFamilyId"] for q in all_banks} & {q["variantFamilyId"] for q in all_mock}
         ),
@@ -521,11 +526,13 @@ def audit(seed, edits):
     for exam in exams:
         proposed_questions = alternate_mock_groups[len(report["mocks"])][0]
         replacement_ids = [q["id"] for q in proposed_questions if q["id"] in staged]
+        by_part = Counter(q["part"] for q in proposed_questions if q["id"] in staged)
         part2_recordings = [q["id"] for q in proposed_questions if q["id"] in draft_clips]
         overlapping = [q["id"] for q in proposed_questions if staged_component(q) in shared_staged_groups]
-        media = []
+        media = [name for (form, _), assets in listening_assets.items() if form == exam["id"] for name in assets]
         if exam["id"] == "mock-01":
-            media = sorted(visual_draft_files | {name for assets in listening_assets.values() for name in assets})
+            media.extend(visual_draft_files)
+        media.sort()
         missing_recordings = sum(s["part"] < 5 for s in exam["stimuli"]) - len(part2_recordings) - sum(
             filename.endswith(".mp3") for filename in media
         )
@@ -542,6 +549,7 @@ def audit(seed, edits):
             "checksumMatchedDraftParts": part2_recordings,
             "additionalChecksumMatchedDraftMedia": media,
             "proposedReplacementIds": replacement_ids,
+            "stagedQuestionsByPart": {str(part): by_part[part] for part in range(1, 8)},
             "overlappingItemsAfterProposedChanges": len(overlapping),
             "crossFormComponents": len({
                 component(q) for q in exam["questions"] if len(mock_components[component(q)]) > 1
@@ -561,7 +569,7 @@ def audit(seed, edits):
         f"{len(near)} near-duplicate pairs flagged for manual comparison. Compare near-duplicates.json.", "",
         f"{len(edits)} local topic revisions and {staged_count} mock replacements remain drafts. "
         f"{len(draft_clips)} Part 2 clips and {len(visual_draft_files) + sum(len(a) for a in listening_assets.values())} "
-        "Mock 01 photo, graphic and audio files "
+        "additional photo, graphic and audio files "
         "match their recorded checksums. See editorial-worklist.json for review routing.", "",
         "| Topic | Draft records | Families | Connected components | Approved | Gap to 300 |",
         "|---|---:|---:|---:|---:|---:|",

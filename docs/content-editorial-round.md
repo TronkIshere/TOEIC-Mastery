@@ -13,13 +13,19 @@ Tất cả câu và tư liệu trong đợt này ở khu vực biên tập. Cổ
 - Part 7 của đề 01 có 54 câu mới trong 10 bài đọc đơn, hai bộ đọc đôi và ba bộ đọc ba văn bản. Các câu nhiều văn bản có dẫn chứng theo mã tài liệu, gồm những câu cần kết hợp hai hay ba nguồn mới chọn được đáp án.
 - Đề 01 có đủ sáu câu ảnh Part 1 và 39 câu Part 3, chia thành 13 hội thoại có hai hoặc ba người nói. Ba cụm Part 3 dùng bảng để buộc người làm kết hợp thông tin nghe với giờ, điều kiện dịch vụ hoặc số chỗ còn lại.
 - Đề 02 có đủ 30 câu Part 5 và 16 câu Part 6. Bốn đoạn Part 6 có đủ câu chèn và dẫn chứng trong đoạn.
-- Đề 01 đã biên tập đủ 200 vị trí. Tổng cộng có 289 vị trí thay thế trong các đề. Theo kiểm tra dấu vết trùng lặp hiện tại, các câu thay thế tách khỏi ngân hàng chuyên đề và đề khác. `.content-audit/editorial-worklist.json` liệt kê cụm cần duyệt trong 93 nhóm và các câu còn chung cụm của từng đề.
+- Đề 02 có đủ 54 câu Part 7 trong 10 bài đọc đơn, hai bộ đọc đôi và ba bộ đọc ba văn bản. 16 câu yêu cầu kết hợp dẫn chứng từ nhiều tài liệu. Các câu có bản dịch, lý do từng lựa chọn và dẫn chứng theo mã tài liệu. [Cấu trúc Part 7 của ETS](https://www.ets.org/pdfs/toeic/toeic-listening-reading-test-examinee-handbook.pdf#page=7)
+- Đề 02 có 30 câu Part 4 với mười bài nói, gồm hai bài cần đối chiếu nội dung nghe với bảng. Đề có 155 vị trí đã biên tập. Part 1 và Part 3 còn 45 vị trí từ bộ nguồn.
+- Đề 01 đã biên tập đủ 200 vị trí. Tổng cộng có 373 vị trí thay thế trong các đề. Kiểm tra dấu vết trùng lặp hiện tại xác nhận các câu thay thế tách khỏi ngân hàng chuyên đề và đề khác. `.content-audit/editorial-worklist.json` liệt kê cụm cần duyệt trong 93 nhóm và các câu còn chung cụm của từng đề.
 
 ## Tư liệu
 
-97 bản thu nháp được tạo từ kịch bản mới bằng Piper và giọng LibriTTS-R. Đề 01 có 54 bản thu, tương ứng với toàn bộ nhóm câu Listening. Đề 02 có 25 bản thu cho Part 2. Công cụ kiểm checksum, thứ tự cue, thời lượng giải mã, mức tín hiệu và khoảng trả lời. Các manifest dưới `content/editorial/media/` ghi phiên bản mô hình và nguồn. Lượt nghe duyệt của biên tập viên và xác nhận quyền sử dụng vẫn cần hoàn tất. [Thẻ mô hình](https://huggingface.co/rhasspy/piper-voices/blob/3ec800d/en/en_US/libritts_r/medium/MODEL_CARD), [giấy phép dữ liệu LibriTTS-R](https://www.openslr.org/141/)
+107 bản thu nháp được tạo từ kịch bản mới bằng Piper và giọng LibriTTS-R. Đề 01 có 54 bản thu cho toàn bộ nhóm câu Listening. Đề 02 có 25 bản thu Part 2 và mười bản thu Part 4. Hai bảng Part 4 của Đề 02 được dựng từ chính dữ liệu câu hỏi. Công cụ kiểm checksum, thứ tự cue, thời lượng giải mã, mức tín hiệu và khoảng trả lời. Các manifest dưới `content/editorial/media/` ghi phiên bản mô hình và nguồn. Lượt nghe duyệt của biên tập viên và xác nhận quyền sử dụng vẫn cần hoàn tất. [Thẻ mô hình](https://huggingface.co/rhasspy/piper-voices/blob/3ec800d/en/en_US/libritts_r/medium/MODEL_CARD), [giấy phép dữ liệu LibriTTS-R](https://www.openslr.org/141/)
 
 Nhận dạng ngoại tuyến đối chiếu lời thoại, số câu và nhãn lựa chọn với kịch bản. Bản nghe liên tục của đề 01 nằm ở `.content-audit/mock-01/` và đo được khoảng 45 phút sau khi hiệu chỉnh. Bản ghép có 100 khoảng trả lời theo thứ tự câu, 23 khoảng xem trước ở Part 3 và Part 4, lời hướng dẫn riêng và lời báo chuyển sang Reading. Các khoảng trả lời dài 5, 8 hoặc 12 giây theo dạng câu. Khoảng xem trước 11 hoặc 14 giây là thiết kế riêng của bản mô phỏng. Báo cáo đối chiếu của tệp ghép nằm ở `.content-audit/audio-transcript-review-mock-01-assembled.json`. [Định dạng chính thức](https://www.ets.org/toeic/about/listening-reading.html), [kịch bản đề mẫu và thời gian trả lời](https://www.fr.ets.org/content/dam/ets-org/fr/pdfs/toeic/sample-test-listening-reading.pdf#page=26)
+
+Đề 02 đã chạy đối chiếu ngoại tuyến cho 35 bản thu ở Part 2 và Part 4. Báo cáo `.content-audit/audio-transcript-review-mock-02.json` lưu 196 mốc, 102 so sánh khớp từng từ và 96 cờ để nghe rà lại. Các cờ là kết quả sàng lọc tự động.
+
+Trong gói đã duyệt, đưa dẫn chứng Part 7 vào `documentEvidence` theo mã văn bản. Với đồ họa dạng bảng, đưa tiêu đề, cột và hàng từ nguồn vào `visualTable` để ứng dụng hiển thị nội dung dưới dạng bảng HTML. Ghi nhãn ảnh Part 1 riêng để tránh gợi ý đáp án trong phòng thi.
 
 Ảnh Part 1 được tạo bằng ImageGen tích hợp và lưu trong `content/editorial/media/mock-01/`. Bộ lệnh tạo năm ảnh mới và ghi chú chi tiết nhìn thấy nằm trong `content/editorial/mock-01-part-1-replacements.json`. Ba bảng Part 3 và hai bảng Part 4 được dựng từ dữ liệu của từng cụm. Sáu ảnh và năm bảng đã được kiểm tra trực quan và giải mã PNG. [Điều khoản của công cụ tạo ảnh](https://openai.com/policies/terms-of-use/)
 
@@ -32,6 +38,7 @@ python tools/editorial_visuals.py verify --ffmpeg ffmpeg
 python tools/editorial_talks.py verify --part 1 --ffmpeg ffmpeg
 python tools/editorial_talks.py verify --part 3 --ffmpeg ffmpeg
 python tools/editorial_talks.py verify --part 4 --ffmpeg ffmpeg
+python tools/editorial_talks.py verify --form mock-02 --part 4 --ffmpeg ffmpeg
 python tools/assemble_editorial_listening.py --ffmpeg ffmpeg
 python tools/editorial_transcript_check.py --assembled --ffmpeg ffmpeg
 npm run content:publish

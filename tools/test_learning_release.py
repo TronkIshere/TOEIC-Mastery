@@ -132,3 +132,24 @@ class LearningReleaseTest(unittest.TestCase):
         self.write_pack()
         with self.assertRaisesRegex(ValueError, "changed after approval"):
             self.verify()
+
+    def test_reading_evidence_must_match_each_cited_document(self):
+        self.add_question_pack()
+        question = self.questions[0]
+        question.update(part=7, stimulusId="fixture-two-documents")
+        stimulus = {"id": "fixture-two-documents", "documents": [
+            {"id": "A", "title": "Booking", "text": "The visitor chose counter B."},
+            {"id": "B", "title": "Notice", "text": "Bring the receipt."},
+        ]}
+        answer = self.answers[question["id"]]
+        answer["documentEvidence"] = {"A": ["chose counter B"], "B": ["Bring the receipt"]}
+        self.approvals[1] = self.approval(question["id"], [question, answer, stimulus])
+        self.write_ledger()
+        self.write_pack({stimulus["id"]: stimulus})
+        self.verify()
+        answer["documentEvidence"] = {"A": ["Bring the receipt"]}
+        self.approvals[1] = self.approval(question["id"], [question, answer, stimulus])
+        self.write_ledger()
+        self.write_pack({stimulus["id"]: stimulus})
+        with self.assertRaisesRegex(ValueError, "outside its cited document"):
+            self.verify()

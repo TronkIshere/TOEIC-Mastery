@@ -1,4 +1,4 @@
-"""Render and verify Mock 01 draft photographs, conversations, talks and tables."""
+"""Render and verify mock draft photographs, conversations, talks and tables."""
 
 import argparse
 import hashlib
@@ -14,29 +14,30 @@ from editorial_part2 import (
 from editorial_visuals import check_png
 
 MEDIA = EDITORIAL / "media/mock-01"
+FORMS = tuple(f"mock-{number:02}" for number in range(1, 21))
 CHOICES = "ABCD"
 SPEAKERS = {2, 10, 15}
 DIALOGUE_SPEAKERS = {8, 10, 15}
-GROUP_COUNTS = {1: 5, 3: 12, 4: 10}
 
 
-def load_groups(part):
-    bank = EDITORIAL / f"mock-01-part-{part}-replacements.json"
+def load_groups(part, form="mock-01"):
+    require(form in FORMS, f"Unknown mock form: {form}")
+    bank = EDITORIAL / f"{form}-part-{part}-replacements.json"
     if not bank.is_file():
         return []
     batch = read(bank)
-    require((batch["status"], batch["exam"], batch["part"], batch["revision"]) == ("draft", "mock-01", part, 2),
-            f"Part {part} must remain a revision of Mock 01 with draft status")
+    require((batch["status"], batch["exam"], batch["part"], batch["revision"]) == ("draft", form, part, 2),
+            f"Part {part} must remain a revision of {form} with draft status")
     groups = batch["groups"]
-    exam = read(ROOT / "content/exams/mock-01.json")
-    # The first photo and conversation remain in the original visual batch.
+    exam = read(ROOT / "content/exams" / f"{form}.json")
+    # Mock 01 keeps its first photo and conversation in the original visual batch.
     size = 1 if part == 1 else 3
     originals = [q for q in exam["questions"] if q["part"] == part]
-    if part != 4:
+    if form == "mock-01" and part != 4:
         originals = originals[size:]
     require([q["id"] for group in groups for q in group["questions"]] == [q["id"] for q in originals],
             f"Part {part} must use the original question numbers in order")
-    require(len(groups) == len({g["family"] for g in groups}) == GROUP_COUNTS[part], f"Invalid Part {part} families")
+    require(len(groups) == len({g["family"] for g in groups}) == len(originals) // size, f"Invalid Part {part} families")
     require(len({text_key(" ".join(stimulus_words(part, group))) for group in groups}) == len(groups),
             f"Duplicate Part {part} stimulus")
     if part != 1:
@@ -143,9 +144,9 @@ def draw_table(graphic, path):
     image.save(path)
 
 
-def render(part, groups, ffmpeg):
+def render(part, groups, ffmpeg, form="mock-01"):
     voice = load_voice()
-    media = MEDIA / f"part-{part}"
+    media = MEDIA.parent / form / f"part-{part}"
     media.mkdir(parents=True, exist_ok=True)
     assets = []
     for group in groups:
@@ -164,19 +165,19 @@ def render(part, groups, ffmpeg):
             image = media / photo["filename"]
             assets.append({**asset_record(group, image, "visual"), **check_png(image, ffmpeg),
                            "photoBriefSha256": digest(photo)})
-    manifest = {"status": "draft", "editorialListenThrough": "pending", "rightsApproval": "pending",
+    manifest = {"status": "draft", "exam": form, "editorialListenThrough": "pending", "rightsApproval": "pending",
                 "engine": f"Piper {version('piper-tts')}", "source": VOICE_SOURCE,
                 "modelSha256": MODEL_SHA, "assets": assets}
     (media / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def matching_assets(part, groups):
-    media = MEDIA / f"part-{part}"
+def matching_assets(part, groups, form="mock-01"):
+    media = MEDIA.parent / form / f"part-{part}"
     path = media / "manifest.json"
     if not groups or not path.is_file():
         return {}
     manifest = read(path)
-    require(manifest["status"] == "draft" and manifest["rightsApproval"] == "pending"
+    require(manifest["status"] == "draft" and manifest.get("exam", "mock-01") == form and manifest["rightsApproval"] == "pending"
             and manifest["editorialListenThrough"] == "pending" and manifest["modelSha256"] == MODEL_SHA,
             f"Part {part} draft has unexpected provenance or status")
     assets = {entry["filename"]: entry for entry in manifest["assets"]}
@@ -202,10 +203,10 @@ def matching_assets(part, groups):
     return assets
 
 
-def verify(part, groups, ffmpeg):
-    assets = matching_assets(part, groups)
+def verify(part, groups, ffmpeg, form="mock-01"):
+    assets = matching_assets(part, groups, form)
     require(assets, f"Render Part {part} drafts before verifying media")
-    media = MEDIA / f"part-{part}"
+    media = MEDIA.parent / form / f"part-{part}"
     for group in groups:
         ident = group["originStimulusId"]
         audio = media / f"{ident}.mp3"
@@ -218,17 +219,18 @@ def verify(part, groups, ffmpeg):
             image = media / f"{ident}.png"
             require(all(assets[image.name][k] == value for k, value in check_png(image, ffmpeg).items()),
                     f"Incorrect image dimensions for {ident}")
-    print(f"Verified {len(groups)} draft recordings and {len(assets) - len(groups)} draft images in Mock 01 Part {part}.")
+    print(f"Verified {len(groups)} draft recordings and {len(assets) - len(groups)} draft images in {form} Part {part}.")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("validate", "render", "verify"))
-    parser.add_argument("--part", type=int, choices=GROUP_COUNTS, default=4)
+    parser.add_argument("--part", type=int, choices=(1, 3, 4), default=4)
+    parser.add_argument("--form", choices=FORMS, default="mock-01")
     parser.add_argument("--ffmpeg")
     args = parser.parse_args()
-    groups = load_groups(args.part)
-    require(groups, f"Missing Mock 01 Part {args.part} drafts")
+    groups = load_groups(args.part, args.form)
+    require(groups, f"Missing {args.form} Part {args.part} drafts")
     if args.action == "validate":
         print(f"Validated the draft structure and evidence for {len(groups)} Part {args.part} groups.")
         return
@@ -240,8 +242,8 @@ def main():
         ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
     if args.action == "render":
         sys.path.insert(0, str(CACHE / "graphics-python"))
-        render(args.part, groups, ffmpeg)
-    verify(args.part, groups, ffmpeg)
+        render(args.part, groups, ffmpeg, args.form)
+    verify(args.part, groups, ffmpeg, args.form)
 
 
 if __name__ == "__main__":

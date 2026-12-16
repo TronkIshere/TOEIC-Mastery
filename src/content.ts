@@ -48,14 +48,18 @@ export const questionSchema = z.object({
     && new Set(q.roleTask.roles.map(o => o.id)).size === q.roleTask.roles.length)));
 const document = z.object({ id: z.string(), title: z.string(), text: z.string() });
 const localMedia = z.string().regex(/^media\/[a-z0-9][a-z0-9/_-]*\.(mp3|webp|jpg|png)$/);
+const visualTable = z.object({
+  title: z.string().min(1), headers: z.array(z.string().min(1)).min(2), rows: z.array(z.array(z.string())).min(1),
+}).refine(table => table.rows.every(row => row.length === table.headers.length));
 export const stimulusSchema = z.object({
   id: safeKey, kind: z.string(), documents: z.array(document).optional(),
-  visual: localMedia.optional(), visualDescription: z.string().optional(), audio: localMedia.optional(),
+  visual: localMedia.optional(), visualDescription: z.string().optional(), visualTable: visualTable.optional(), audio: localMedia.optional(),
 });
 const pack = z.object({ questions: z.array(questionSchema), stimuli: z.record(z.string(), stimulusSchema) });
 export const answerSchema = z.object({
   answerId: z.string(), rationale: z.record(z.string(), z.string()),
   correctReasonVi: z.string(), ruleVi: z.string(), recognitionTipVi: z.string(), evidence: z.string(),
+  documentEvidence: z.record(z.string(), z.array(z.string().min(1)).min(1)).optional(),
   sentenceTranslationVi: z.string().optional(), errorCode: z.string().optional(),
   contrastVi: z.string().optional(), transcript: z.array(z.object({ speaker: z.string(), text: z.string() })).optional(),
   spanRubrics: z.array(z.record(z.string(), z.string())).min(1).optional(),

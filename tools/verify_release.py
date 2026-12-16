@@ -180,11 +180,30 @@ def verify_release(root, expected_skill_ids, expected_nodes, publish=False):
         require(family and family_pools.setdefault(family, effort) == effort, f"{ident}: family leaks between pools")
         stimulus_key = None
         if stimulus:
+            table = stimulus.get("visualTable")
+            if table is not None:
+                require(isinstance(table, dict), f"{ident}: invalid accessible graphic table")
+                title, headers, cells = table.get("title"), table.get("headers"), table.get("rows")
+                require(q.get("part") != 1 and isinstance(title, str) and title.strip()
+                        and isinstance(headers, list) and len(headers) >= 2 and isinstance(cells, list) and cells
+                        and all(isinstance(header, str) and header.strip() for header in headers)
+                        and all(isinstance(row, list) and len(row) == len(headers)
+                                and all(isinstance(cell, str) for cell in row) for row in cells),
+                        f"{ident}: invalid accessible graphic table")
             stimulus_key = json.dumps({
                 "documents": [" ".join(d["text"].casefold().split()) for d in stimulus.get("documents", [])],
-                "visual": stimulus.get("visual"), "spoken": stimulus.get("transcriptHash"),
+                "visual": stimulus.get("visual"), "visualTable": table, "spoken": stimulus.get("transcriptHash"),
             }, sort_keys=True)
             require(stimulus_pools.setdefault(stimulus_key, effort) == effort, f"{ident}: stimulus leaks between pools")
+        if q.get("part") == 7:
+            docs = {doc["id"]: doc["text"] for doc in (stimulus or {}).get("documents", [])}
+            evidence = entry.get("documentEvidence")
+            require(isinstance(evidence, dict) and evidence
+                    and all(doc in docs and isinstance(excerpts, list) and excerpts
+                            and all(isinstance(excerpt, str) and excerpt.strip() and excerpt in docs[doc]
+                                    for excerpt in excerpts)
+                            for doc, excerpts in evidence.items()),
+                    f"{ident}: reading evidence is missing or points outside its cited document")
         signature = (
             " ".join(q["stem"].casefold().split()), tuple(sorted(" ".join(o["text"].casefold().split()) for o in options)),
             stimulus_key,
@@ -291,7 +310,13 @@ def verify_release(root, expected_skill_ids, expected_nodes, publish=False):
                 require(assets.get(photo, {}).get("mime", "").startswith("image/"), f"{group_id}: no licensed photo")
                 count["photos"] += 1
             if part in (3, 4) and stimulus.get("visual") in assets:
+                require(assets[stimulus["visual"]]["mime"].startswith("image/")
+                        and (stimulus.get("visualTable") or stimulus.get("visualDescription", "").strip()),
+                        f"{group_id}: graphic needs an image and an accessible text equivalent")
                 count["graphics"] += 1
+            if part == 7 and docs > 1:
+                require(sum(len(answers[q["id"]]["documentEvidence"]) > 1 for q in questions) >= 2,
+                        f"{group_id}: insufficient cross-document evidence")
         require(count[1] == 29 and count[2] == 10 and count[3] == 15
                 and count["graphics"] >= 2 and count["photos"] == 6, f"{ident}: reading sets, photos or graphics missing")
         cursor = 0

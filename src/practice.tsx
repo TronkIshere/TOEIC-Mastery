@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ArrowLeft, ArrowRight, Flag, Timer } from 'lucide-react';
@@ -9,7 +9,7 @@ import { changeAttempt, createAttempt, db, evaluate, exposedFamilies, hasRespons
 import type { Attempt, Grade, Mode } from './storage';
 import { listeningSessions } from './listening';
 import { StructureStudy } from './structure-study';
-import { card, Confirm, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary, TextLink, useResource } from './ui';
+import { card, Confirm, DataTable, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary, TextLink, useResource } from './ui';
 
 type Area = 'practice' | 'tests' | 'structure' | 'reading' | 'listening';
 const titles: Record<Area, string> = {
@@ -162,20 +162,42 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
   </>;
 }
 
-function Passage({ stimulus, evidence }: { stimulus?: Stimulus; evidence?: string }) {
+function Passage({ stimulus, answer }: { stimulus?: Stimulus; answer?: Answer }) {
   if (!stimulus?.documents?.length) return null;
   return <section className={`${card} min-w-0 space-y-3 self-start p-4`} aria-label="Tài liệu đọc">
     {stimulus.documents.map((doc, index) => {
-      const position = evidence ? doc.text.toLowerCase().indexOf(evidence.toLowerCase()) : -1;
-      const length = evidence?.length ?? 0;
-      return <details key={doc.id} open={index === 0 || position >= 0}>
+      const fragments = answer?.documentEvidence ? answer.documentEvidence[doc.id] ?? []
+        : answer?.evidence ? [answer.evidence] : [];
+      const lower = doc.text.toLowerCase();
+      const ranges = fragments.map(fragment => ({ start: lower.indexOf(fragment.toLowerCase()), length: fragment.length }))
+        .filter(range => range.start >= 0).sort((a, b) => a.start - b.start || b.length - a.length);
+      const marked: ReactNode[] = [];
+      let cursor = 0;
+      for (const range of ranges) {
+        const end = range.start + range.length;
+        if (end <= cursor) continue;
+        const start = Math.max(cursor, range.start);
+        marked.push(doc.text.slice(cursor, start), <mark className="bg-tint text-ink" key={start}>{doc.text.slice(start, end)}</mark>);
+        cursor = end;
+      }
+      return <details key={doc.id} open={index === 0 || marked.length > 0}>
         <summary className="min-h-11 font-bold text-brand">{doc.id} · {doc.title}</summary>
         <p className="whitespace-pre-wrap break-words leading-relaxed [[data-reading=serif]_&]:font-serif" lang="en">
-          {position < 0 ? doc.text : <>{doc.text.slice(0, position)}<mark className="bg-tint text-ink">{doc.text.slice(position, position + length)}</mark>{doc.text.slice(position + length)}</>}
+          {marked}{doc.text.slice(cursor)}
         </p>
       </details>;
     })}
   </section>;
+}
+
+function QuestionVisual({ stimulus, source, photoLabel }: { stimulus?: Stimulus; source?: string; photoLabel?: string }) {
+  if (stimulus?.visualTable && !photoLabel) {
+    const { title, headers, rows } = stimulus.visualTable;
+    return <div className="mb-4"><DataTable caption={title} headers={headers} rows={rows} showCaption lang="en" /></div>;
+  }
+  return stimulus?.visual ? <img className="mb-4 h-auto max-w-full rounded-lg"
+    src={source ?? assetUrl(stimulus.visual)}
+    alt={photoLabel ?? stimulus.visualDescription ?? 'Đồ họa của nhóm câu'} /> : null;
 }
 
 export function Explanation({ q, grade }: { q: Question; grade: Grade }) {
@@ -192,7 +214,9 @@ export function Explanation({ q, grade }: { q: Question; grade: Grade }) {
     )}</ul> : selected && !grade.correct && <p>Bạn chọn {selected.id}. {answer.rationale[selected.id]}</p>}
     <p>{answer.correctReasonVi}</p>
     {answer.sentenceTranslationVi && <p><strong>Bản dịch</strong> {answer.sentenceTranslationVi}</p>}
-    {answer.evidence && <p><strong>Dẫn chứng</strong> <span lang="en">{answer.evidence}</span></p>}
+    {answer.documentEvidence ? <ul className="space-y-1">{Object.entries(answer.documentEvidence).map(([id, excerpts]) =>
+      <li key={id}><strong>Dẫn chứng · Tài liệu {id}</strong> <span lang="en">{excerpts.join(' … ')}</span></li>)}</ul>
+      : answer.evidence && <p><strong>Dẫn chứng</strong> <span lang="en">{answer.evidence}</span></p>}
     {!!answer.transcript?.length && <details><summary className="min-h-10 py-2 font-semibold text-brand">Kịch bản nghe</summary>
       <ul lang="en" className="space-y-1">{answer.transcript.map((line, i) => <li key={i}>{line.speaker}. {line.text}</li>)}</ul>
     </details>}
@@ -432,14 +456,13 @@ function Player({ attempt }: { attempt: Attempt }) {
     </PageHeader>
     {error ? <div className="mb-4"><ErrorNotice error={error} /></div> : null}
     <div className={`grid min-w-0 gap-4 ${stimulus?.documents?.length ? 'xl:grid-cols-2' : ''}`}>
-      <Passage stimulus={stimulus} evidence={evaluation?.answer.evidence} />
+      <Passage stimulus={stimulus} answer={evaluation?.answer} />
       <div className="min-w-0 space-y-4">
         <section className={`${card} p-5 sm:p-6`}>
           {stimulus?.audio && !attempt.exam && <ListeningClip key={stimulus.id} stimulus={stimulus} test={test}
             used={attempt.playedStimuli.includes(stimulus.id)} onPlay={() => act({ type: 'start-clip', stimulusId: stimulus.id })} />}
-          {stimulus?.visual && <img className="mb-4 h-auto max-w-full rounded-lg"
-            src={media?.urls[stimulus.visual] ?? assetUrl(stimulus.visual)}
-            alt={listening && q.part === 1 ? `Ảnh cho câu ${attempt.index + 1}` : stimulus.visualDescription ?? 'Đồ họa của nhóm câu'} />}
+          <QuestionVisual stimulus={stimulus} source={stimulus?.visual ? media?.urls[stimulus.visual] : undefined}
+            photoLabel={test && q.part === 1 ? `Ảnh cho câu ${attempt.index + 1}` : undefined} />
           <fieldset disabled={guarded} className="min-w-0">
             <legend className="mb-4 max-w-full break-words text-lg leading-relaxed font-semibold" lang={hideText ? 'vi' : 'en'}>
               {hideText ? `Câu ${attempt.index + 1}` : q.stem}
@@ -547,10 +570,12 @@ export function Results() {
     <div className="space-y-3">{attempt.questions.map((q, i) => {
       const grade = attempt.results[q.id];
       if (!grade || (filter === 'wrong' && grade.correct) || (filter === 'flagged' && !attempt.flags.includes(q.id))) return null;
+      const stimulus = q.stimulusId ? attempt.stimuli[q.stimulusId] : undefined;
       return <details key={q.id} className={`${card} p-4`} open={search.get('question') === q.id}>
         <summary className="min-h-11 py-2 font-semibold"><span className="text-muted">Câu {i + 1} · </span><span lang="en">{q.stem}</span></summary>
         <div className="grid gap-3">
-          <Passage stimulus={q.stimulusId ? attempt.stimuli[q.stimulusId] : undefined} evidence={grade.answer.evidence} />
+          <Passage stimulus={stimulus} answer={grade.answer} />
+          <QuestionVisual stimulus={stimulus} />
           <Explanation q={q} grade={grade} />
         </div>
       </details>;

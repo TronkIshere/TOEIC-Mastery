@@ -12,7 +12,7 @@ from assemble_editorial_listening import REVIEW as ASSEMBLED_REVIEW
 from editorial_part2 import MEDIA as PART2_MEDIA
 from editorial_part2 import CACHE, ROOT, hash_file, load_replacements, matching_draft_media, read, require
 from editorial_talks import MEDIA as LISTENING_MEDIA
-from editorial_talks import load_groups, matching_assets
+from editorial_talks import FORMS, load_groups, matching_assets
 from editorial_visuals import MEDIA as VISUAL_MEDIA, load_visual_replacements, matching_visual_drafts
 
 MODEL = CACHE / "asr/tiny.en"
@@ -115,12 +115,14 @@ def source_assets(form):
         visual_questions = {group["part"]: group["questions"] for group in visual["groups"]}
         assets += [(VISUAL_MEDIA / a["filename"], with_question_numbers(a, visual_questions[a["part"]]))
                    for a in read(VISUAL_MEDIA / "manifest.json")["assets"] if a["kind"] == "audio"]
+    for ident in FORMS if form == "all" else (form,):
         for part in (1, 3, 4):
-            groups = load_groups(part)
-            matched = matching_assets(part, groups)
-            require(not groups or matched, f"Render the full Part {part} draft audio before comparing it")
+            groups = load_groups(part, ident)
+            matched = matching_assets(part, groups, ident)
+            require(not groups or matched, f"Render {ident} Part {part} draft audio before comparing it")
             questions = {group["originStimulusId"]: group["questions"] for group in groups}
-            assets += [(LISTENING_MEDIA / f"part-{part}" / filename, with_question_numbers(asset, questions[asset["stimulusId"]]))
+            assets += [(LISTENING_MEDIA.parent / ident / f"part-{part}" / filename,
+                        with_question_numbers(asset, questions[asset["stimulusId"]]))
                        for filename, asset in matched.items() if asset["kind"] == "audio"]
     return assets
 
@@ -128,7 +130,7 @@ def source_assets(form):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     selection = parser.add_mutually_exclusive_group()
-    selection.add_argument("--form", choices=["all", *[f"mock-{number:02}" for number in range(1, 21)]], default="all")
+    selection.add_argument("--form", choices=("all", *FORMS), default="all")
     selection.add_argument("--assembled", action="store_true", help="Check the calibrated Mock 01 draft recording")
     parser.add_argument("--ffmpeg")
     args = parser.parse_args()

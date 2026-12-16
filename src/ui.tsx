@@ -8,6 +8,20 @@ export const secondary = 'inline-flex min-h-11 items-center justify-center gap-2
 export const inputStyle = 'min-h-11 w-full rounded-lg border border-line bg-panel px-3 py-2 text-ink placeholder:text-muted';
 export const card = 'rounded-xl border border-line bg-panel';
 
+export function DataTable({ caption, headers, rows, showCaption, lang }: {
+  caption: string; headers: string[]; rows: string[][]; showCaption?: boolean; lang?: string;
+}) {
+  return <div className="max-w-full overflow-x-auto rounded-lg border border-line" tabIndex={0}>
+    <table className="w-full border-collapse text-left text-sm" lang={lang}>
+      <caption className={showCaption ? 'p-3 text-left font-semibold' : 'sr-only'}>{caption}</caption>
+      <thead className="bg-tint"><tr>{headers.map((cell, i) => <th scope="col" className="min-w-32 p-3" key={i}>{cell}</th>)}</tr></thead>
+      <tbody className="divide-y divide-line">{rows.map((row, i) => <tr key={i}>
+        {row.map((cell, j) => <td key={j} className="p-3 align-top break-words">{cell}</td>)}
+      </tr>)}</tbody>
+    </table>
+  </div>;
+}
+
 export function PageHeader({ title, description, children }: { title: string; description?: string; children?: ReactNode }) {
   return <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
     <div><h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>

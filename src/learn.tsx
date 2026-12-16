@@ -5,7 +5,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { chapterScope, fold, loadLesson, loadVocab } from './content';
 import type { Block, Catalog, Node } from './content';
 import { db, recordLesson, recordLexeme } from './storage';
-import { card, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary, TextLink, useResource } from './ui';
+import { card, DataTable, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary, TextLink, useResource } from './ui';
 
 type Props = { catalog: Catalog; nodes: Node[] };
 const tenseLabels = ['Đơn', 'Tiếp diễn', 'Hoàn thành', 'Hoàn thành tiếp diễn'];
@@ -58,15 +58,7 @@ function TenseTimeline({ tenses, selected }: { tenses: Node[]; selected?: string
 function TheoryBlock({ block, title }: { block: Block; title: string }) {
   if (block.kind === 'paragraph') return <p className="max-w-prose whitespace-pre-line leading-relaxed">{block.text}</p>;
   const [head, ...rows] = block.rows;
-  return head && <div className="max-w-full overflow-x-auto rounded-lg border border-line" tabIndex={0}>
-    <table className="w-full border-collapse text-left text-sm">
-      <caption className="sr-only">Bảng tham khảo trong {title}</caption>
-      <thead className="bg-tint"><tr>{head.map((cell, i) => <th scope="col" className="min-w-32 p-3" key={i}>{cell}</th>)}</tr></thead>
-      <tbody className="divide-y divide-line">{rows.map((row, i) => <tr key={i}>
-        {row.map((cell, j) => <td key={j} className="p-3 align-top break-words">{cell}</td>)}
-      </tr>)}</tbody>
-    </table>
-  </div>;
+  return head && <DataTable caption={`Bảng tham khảo trong ${title}`} headers={head} rows={rows} />;
 }
 
 function CurriculumTree({ nodes, current, query }: { nodes: Node[]; current?: Node; query: string }) {

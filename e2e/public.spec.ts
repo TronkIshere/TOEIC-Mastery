@@ -44,3 +44,41 @@ test('opens an approved lesson under a navigation-only chapter', async ({ page }
   expect(unpublishedLessonRequests).toEqual([]);
   await expect(page.getByRole('link', { name: 'Luyện áp dụng' })).toHaveCount(0);
 });
+
+test('review highlights the cited text in both documents and shows a readable table', async ({ page }) => {
+  const prefix = '**/content/releases/reading-fixture';
+  await page.route('**/content/manifest.json', route => route.fulfill({ json: {
+    version: 'reading-fixture', status: 'published', mocks: [], vocabNodes: [],
+    skills: [{ id: 'part-7', title: 'Bài đọc kiểm thử', kind: 'reading', approved: 1, target: 300,
+      draftPractice: 0, draftTest: 0, families: 1, nodeIds: [] }],
+  } }));
+  await page.route(`${prefix}/curriculum.json`, route => route.fulfill({ json: [] }));
+  await page.route(`${prefix}/questions/part-7.json`, route => route.fulfill({ json: {
+    questions: [{ id: 'q-synthetic-reading', skill: 'part-7', family: 'reading-test', revision: 1, nodeIds: [],
+      pool: 'practice', status: 'published', type: 'toeic-mcq', part: 7, stimulusId: 'synthetic-pair',
+      stem: 'What should the visitor take?', options: [{ id: 'A', text: 'The receipt' }, { id: 'B', text: 'The key' }] }],
+    stimuli: { 'synthetic-pair': { id: 'synthetic-pair', kind: 'reading',
+      documents: [{ id: 'A', title: 'Booking', text: 'The visitor chose counter B.' },
+        { id: 'B', title: 'Instructions', text: 'Show the receipt at counter B.' }],
+      visualTable: { title: 'Counter hours', headers: ['Counter', 'Hours'], rows: [['B', '09:00–16:00']] },
+    } },
+  } }));
+  await page.route(`${prefix}/answers/part-7.json`, route => route.fulfill({ json: {
+    'q-synthetic-reading': { answerId: 'A', rationale: { A: 'Quầy B yêu cầu biên nhận.', B: 'Không có yêu cầu về chìa khóa.' },
+      correctReasonVi: 'Dùng thông tin từ cả hai tài liệu.', ruleVi: 'Đối chiếu thông tin.',
+      recognitionTipVi: 'Tìm tên quầy.', evidence: 'Quầy B', documentEvidence: {
+        A: ['chose counter B'], B: ['Show the receipt'],
+      } },
+  } }));
+  await page.goto('./#/skills/reading');
+  await page.getByLabel('Số câu').selectOption('1');
+  await page.getByRole('button', { name: 'Bắt đầu', exact: true }).click();
+  await expect(page.getByRole('table', { name: 'Counter hours' })).toBeVisible();
+  await expect(page.locator('mark')).toHaveCount(0);
+  await page.getByRole('radio').first().click();
+  await page.getByRole('button', { name: 'Kiểm tra', exact: true }).click();
+  await expect(page.locator('mark').filter({ hasText: 'chose counter B' })).toBeVisible();
+  await expect(page.locator('mark').filter({ hasText: 'Show the receipt' })).toBeVisible();
+  await page.reload();
+  await expect(page.locator('mark')).toHaveCount(2);
+});
