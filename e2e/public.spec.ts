@@ -1,5 +1,17 @@
 import { expect, test } from '@playwright/test';
 
+test('recovers once when a deployed practice module fails to load', async ({ page }) => {
+  let failures = 0;
+  await page.route('**/assets/practice-*.js', async route => {
+    if (!failures++) await route.abort('failed');
+    else await route.continue();
+  });
+  await page.goto('./#/practice');
+  await expect(page.getByRole('heading', { name: 'Luyện tập', exact: true })).toBeVisible();
+  expect(failures).toBe(2);
+  expect(page.url()).toContain('_refresh=');
+});
+
 test('public checkout opens without any authoring corpus', async ({ page }) => {
   await page.route('**/study/manifest.json', route => route.fulfill({ status: 404 }));
   await page.goto('./#/');

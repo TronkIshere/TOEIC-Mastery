@@ -40,12 +40,34 @@ const nav = [
   { label: 'Cài đặt', to: '/settings', Icon: Settings },
 ];
 
+function isModuleLoadError(error: Error) {
+  return /dynamically imported module|dynamic import|importing a module script|module script failed|unable to preload css/i
+    .test(error.message);
+}
+
+function refreshApp() {
+  const url = new URL(window.location.href);
+  url.searchParams.set('_refresh', String(Date.now()));
+  window.location.replace(url);
+}
+
 class Boundary extends Component<{ children: ReactNode }, { error?: Error }> {
   state: { error?: Error } = {};
   static getDerivedStateFromError(error: Error) { return { error }; }
+  componentDidCatch(error: Error) {
+    const lastRefresh = Number(new URL(window.location.href).searchParams.get('_refresh'));
+    const exam = window.location.hash.startsWith('#/exam/');
+    if (isModuleLoadError(error) && navigator.onLine && !exam && Date.now() - lastRefresh > 60_000) {
+      refreshApp();
+    }
+  }
   render() {
-    return this.state.error
-      ? <div className="space-y-4"><ErrorNotice error={this.state.error} retry={() => this.setState({ error: undefined })} />
+    const error = this.state.error;
+    const moduleError = error && isModuleLoadError(error);
+    return error
+      ? <div className="space-y-4"><ErrorNotice
+        error={moduleError ? new Error('Không tải được màn hình. Tải lại ứng dụng để mở phiên bản mới nhất.') : error}
+        retry={moduleError ? refreshApp : () => this.setState({ error: undefined })} />
         <Link className={primary} to="/">Về trang chủ</Link></div>
       : this.props.children;
   }
