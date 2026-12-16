@@ -27,7 +27,7 @@ Các ảnh dưới đây được chụp trực tiếp từ giao diện tiếng 
 
 ![Trang chủ với lộ trình học và tiến độ](docs/screenshots/trang-chu.png)
 
-![Ví dụ phân tích vai trò các cụm từ trong câu](docs/screenshots/phan-tich-cau.png)
+![Mẫu SVOA với chú giải thành phần chỉ nơi chốn](docs/screenshots/phan-tich-cau.png)
 
 ![Hướng dẫn tự học và tài liệu luyện TOEIC](docs/screenshots/huong-dan-tu-hoc.png)
 
