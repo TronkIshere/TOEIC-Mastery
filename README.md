@@ -15,7 +15,13 @@ English 900 Study Lab là ứng dụng tự học TOEIC Listening & Reading bằ
 | Tiến độ | Trang chủ hiển thị phần nội dung đã mở. Thống kê hiển thị kết quả tự học và phiên đã lưu trên thiết bị. |
 | Thi thử | Đề 01–02 có đủ 200 câu mỗi đề trong kho biên tập. Trang thư viện hiển thị tiến độ và chỉ mở phiên thi sau khi có hồ sơ duyệt và quyền công bố tư liệu. |
 
-![Trang chủ của English 900 Study Lab](docs/screenshots/trang-chu.png)
+## Ảnh website
+
+Ảnh chụp trên GitHub Pages ngày 17/12/2026.
+
+![Trang chủ với mục Tiến độ nội dung](docs/screenshots/trang-chu.png)
+
+![Bài 3.5 Quá khứ đơn với dòng thời gian và so sánh với hiện tại hoàn thành](docs/screenshots/qua-khu-don.png)
 
 ![Chú giải từng thành phần của mẫu SVOA](docs/screenshots/phan-tich-cau.png)
 
