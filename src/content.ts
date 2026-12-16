@@ -24,7 +24,22 @@ const node = z.object({
   ordinal: z.number(), assessmentPolicy: z.enum(['learn-only', 'container', 'assessment']),
   hasLesson: z.boolean().default(true),
 });
-const block = z.discriminatedUnion('kind', [
+const visualTable = z.object({
+  title: z.string().min(1), headers: z.array(z.string().min(1)).min(2), rows: z.array(z.array(z.string())).min(1),
+}).refine(table => table.rows.every(row => row.length === table.headers.length));
+const guide = z.object({
+  id: safeKey, kind: z.literal('guide'), sourceNodeId: safeKey, sourceBlockId: safeKey, ruleId: safeKey,
+  status: z.enum(['draft', 'published']), related: z.array(safeKey),
+  goal: z.string().trim().min(1),
+  examples: z.array(z.object({ en: z.string().trim().min(1), vi: z.string().trim().min(1) })).min(2),
+  trap: z.object({ text: z.string().trim().min(1), why: z.string().trim().min(1) }),
+  audio: z.object({
+    path: z.string().regex(/^media\/[a-z0-9][a-z0-9/_-]*\.mp3$/),
+    transcript: z.array(z.object({ speaker: z.string().min(1), en: z.string().min(1), vi: z.string().min(1) })).min(2),
+    table: visualTable.optional(),
+  }).optional(),
+});
+const theoryBlock = z.discriminatedUnion('kind', [
   z.object({ id: safeKey, kind: z.literal('paragraph'), text: z.string() }),
   z.object({ id: safeKey, kind: z.literal('table'), rows: z.array(z.array(z.string())) }),
 ]);
@@ -48,9 +63,6 @@ export const questionSchema = z.object({
     && new Set(q.roleTask.roles.map(o => o.id)).size === q.roleTask.roles.length)));
 const document = z.object({ id: z.string(), title: z.string(), text: z.string() });
 const localMedia = z.string().regex(/^media\/[a-z0-9][a-z0-9/_-]*\.(mp3|webp|jpg|png)$/);
-const visualTable = z.object({
-  title: z.string().min(1), headers: z.array(z.string().min(1)).min(2), rows: z.array(z.array(z.string())).min(1),
-}).refine(table => table.rows.every(row => row.length === table.headers.length));
 export const stimulusSchema = z.object({
   id: safeKey, kind: z.string(), documents: z.array(document).optional(),
   visual: localMedia.optional(), visualDescription: z.string().optional(), visualTable: visualTable.optional(), audio: localMedia.optional(),
@@ -107,7 +119,8 @@ const examSchema = pack.extend({
 export type Catalog = z.infer<typeof catalog>;
 export type Skill = z.infer<typeof skillSchema>;
 export type Node = z.infer<typeof node>;
-export type Block = z.infer<typeof block>;
+export type Block = z.infer<typeof theoryBlock>;
+export type LessonGuide = z.infer<typeof guide>;
 export type Sense = z.infer<typeof sense>;
 export type Pool = z.infer<typeof pool>;
 export type Question = z.infer<typeof questionSchema>;
@@ -158,7 +171,18 @@ export async function loadCatalog(): Promise<Catalog> {
 }
 
 export const loadNodes = (version: string) => load(`releases/${safeKey.parse(version)}/curriculum.json`, z.array(node));
-export const loadLesson = (version: string, id: string) => load(`releases/${safeKey.parse(version)}/lessons/${safeKey.parse(id)}.json`, z.array(block));
+export async function loadLesson(version: string, id: string) {
+  const blocks = await load(`releases/${safeKey.parse(version)}/lessons/${safeKey.parse(id)}.json`,
+    z.array(z.union([theoryBlock, guide])));
+  const source = blocks.filter((block): block is Block => block.kind !== 'guide');
+  const guides = blocks.filter((block): block is LessonGuide => block.kind === 'guide');
+  if (guides.length > 1 || guides.some(item => item.sourceNodeId !== id ||
+      item.ruleId !== `rule-${item.sourceBlockId}` ||
+      (item.status === 'draft') !== authoring || !source.some(block => block.id === item.sourceBlockId))) {
+    throw new Error('Bản hướng dẫn không khớp với nguồn của bài học.');
+  }
+  return { source, guide: guides[0] };
+}
 export const loadVocab = (version: string, id: string) => load(`releases/${safeKey.parse(version)}/vocab/${safeKey.parse(id)}.json`, z.array(sense));
 export const loadQuestions = (version: string, skill: string) => load(`releases/${safeKey.parse(version)}/questions/${safeKey.parse(skill)}.json`, pack);
 export const loadAnswers = (version: string, skill: string) => load(`releases/${safeKey.parse(version)}/answers/${safeKey.parse(skill)}.json`, answerPack);

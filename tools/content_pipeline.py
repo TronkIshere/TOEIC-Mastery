@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import unicodedata
@@ -15,6 +16,7 @@ from editorial_part2 import load_replacements, matching_draft_media
 from editorial_talks import load_groups, matching_assets, stimulus_words
 from editorial_visuals import load_visual_replacements, matching_visual_drafts
 from import_mock02_delivery import received_group_recordings
+from lesson_guides import load_guides
 from verify_release import sha256, verify_release
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -635,9 +637,6 @@ def audit(seed, edits):
 
 def compile_preview(seed, report, component, mock_components, revisions):
     manifest, curriculum, blocks, vocab, banks, practice, exams = seed
-    version = "authoring-" + digest([curriculum, blocks, vocab, banks, practice, exams, revisions])[:16]
-    output = Path(".authoring/content")
-    release = output / "releases" / version
     by_code = {h["code"]: h["id"] for h in curriculum["headings"] if h["code"]}
     glossary = defaultdict(list)
     for record in vocab:
@@ -645,6 +644,15 @@ def compile_preview(seed, report, component, mock_components, revisions):
     by_node = defaultdict(list)
     for block in lesson_blocks(blocks):
         by_node[block["nodeId"]].append(block)
+    guides, assets = load_guides(curriculum["headings"], by_node)
+    version = "authoring-" + digest([curriculum, blocks, vocab, banks, practice, exams, revisions, guides])[:16]
+    output = Path(".authoring/content")
+    release = output / "releases" / version
+    for source, url in assets:
+        target = output.parent / url
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if not target.is_file() or sha256(target) != sha256(source):
+            shutil.copyfile(source, target)
     for node in curriculum["headings"]:
         ident = node["id"]
         node["hasLesson"] = bool(by_node[ident])
@@ -654,7 +662,7 @@ def compile_preview(seed, report, component, mock_components, revisions):
             else "assessment"
         )
         if node["hasLesson"]:
-            write(release / f"lessons/{ident}.json", by_node[ident])
+            write(release / f"lessons/{ident}.json", [*by_node[ident], *([guides[ident]] if ident in guides else [])])
         if glossary[ident]:
             write(release / f"vocab/{ident}.json", glossary[ident])
     # Every connected component gets one local preview pool. Borrowing a draft from
@@ -721,6 +729,8 @@ def compile_preview(seed, report, component, mock_components, revisions):
         "vocabNodes": list(glossary),
     })
     print(f"Private authoring preview: {version}. Answer files are loaded on check or submission.")
+    if guides:
+        print(f"Draft lesson guides: {len(guides)}. Chapter 40B recordings: {len(assets)}.")
 
 
 def editorial():

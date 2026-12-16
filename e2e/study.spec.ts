@@ -12,6 +12,12 @@ test('finds theory passages and resumes a bookmarked lesson', async ({ page }) =
   await expect(body.getByRole('status')).toHaveText('1 đoạn hoặc bảng phù hợp');
   await expect(body.getByText(/We worked there every summer/)).toBeVisible();
   await expect(body.getByText(/has delivered/)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Nguồn Word · 3.5' }).click();
+  await expect(query).toHaveValue('');
+  await expect(body.locator(':focus')).toContainText('V2');
+  await expect(page.getByRole('heading', { name: 'Mục tiêu bài học' })).toBeVisible();
+  await expect(page.locator('#lesson-examples [lang="en"]')).toHaveCount(2);
+  await expect(page.locator('#lesson-trap')).toContainText('did dùng drop off');
   await query.fill('zz-no-lesson-word');
   await expect(body.getByRole('status')).toHaveText('Không tìm thấy trong bài.');
   await query.clear();
@@ -30,6 +36,26 @@ test('finds theory passages and resumes a bookmarked lesson', async ({ page }) =
   await page.getByRole('searchbox', { name: 'Tìm trong bài' }).fill('acceptable terms');
   await expect(table.getByRole('row')).toHaveCount(2);
   await expect(table.getByRole('cell', { name: 'acceptance', exact: true })).toBeVisible();
+  await table.getByRole('button', { name: 'accept', exact: true }).click();
+  await expect(table.getByRole('button', { name: 'accept', exact: true })).toHaveAttribute('aria-expanded', 'true');
+  await expect(table.getByRole('row')).toHaveCount(3);
+  await page.goto('./#/learn/32A');
+  await page.getByRole('searchbox', { name: 'Tìm trong tất cả họ từ' }).fill('widely available');
+  await expect(page.getByRole('link', { name: /Nguồn Word.*32A.7/ })).toBeVisible();
+});
+
+test('40B plays a local demonstration and keeps the transcript accessible', async ({ page }) => {
+  await page.goto('./#/learn/40B.5');
+  const section = page.locator('#lesson-audio');
+  await expect(section.getByRole('heading', { name: 'Nghe minh họa' })).toBeVisible();
+  await expect(section.getByRole('table', { name: 'Lịch tàu trong đoạn hội thoại' })).toContainText('9:40');
+  const audio = section.locator('audio');
+  await expect(audio).toHaveAttribute('src', /^\/TOEIC-Mastery\/media\/theory-40b\/.+\.mp3$/);
+  await audio.evaluate((element: HTMLAudioElement) => element.load());
+  await expect.poll(() => audio.evaluate((element: HTMLAudioElement) => element.duration)).toBeGreaterThan(5);
+  await section.getByText('Lời thoại và bản dịch', { exact: true }).click();
+  await expect(section.getByText(/Nina arrives at nine thirty/)).toBeVisible();
+  await expect(section.getByText(/Nina đến lúc chín giờ rưỡi/)).toBeVisible();
 });
 
 test('starts practice from a chapter and keeps the selected scope', async ({ page }) => {

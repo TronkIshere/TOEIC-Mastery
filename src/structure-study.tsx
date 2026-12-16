@@ -42,8 +42,8 @@ const patterns = [
   ], contrast: 'Trong “The courier opened the cooler beside the intake desk”, opened the cooler đã đủ diễn đạt hành động. Vị trí là thông tin bổ sung.' },
 ];
 
-export function StructureStudy({ guideId }: { guideId?: string }) {
-  const [patternId, setPatternId] = useState(patterns[0].id);
+export function StructureStudy({ guideId, initialPattern }: { guideId?: string; initialPattern?: string }) {
+  const [patternId, setPatternId] = useState(initialPattern ?? patterns[0].id);
   const pattern = patterns.find(item => item.id === patternId) ?? patterns[0];
   return <section className={`${card} p-6`}>
     <h2 className="text-xl font-bold">Từ loại và vai trò cú pháp</h2>

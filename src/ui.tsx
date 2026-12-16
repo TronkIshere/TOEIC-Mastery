@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CircleAlert } from 'lucide-react';
@@ -8,16 +8,28 @@ export const secondary = 'inline-flex min-h-11 items-center justify-center gap-2
 export const inputStyle = 'min-h-11 w-full rounded-lg border border-line bg-panel px-3 py-2 text-ink placeholder:text-muted';
 export const card = 'rounded-xl border border-line bg-panel';
 
-export function DataTable({ caption, headers, rows, showCaption, lang }: {
+export function DataTable({ caption, headers, rows, showCaption, lang, rowDetails }: {
   caption: string; headers: string[]; rows: string[][]; showCaption?: boolean; lang?: string;
+  rowDetails?: (row: string[]) => ReactNode;
 }) {
+  const [openRow, setOpenRow] = useState('');
+  const tableId = useId();
   return <div className="max-w-full overflow-x-auto rounded-lg border border-line" tabIndex={0}>
     <table className="w-full border-collapse text-left text-sm" lang={lang}>
       <caption className={showCaption ? 'p-3 text-left font-semibold' : 'sr-only'}>{caption}</caption>
       <thead className="bg-tint"><tr>{headers.map((cell, i) => <th scope="col" className="min-w-32 p-3" key={i}>{cell}</th>)}</tr></thead>
-      <tbody className="divide-y divide-line">{rows.map((row, i) => <tr key={i}>
-        {row.map((cell, j) => <td key={j} className="p-3 align-top break-words">{cell}</td>)}
-      </tr>)}</tbody>
+      <tbody className="divide-y divide-line">{rows.map((row, i) => {
+        const rowKey = JSON.stringify(row);
+        const shown = openRow === rowKey;
+        return <Fragment key={i}>
+          <tr>{row.map((cell, j) => <td key={j} className="p-3 align-top break-words">
+            {rowDetails && j === 0 ? <button type="button" className="cursor-pointer text-left text-brand underline"
+              aria-expanded={shown} aria-controls={shown ? `${tableId}-${i}` : undefined}
+              onClick={() => setOpenRow(shown ? '' : rowKey)}>{cell === '—' ? `Họ từ ${row[1]}` : cell}</button> : cell}
+          </td>)}</tr>
+          {rowDetails && shown && <tr id={`${tableId}-${i}`}><td colSpan={headers.length} className="bg-tint p-3">{rowDetails(row)}</td></tr>}
+        </Fragment>;
+      })}</tbody>
     </table>
   </div>;
 }

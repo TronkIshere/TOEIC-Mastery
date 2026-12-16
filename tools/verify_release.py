@@ -45,6 +45,33 @@ def review_digest(value):
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
+def nonblank(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def guide_body_valid(guide):
+    examples = guide.get("examples")
+    trap = guide.get("trap")
+    return (
+        nonblank(guide.get("goal"))
+        and isinstance(examples, list) and len(examples) >= 2
+        and all(isinstance(row, dict) and nonblank(row.get("en")) and nonblank(row.get("vi"))
+                for row in examples)
+        and len({row["en"].strip().casefold() for row in examples}) == len(examples)
+        and isinstance(trap, dict) and nonblank(trap.get("text")) and nonblank(trap.get("why"))
+    )
+
+
+def table_valid(table):
+    if not isinstance(table, dict) or not nonblank(table.get("title")):
+        return False
+    headers, rows = table.get("headers"), table.get("rows")
+    return (isinstance(headers, list) and len(headers) >= 2 and all(nonblank(cell) for cell in headers)
+            and isinstance(rows, list) and bool(rows)
+            and all(isinstance(row, list) and len(row) == len(headers)
+                    and all(isinstance(cell, str) for cell in row) for row in rows))
+
+
 def verify_release(root, expected_skill_ids, expected_nodes, publish=False):
     manifest = read(root / "manifest.json")
     version = key(manifest["version"])
@@ -97,6 +124,7 @@ def verify_release(root, expected_skill_ids, expected_nodes, publish=False):
         require(file.stat().st_size == asset["bytes"] and sha256(file) == asset["sha256"],
                 f"Practice media checksum or size mismatch for {path}")
         files.add(file)
+    curriculum_ids = {node["id"] for node in nodes}
     for node in nodes:
         require(node["assessmentPolicy"] in {"learn-only", "container", "assessment"}, "Missing assessment policy")
         ident = key(node["id"])
@@ -113,18 +141,39 @@ def verify_release(root, expected_skill_ids, expected_nodes, publish=False):
         lesson_path = existing(release, f"lessons/{ident}.json")
         if learning_only:
             lesson = read(lesson_path)
-            require(isinstance(lesson, list) and lesson
-                    and approval.get("contentSha256") == review_digest(lesson)
+            require(isinstance(lesson, list) and bool(lesson), f"Missing approved lesson blocks for {ident}")
+            guides = [block for block in lesson if isinstance(block, dict) and block.get("kind") == "guide"]
+            block_ids = {key(block.get("id")) for block in lesson if isinstance(block, dict)
+                         and block.get("kind") in ("paragraph", "table")}
+            require(approval.get("contentSha256") == review_digest(lesson)
                     and all(isinstance(block, dict) and key(block.get("id")) and not block.get("revisedDraft")
                             and block.get("status") in (None, "published")
                             and (block.get("kind") == "paragraph" and isinstance(block.get("text"), str) and block["text"].strip()
                                  or block.get("kind") == "table" and isinstance(block.get("rows"), list)
                                  and block["rows"] and all(isinstance(row, list) and row and
                                                           all(isinstance(cell, str) for cell in row)
-                                                          for row in block["rows"]))
+                                                          for row in block["rows"])
+                                  or block.get("kind") == "guide" and block.get("status") == "published"
+                                  and block.get("sourceNodeId") == ident and block.get("sourceBlockId") in block_ids
+                                  and block.get("ruleId") == f"rule-{block['sourceBlockId']}"
+                                  and isinstance(block.get("related"), list)
+                                  and all(related in curriculum_ids and related != ident for related in block["related"])
+                                  and guide_body_valid(block))
                             for block in lesson)
                     and len({block["id"] for block in lesson}) == len(lesson),
                     f"Missing or changed approved lesson content for {ident}")
+            require(len(guides) <= 1, f"Multiple study guides for {ident}")
+            for guide in guides:
+                if "audio" not in guide:
+                    continue
+                audio = guide["audio"]
+                asset = practice_media.get(audio.get("path") if isinstance(audio, dict) else None, {})
+                require(asset.get("mime") == "audio/mpeg" and isinstance(audio.get("transcript"), list)
+                        and len(audio["transcript"]) >= 2
+                        and ("table" not in audio or table_valid(audio["table"]))
+                        and all(isinstance(line, dict) and all(nonblank(line.get(field)) for field in ("speaker", "en", "vi"))
+                                for line in audio["transcript"]),
+                        f"Unapproved lesson audio or missing transcript: {ident}")
         files.add(lesson_path)
     require(lesson_ids, "A release must include approved lessons")
     for ident in manifest["vocabNodes"]:

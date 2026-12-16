@@ -20,6 +20,16 @@ Lượt hiệu đính 16/12/2026 bổ sung 254 đoạn và 132 ô bảng, nâng 
 
 Tệp riêng `content/editorial/lesson-revisions.json` lưu mã khối, mã đề mục và nguồn đối chiếu cho từng chỉnh sửa. Với một đoạn, bản sửa giữ `originalText` và `text`. Với bảng, danh sách `cells` giữ hai giá trị này cùng chỉ số `row` và `column` tính từ 0, kể cả hàng tiêu đề. Công cụ kiểm vị trí và giá trị gốc trước khi áp dụng vào bản xem trước. `npm run content:import` tạo chỉ mục riêng `.content-audit/theory-review.json` để tra bài và các khối đã sửa. Lượt hiệu đính chưa thay thế bước duyệt nội dung độc lập trước khi mở khóa.
 
+### Cấu trúc và tương tác bài học
+
+364 bài có hướng dẫn học riêng trong `content/editorial/lesson-guides.json`. Mỗi hướng dẫn có mục tiêu cụ thể, hai ví dụ Anh–Việt, một lỗi hoặc kết luận sai được giải thích, và tham chiếu tới khối Word. Mã quy tắc lấy từ mã khối và bền qua các lượt hiệu đính. Mục tham khảo hướng dẫn đọc đúng loại nguồn. 19 đề mục điều hướng tiếp tục dẫn đến các mục con.
+
+Mục 3 có timeline, nhãn thời gian và đối chiếu hai thì. Mục 4 và 4A mở từng cụm trong sơ đồ cấu trúc. Mục 9A có bảng đối chiếu V-ing, to V và V nguyên mẫu. Mục 32A tra xuyên bảy bảng họ từ. Người học mở từng hàng để đọc các dạng, nghĩa và cụm từ từ bảng Word.
+
+Mục 40B có năm đoạn minh họa riêng với lời thoại, bản dịch và một bảng lịch cho hội thoại ba người. Kịch bản gốc, biên nhận SHA-256 và tệp audio nằm trong `content/editorial/media/theory-40b/`. Lệnh `python tools/lesson_guides.py --ffmpeg ffmpeg` dựng lại audio bằng bộ nhớ đệm Piper. Bản thu chỉ vào thư mục xem trước `.authoring` sau khi công cụ đối chiếu đủ năm mã bài, lời thoại và checksum. [Thẻ mô hình LibriTTS-R](https://huggingface.co/rhasspy/piper-voices/blob/3ec800d/en/en_US/libritts_r/medium/MODEL_CARD)
+
+Hướng dẫn học và audio đều giữ trạng thái nháp. Bản công khai chỉ nhận hướng dẫn có trạng thái đã duyệt, đúng tham chiếu và nằm trong nội dung được ký duyệt bằng hash. Audio đi kèm cần hồ sơ quyền và kiểm định media.
+
 ## Câu hỏi và phân luồng
 
 - Có 114 bản sửa cục bộ. Chương 3 có 36 câu thay thế ở sáu nhóm từ 3.1 đến 3.6. Mỗi câu giữ mã và luồng luyện hoặc kiểm tra gốc, có tình huống, phương án nhiễu, lý do từng lựa chọn và dấu hiệu trong câu. [Hiện tại đơn](https://dictionary.cambridge.org/grammar/british-grammar/present-simple), [các dạng hoàn thành](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/present-perfect), [quá khứ đơn và tiếp diễn](https://dictionary.cambridge.org/uk/grammar/british-grammar/past-continuous-or-past-simple)

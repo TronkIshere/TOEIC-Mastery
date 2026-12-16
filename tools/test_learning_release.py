@@ -106,6 +106,30 @@ class LearningReleaseTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "lacks a parent"):
             self.verify()
 
+    def test_lesson_guide_stays_locked_until_separately_reviewed(self):
+        guide = {"id": "guide-h0002", "kind": "guide", "status": "published", "sourceNodeId": "h0002",
+                 "sourceBlockId": "block-1", "ruleId": "rule-block-1", "related": [],
+                 "goal": "Identify the action.",
+                 "examples": [{"en": "The door opened.", "vi": "Cửa đã mở."},
+                              {"en": "The clerk opened the door.", "vi": "Nhân viên đã mở cửa."}],
+                 "trap": {"text": "The same subject appears twice.", "why": "The second subject is the clerk."}}
+        for changes, message in [
+            ({}, None),
+            ({"status": "draft"}, "approved lesson content"),
+            ({"sourceBlockId": "wrong"}, "approved lesson content"),
+            ({"audio": {"path": "media/fixture.mp3", "transcript": []}}, "Unapproved lesson audio"),
+        ]:
+            with self.subTest(changes=changes):
+                lesson = [*self.lesson, {**guide, **changes}]
+                self.write(self.release / "lessons/h0002.json", lesson)
+                self.approvals = [self.approval("h0002", lesson)]
+                self.write_ledger()
+                if message:
+                    with self.assertRaisesRegex(ValueError, message):
+                        self.verify()
+                else:
+                    self.verify()
+
     def test_learning_scope_does_not_allow_mock_entries(self):
         self.manifest["mocks"] = [{"id": "mock-01", "ready": False}]
         self.write(self.root / "manifest.json", self.manifest)

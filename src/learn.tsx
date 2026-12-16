@@ -7,10 +7,15 @@ import type { Block, Catalog, Node } from './content';
 import { db, recordLesson, recordLexeme } from './storage';
 import type { LessonState } from './storage';
 import { card, DataTable, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary, TextLink, useResource } from './ui';
+import { focusLessonSection, StudyContents, StudyExamples } from './lesson-guide';
+import { StructureStudy } from './structure-study';
 
 type Props = { catalog: Catalog; nodes: Node[] };
 const tenseLabels = ['Đơn', 'Tiếp diễn', 'Hoàn thành', 'Hoàn thành tiếp diễn'];
 const times = ['Hiện tại', 'Quá khứ', 'Tương lai'];
+const timeMarkers = ['mỗi ngày', 'ngay lúc này', 'đến hiện tại', 'suốt khoảng vừa qua',
+  'hôm qua', 'lúc 9 giờ hôm qua', 'trước một mốc đã qua', 'suốt khoảng trước mốc đã qua',
+  'ngày mai', 'lúc 9 giờ ngày mai', 'chậm nhất ngày mai', 'suốt khoảng đến ngày mai'];
 const timelineNotes = [
   'Thói quen, sự thật và quy trình trong thời gian hiện tại.',
   'Việc đang diễn ra hoặc mang tính tạm thời ở mốc hiện tại.',
@@ -44,26 +49,63 @@ function TenseTimeline({ tenses, selected }: { tenses: Node[]; selected?: string
       <div aria-hidden="true" className="relative my-3 grid grid-cols-3 items-center before:absolute before:inset-x-[15%] before:h-0.5 before:bg-line">
         {times.map((time, i) => <span key={time} className={`relative mx-auto size-3 rounded-full ${i === Math.floor(index / 4) ? 'animate-pulse bg-brand motion-reduce:animate-none' : 'bg-muted'}`} />)}
       </div>
-      <p className="text-sm">{timelineNotes[index]}</p>
+      <p className="text-sm"><strong>Mốc minh họa</strong> {timeMarkers[index]}. {timelineNotes[index]}</p>
       <label className="mt-3 block text-sm font-medium">So sánh với
         <select className={`${inputStyle} mt-1`} value={compare} onChange={e => setCompare(e.target.value)}>
           <option value="">Chọn một thì khác</option>
           {tenses.filter(n => n.id !== selected).map(n => <option value={n.id} key={n.id}>{n.title}</option>)}
         </select>
       </label>
-      {compare && compare !== selected && <p className="mt-2 text-sm text-muted">{timelineNotes[tenses.findIndex(n => n.id === compare)]}</p>}
+      {compare && compare !== selected && <dl className="mt-3 grid gap-3 sm:grid-cols-2">
+        {[tenses[index], tenses.find(n => n.id === compare)].map(item => item && <div key={item.id} className="rounded-lg bg-canvas p-3">
+          <dt className="font-semibold"><Link className="text-brand hover:underline" to={`/learn/${item.id}`}>{item.title}</Link></dt>
+          <dd className="mt-1 text-sm">{timelineNotes[tenses.indexOf(item)]} Mốc minh họa {timeMarkers[tenses.indexOf(item)]}.</dd>
+        </div>)}
+      </dl>}
     </div>}
   </section>;
 }
 
-function TheoryBlock({ block, title }: { block: Block; title: string }) {
+function TheoryBlock({ block, title, wordFamily }: { block: Block; title: string; wordFamily: boolean }) {
   if (block.kind === 'paragraph') return <p className="max-w-prose whitespace-pre-line leading-relaxed">{block.text}</p>;
   const [head, ...rows] = block.rows;
-  return head && <DataTable caption={`Bảng tham khảo trong ${title}`} headers={head} rows={rows} />;
+  return head && <DataTable caption={`Bảng tham khảo trong ${title}`} headers={head} rows={rows}
+    showCaption={wordFamily} rowDetails={wordFamily ? row => <dl className="grid gap-2 sm:grid-cols-2">
+      {head.map((label, i) => <div key={i}><dt className="font-semibold">{label}</dt><dd>{row[i]}</dd></div>)}
+    </dl> : undefined} />;
 }
 
-function LessonText({ blocks, title }: { blocks: Block[]; title: string }) {
+function WordFamilyIndex({ nodes, version }: { nodes: Node[]; version: string }) {
   const [query, setQuery] = useState('');
+  const groups = nodes.filter(item => /^32A\.[1-7]$/.test(item.code ?? '') && item.hasLesson);
+  const tables = useResource(version, () => Promise.all(groups.map(async node => ({
+    node, source: (await loadLesson(version, node.id)).source,
+  }))));
+  const needle = fold(query.trim());
+  const results = !needle ? [] : tables.value?.flatMap(({ node, source }) => source.flatMap(block => {
+    if (block.kind !== 'table') return [];
+    const [head, ...rows] = block.rows;
+    const matches = rows.filter(row => fold(row.join(' ')).includes(needle));
+    return matches.length ? [{ node, block: { ...block, rows: [head, ...matches] } }] : [];
+  }));
+  return <section className={`${card} mt-4 min-w-0 space-y-3 p-5`} aria-label="Tra họ từ">
+    <label className="block max-w-sm space-y-1 font-semibold">
+      <span>Tìm trong tất cả họ từ</span>
+      <input className={inputStyle} type="search" value={query} onChange={event => setQuery(event.target.value)} />
+    </label>
+    {tables.error ? <ErrorNotice error={tables.error} retry={tables.retry} /> : needle && <>
+      <p role="status">{results ? `${results.reduce((total, result) => total + result.block.rows.length - 1, 0)} họ từ phù hợp` : 'Đang tải các bảng họ từ…'}</p>
+      {results?.map(({ node, block }) => <div className="space-y-2" key={block.id}>
+        <Link className="text-brand underline" to={`/learn/${node.id}`}>Nguồn Word · {node.title}</Link>
+        <TheoryBlock block={block} title={node.title} wordFamily />
+      </div>)}
+    </>}
+  </section>;
+}
+
+function LessonText({ blocks, title, wordFamily, query, setQuery }: {
+  blocks: Block[]; title: string; wordFamily: boolean; query: string; setQuery: (value: string) => void;
+}) {
   const needle = fold(query.trim());
   const visible = needle ? blocks.flatMap((block): Block[] => {
     if (block.kind === 'paragraph') return fold(block.text).includes(needle) ? [block] : [];
@@ -82,25 +124,21 @@ function LessonText({ blocks, title }: { blocks: Block[]; title: string }) {
     const label = prefix === 'Khẳng định' || prefix?.startsWith('Công thức') ? 'Công thức' : prefix;
     if (label && ![...labels.values()].includes(label)) labels.set(block, label);
   }
-  function jump(id: string) {
-    const target = document.getElementById(id);
-    target?.focus({ preventScroll: true });
-    target?.scrollIntoView({ block: 'start' });
-  }
   return <>
-    {(blocks.length >= 4 || blocks.some(block => block.kind === 'table' && block.rows.length > 6)) &&
+    {(wordFamily || blocks.length >= 4 || blocks.some(block => block.kind === 'table' && block.rows.length > 6)) &&
       <label className="block max-w-sm space-y-1 text-sm font-semibold">
-      <span>Tìm trong bài</span>
+      <span>{wordFamily ? 'Tìm trong bài theo họ từ' : 'Tìm trong bài'}</span>
       <input className={inputStyle} type="search" value={query} onChange={e => setQuery(e.target.value)} />
     </label>}
     {needle && <p role="status" className="text-sm text-muted">{visible.length ? `${visible.length} đoạn hoặc bảng phù hợp` : 'Không tìm thấy trong bài.'}</p>}
     {!needle && labels.size >= 2 && <nav className="flex flex-wrap gap-2" aria-label="Mục nhanh trong bài">
       {[...labels].map(([block, label]) => <button key={block.id} className={secondary}
-        type="button" onClick={() => jump(block.id)}>{label}</button>)}
+        type="button" onClick={() => focusLessonSection(block.id)}>{label}</button>)}
     </nav>}
-    {visible.map(block => labels.has(block) ?
-      <div id={block.id} key={block.id} tabIndex={-1} className="scroll-mt-24"><TheoryBlock block={block} title={title} /></div>
-      : <TheoryBlock key={block.id} block={block} title={title} />)}
+    {visible.map(block =>
+      <div id={block.id} key={block.id} tabIndex={-1} className="scroll-mt-24">
+        <TheoryBlock block={block} title={title} wordFamily={wordFamily} />
+      </div>)}
   </>;
 }
 
@@ -131,7 +169,9 @@ function CurriculumTree({ nodes, current, query }: { nodes: Node[]; current?: No
 
 function Lesson({ catalog, nodes, node, progress }: Props & { node: Node; progress: Map<string, LessonState> }) {
   const blocks = useResource(`${catalog.version}:${node.id}`, () =>
-    node.hasLesson ? loadLesson(catalog.version, node.id) : Promise.resolve([]));
+    node.hasLesson ? loadLesson(catalog.version, node.id) : Promise.resolve(undefined));
+  const [query, setQuery] = useState('');
+  const guide = blocks.value?.guide;
   const state = progress.get(node.id);
   const [error, setError] = useState<unknown>();
   useEffect(() => { if (node.hasLesson) recordLesson(node.id).catch(setError); }, [node.id, node.hasLesson]);
@@ -151,6 +191,8 @@ function Lesson({ catalog, nodes, node, progress }: Props & { node: Node; progre
   const reading = groups.some(skill => /^part-[5-7]$/.test(skill.id));
   const applied = groups.some(skill => !skill.id.startsWith('structure-') && !/^part-[1-7]$/.test(skill.id));
   const structureUrl = `/structure?node=${node.id}`;
+  const patterns = ['SV', 'SVO', 'SVC', 'SVOO', 'SVOC', 'SVA'];
+  const pattern = /^4\.[1-6]$/.test(node.code ?? '') ? patterns[Number(node.code?.slice(-1)) - 1] : undefined;
   return <article className="min-w-0">
     <div className="mb-3 flex flex-wrap items-center gap-2 text-sm text-muted">
       <Link className="text-brand hover:underline" to="/learn">Giáo trình</Link>
@@ -163,12 +205,42 @@ function Lesson({ catalog, nodes, node, progress }: Props & { node: Node; progre
     </PageHeader>
     {error ? <ErrorNotice error={error} /> : null}
     {(node.code === '3' || tenses.some(n => n.id === node.id)) && <TenseTimeline tenses={tenses} selected={node.id} />}
-    {node.hasLesson && <section className={`${card} space-y-4 p-5 sm:p-6`} aria-label="Nội dung lý thuyết">
+    {node.hasLesson && <div className={guide ? 'grid min-w-0 items-start gap-4 2xl:grid-cols-[minmax(0,1fr)_13rem]' : undefined}>
+      {guide && <div className="2xl:col-start-2 2xl:row-start-1 2xl:self-stretch">
+        <StudyContents guide={guide} node={node} nodes={nodes} onSource={() => {
+          setQuery('');
+          requestAnimationFrame(() => focusLessonSection(guide.sourceBlockId));
+        }} />
+      </div>}
+      <div className="min-w-0 2xl:col-start-1 2xl:row-start-1">
+        {guide && <section id="lesson-goal" tabIndex={-1} className={`${card} mb-4 scroll-mt-24 p-5 sm:p-6`}>
+          <h2 className="mb-2 text-lg font-semibold">Mục tiêu bài học</h2>
+          <p className="max-w-prose">{guide.goal}</p>
+        </section>}
+        <section id="lesson-theory" tabIndex={-1} className={`${card} scroll-mt-24 space-y-4 p-5 sm:p-6`} aria-label="Nội dung lý thuyết">
       {blocks.error ? <ErrorNotice error={blocks.error} retry={blocks.retry} /> : !blocks.value
         ? <p role="status">Đang tải bài học…</p>
-        : blocks.value.length ? <LessonText blocks={blocks.value} title={node.title} />
+        : blocks.value.source.length ? <LessonText blocks={blocks.value.source} title={node.title}
+            wordFamily={node.code?.startsWith('32A.') ?? false} query={query} setQuery={setQuery} />
           : <p className="text-muted">Chọn một mục bên dưới để đọc nội dung.</p>}
-    </section>}
+        </section>
+        {guide && <StudyExamples guide={guide} />}
+      </div>
+    </div>}
+    {node.code === '32A' && <WordFamilyIndex nodes={nodes} version={catalog.version} />}
+    {(pattern || /^(4A(?:\.[1-6])?|14F\.1)$/.test(node.code ?? '') || node.code === '4') &&
+      <details className="mt-4">
+        <summary className={`${secondary} cursor-pointer`}>Phân tích cụm trong câu</summary>
+        <div className="mt-3"><StructureStudy initialPattern={pattern} /></div>
+      </details>}
+    {node.code === '9A' && <div className="mt-4">
+      <DataTable showCaption caption="Đối chiếu dạng động từ theo mục Word" headers={['Dạng', 'Mẫu kết hợp', 'Mục']}
+        rows={[
+          ['V-ing', 'consider + V-ing hoặc giới từ + V-ing', '9A.1–9A.2'],
+          ['to V', 'agree + to V hoặc remind + O + to V', '9A.3–9A.4'],
+          ['V nguyên mẫu không to', 'modal + V hoặc let + O + V', '9A.5'],
+        ]} />
+    </div>}
     <div className="mt-4 flex flex-wrap gap-2">
       {node.hasLesson && <button className={secondary} aria-pressed={state?.completed ?? false} onClick={() => recordLesson(node.id, { completed: !state?.completed }).catch(setError)}>
         <Check size={16} aria-hidden="true" /> {state?.completed ? 'Đã học xong' : 'Đánh dấu đã học'}
