@@ -52,6 +52,20 @@ test('public study library shows the lesson, audio and mock progress', async ({ 
   await expect(page.getByRole('link', { name: 'Chuẩn bị thi' })).toHaveCount(0);
 });
 
+test('public study practice saves an answer and opens its explanation', async ({ page }) => {
+  await page.goto('./#/practice?skill=tense-past-simple');
+  await expect(page.getByLabel('Chuyên đề')).toHaveValue('tense-past-simple');
+  await page.getByLabel('Số câu').selectOption('1');
+  await page.getByRole('button', { name: 'Bắt đầu', exact: true }).click();
+  const option = page.getByRole('radio').first();
+  await option.click();
+  await expect(option).toBeChecked();
+  await page.getByRole('button', { name: 'Kiểm tra', exact: true }).click();
+  await expect(page.getByText(/Đúng · Đáp án|Chưa đúng · Đáp án/)).toBeVisible();
+  await page.goto('./#/vocabulary');
+  await expect(page.getByText('onboarding', { exact: true })).toBeVisible();
+});
+
 test('opens an approved lesson under a navigation-only chapter', async ({ page }) => {
   await page.route('**/content/manifest.json', route => route.fulfill({ json: {
     version: 'learning-fixture', scope: 'learning', status: 'published', skills: [], mocks: [], vocabNodes: [],

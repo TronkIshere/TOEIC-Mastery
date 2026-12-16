@@ -74,7 +74,8 @@ export function Review() {
 }
 
 export function Progress({ catalog }: { catalog: Catalog }) {
-  const history = useLiveQuery(loadLearningHistory);
+  const study = catalog.status === 'study';
+  const history = useLiveQuery(() => loadLearningHistory(study ? 'study' : 'published'), [study]);
   const lessons = useLiveQuery(() => db.lessons.toArray());
   const finished = history?.attempts.filter(a => a.status === 'completed' && (authoring || !a.draft)) ?? [];
   const first = history?.first;
@@ -91,7 +92,9 @@ export function Progress({ catalog }: { catalog: Catalog }) {
     </div>
     {history && history.skills.length > 0 && <div className={`${card} mb-5 overflow-x-auto`} tabIndex={0}>
       <table className="w-full border-collapse text-left text-sm">
-        <caption className="px-4 pt-4 pb-2 text-left text-lg font-bold">Mức độ nắm vững theo kỹ năng</caption>
+        <caption className="px-4 pt-4 pb-2 text-left text-lg font-bold">
+          {study ? 'Kết quả tự học theo kỹ năng' : 'Mức độ nắm vững theo kỹ năng'}
+        </caption>
         <thead className="bg-tint"><tr>{['Kỹ năng', 'Đúng lần đầu', 'Đúng trên câu độc lập', 'Nhóm câu đã làm', 'Đánh giá']
           .map(label => <th key={label} scope="col" className="p-3">{label}</th>)}</tr></thead>
         <tbody className="divide-y divide-line">{history.skills.map(skill => <tr key={skill.id}>
@@ -113,7 +116,7 @@ export function Progress({ catalog }: { catalog: Catalog }) {
             <tr key={a.id}>
               <td className="p-3">{new Date(a.submittedAt ?? a.updatedAt).toLocaleString('vi-VN')}</td>
               <td className="p-3">{Object.values(a.results).filter(g => g.correct).length}/{a.questions.length}</td>
-              <td className="p-3">{a.draft ? 'Nháp' : 'Đã phát hành'}</td>
+              <td className="p-3">{a.draft ? 'Nháp' : a.questions[0]?.status === 'study' ? 'Tự học' : 'Đã phát hành'}</td>
               <td className="p-3"><Link className="font-medium text-brand underline" to={`/results/${a.id}`}>Mở kết quả</Link></td>
             </tr>)}</tbody>
         </table>

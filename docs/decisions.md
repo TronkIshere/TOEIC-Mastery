@@ -6,6 +6,10 @@ Use GitHub Pages for a Vite-built React app and HashRouter for refreshable proje
 
 The Pages workflow can ship the application with its public study guide or include an approved content bundle. The application-only build rejects generated content and media directories. For a content build, Actions reads the bundle and source from the private repository named by `TOEIC_CONTENT_REPOSITORY`. `TOEIC_CONTENT_REF` selects the version to check out, and `TOEIC_CONTENT_TOKEN` grants read access. The build requires the release verifier and the distribution receipt.
 
+The default build ships `public/study/`. Its manifest points to study lessons, practice questions and vocabulary. Study questions keep their own status and identifiers. The app scopes statistics to the active content channel, and the study manifest can list exam progress without enabling a timed mock. The distribution audit verifies the study file inventory and checksums.
+
+GitHub Pages can replace hashed JavaScript chunks during a deployment. When the browser cannot load a route module, the app requests a fresh entry document once and retains the hash route. A manual retry remains available, including from an exam route.
+
 ## Answer and media boundaries
 
 Question packs contain prompts and choices. The browser requests the answer pack on Practice Check or after the learner submits a test. People with access to deployed static files can inspect answer assets. Strict Listening uses a preflight-verified source recording and cue sheet. The browser locks Listening responses when the recording ends and persists a deadline 75 minutes from the transition. Closing the playback tab or reloading during Listening requires recovery through a new attempt or marking the affected attempt interrupted. Reading restores its persisted deadline.

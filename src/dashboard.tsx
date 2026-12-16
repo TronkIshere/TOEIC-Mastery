@@ -9,7 +9,8 @@ import { card, PageHeader, TextLink } from './ui';
 
 export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] }) {
   const lessons = useLiveQuery(() => db.lessons.toArray().catch(() => [])) ?? [];
-  const history = useLiveQuery(() => loadLearningHistory().catch(() => undefined));
+  const study = catalog.status === 'study';
+  const history = useLiveQuery(() => loadLearningHistory(study ? 'study' : 'published').catch(() => undefined), [study]);
   const reviews = useLiveQuery(() => db.reviews.where('dueAt').belowOrEqual(Date.now()).toArray().catch(() => [])) ?? [];
   const eligible = (history?.attempts ?? []).filter(a => authoring || !a.draft);
   const active = eligible.find(a => a.status === 'active');
@@ -57,7 +58,7 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
             {active ? 'Tiếp tục buổi học' : nodes.length ? 'Mở giáo trình' : 'Phân tích một câu'}<ArrowRight size={17} aria-hidden="true" />
           </Link>
           <Link to={catalog.skills.length ? '/tests?mode=mixed-test' : '/sources'} className="inline-flex min-h-11 items-center rounded-lg border border-[#8299ba] px-4 font-semibold hover:bg-[#27466f]">
-            {catalog.skills.length ? 'Kiểm tra chẩn đoán' : 'Xem tài liệu luyện TOEIC'}
+            {catalog.skills.length ? study ? 'Tự kiểm tra' : 'Kiểm tra chẩn đoán' : 'Xem tài liệu luyện TOEIC'}
           </Link>
         </div>
       </div>
@@ -74,7 +75,11 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
           <dd>{nodes.filter(node => node.hasLesson).length} bài đã mở trên web</dd>
           <TextLink to="/learn/3.5">Xem bài 3.5 Quá khứ đơn</TextLink>
         </div>
-        <div><dt className="font-semibold">Luyện tập theo chương</dt><dd>Đang hoàn thiện ngân hàng câu hỏi</dd></div>
+        <div><dt className="font-semibold">Luyện tập theo chương</dt>
+          <dd>{catalog.skills.reduce((sum, skill) => sum + (skill.studyPractice ?? 0), 0)} câu luyện ·{' '}
+            {catalog.skills.reduce((sum, skill) => sum + (skill.studyCheck ?? 0), 0)} câu tự kiểm tra</dd>
+          <TextLink to="/practice">Mở luyện tập</TextLink>
+        </div>
         <div><dt className="font-semibold">Đề thi thử</dt>
           <dd>{catalog.mocks.length} đề đã biên soạn, đang kiểm định</dd>
           <TextLink to="/mocks">Xem tiến độ từng đề</TextLink>

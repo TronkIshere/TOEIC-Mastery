@@ -9,7 +9,7 @@ function add(total: Tally, correct: boolean) {
   if (correct) total.correct++;
 }
 
-export function summarizeLearning(attempts: Attempt[], events: AnswerEvent[]) {
+export function summarizeLearning(attempts: Attempt[], events: AnswerEvent[], channel: 'published' | 'study' = 'published') {
   const first = tally();
   const skills = new Map<string, {
     first: Tally; unseen: Tally; families: Set<string>; repeatedErrors: number;
@@ -22,7 +22,7 @@ export function summarizeLearning(attempts: Attempt[], events: AnswerEvent[]) {
     }
     return stats;
   };
-  const published = attempts.filter(attempt => !attempt.draft).toSorted((a, b) => a.createdAt - b.createdAt);
+  const eligible = attempts.filter(attempt => !attempt.draft).toSorted((a, b) => a.createdAt - b.createdAt);
   const exposure = new Map<string, { attemptId: string; at: number }>();
   const firstEvents = new Map<string, number>();
   for (const event of events) {
@@ -32,10 +32,10 @@ export function summarizeLearning(attempts: Attempt[], events: AnswerEvent[]) {
     }
   }
   const outcomes = new Map<string, { skill: string; family: string; correct: boolean; at: number }[]>();
-  for (const attempt of published) {
+  for (const attempt of eligible) {
     const holdout = isTest(attempt.mode) && attempt.status === 'completed' && !attempt.integrityWarning;
     for (const question of attempt.questions) {
-      if (question.status !== 'published') continue;
+      if (question.status !== channel) continue;
       const prior = exposure.get(question.family);
       if (!prior) exposure.set(question.family, { attemptId: attempt.id, at: attempt.createdAt });
       else if (prior.at === attempt.createdAt && prior.attemptId !== attempt.id) {
@@ -45,7 +45,7 @@ export function summarizeLearning(attempts: Attempt[], events: AnswerEvent[]) {
     if (attempt.exam || (isTest(attempt.mode) && !holdout)) continue;
     for (const question of attempt.questions) {
       const result = attempt.results[question.id];
-      if (question.status !== 'published' || !result) continue;
+      if (question.status !== channel || !result) continue;
       const key = `${attempt.id}/${question.id}`;
       if (hasResponse(result)) {
         const outcome = { skill: question.skill, family: question.family, correct: result.correct,
@@ -56,10 +56,10 @@ export function summarizeLearning(attempts: Attempt[], events: AnswerEvent[]) {
       }
     }
   }
-  for (const attempt of published) {
+  for (const attempt of eligible) {
     if (attempt.exam || !isTest(attempt.mode) || attempt.status !== 'completed' || attempt.integrityWarning) continue;
     for (const question of attempt.questions) {
-      if (question.status === 'published' && question.pool === 'topic-test' && attempt.results[question.id]
+      if (question.status === channel && question.pool === 'topic-test' && attempt.results[question.id]
           && exposure.get(question.family)?.attemptId === attempt.id) {
         add(skillStats(question.skill).unseen, attempt.results[question.id].correct);
       }
@@ -84,10 +84,10 @@ export function summarizeLearning(attempts: Attempt[], events: AnswerEvent[]) {
   }) };
 }
 
-export async function loadLearningHistory() {
+export async function loadLearningHistory(channel: 'published' | 'study' = 'published') {
   return db.transaction('r', db.attempts, db.events, async () => {
     const attempts = await db.attempts.orderBy('updatedAt').reverse().toArray();
     const events = await db.events.filter(event => event.first).toArray();
-    return { attempts, ...summarizeLearning(attempts, events) };
+    return { attempts, ...summarizeLearning(attempts, events, channel) };
   });
 }

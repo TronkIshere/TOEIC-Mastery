@@ -5,6 +5,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from content_pipeline import lesson_blocks, read, rows, stage_lesson_revisions, write
+from export_study_exercises import export_study_exercises
 from lesson_guides import load_guides
 from verify_release import require, sha256
 
@@ -67,11 +68,13 @@ def main():
         for number, form in enumerate(report["mocks"], 1)
         if sum(form["stagedQuestionsByPart"].values()) == 200 and form["unrecordedListeningGroups"] == 0
     ]
-    write(root / "manifest.json", {"version": "study-v1", "status": "study", "skills": [], "vocabNodes": [], "mocks": mocks})
+    skills, vocab, exercise_files = export_study_exercises(root, nodes)
+    write(root / "manifest.json", {"version": "study-v1", "status": "study", "skills": skills,
+                                  "vocabNodes": vocab, "mocks": mocks})
     write(root / "curriculum.json", nodes)
     for group, lessons in packs.items():
         write(root / f"lessons/{group}.json", lessons)
-    exported = ["manifest.json", "curriculum.json", *(f"lessons/{group}.json" for group in packs),
+    exported = ["manifest.json", "curriculum.json", *exercise_files, *(f"lessons/{group}.json" for group in packs),
                 *(Path(path).relative_to("study").as_posix() for path in audio_paths.values())]
     write(root / "files.json", {name: sha256(root / name) for name in sorted(exported)})
     print(f"Web study: {len(guides)} lessons, {len(audio_paths)} audio clips, {len(mocks)} mock progress records.")

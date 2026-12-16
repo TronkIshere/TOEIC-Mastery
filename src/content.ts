@@ -11,6 +11,7 @@ const skillSchema = z.object({
   id: safeKey, title: z.string(), kind: z.string(), nodeIds: z.array(safeKey),
   approved: z.number().int().nonnegative(), target: z.number().int().positive(),
   draftPractice: z.number().int().nonnegative(), draftTest: z.number().int().nonnegative(),
+  studyPractice: z.number().int().nonnegative().optional(), studyCheck: z.number().int().nonnegative().optional(),
   families: z.number().int().nonnegative(),
 });
 const catalog = z.object({
@@ -53,7 +54,7 @@ const sense = z.object({
 const option = z.object({ id: z.string().min(1), text: z.string().min(1) });
 export const questionSchema = z.object({
   id: safeKey, revision: z.number().int().positive(), skill: safeKey, family: z.string().min(1),
-  nodeIds: z.array(safeKey), pool, status: z.enum(['draft', 'published']),
+  nodeIds: z.array(safeKey), pool, status: z.enum(['draft', 'published', 'study']),
   type: z.enum(['mcq', 'toeic-mcq', 'pattern', 'span-role', 'lexical-recall',
     'form-recall', 'semantic-classification', 'sound-study-text']),
   stem: z.string().min(1), options: z.array(option).min(2).max(4),
@@ -68,7 +69,8 @@ const document = z.object({ id: z.string(), title: z.string(), text: z.string() 
 const localMedia = z.string().regex(/^media\/[a-z0-9][a-z0-9/_-]*\.(mp3|webp|jpg|png)$/);
 export const stimulusSchema = z.object({
   id: safeKey, kind: z.string(), documents: z.array(document).optional(),
-  visual: localMedia.optional(), visualDescription: z.string().optional(), visualTable: visualTable.optional(), audio: localMedia.optional(),
+  visual: localMedia.optional(), visualDescription: z.string().optional(), visualTable: visualTable.optional(),
+  audio: z.union([localMedia, z.string().regex(/^study\/audio\/h[0-9]+\.mp3$/)]).optional(),
 });
 const pack = z.object({ questions: z.array(questionSchema), stimuli: z.record(z.string(), stimulusSchema) });
 export const answerSchema = z.object({
@@ -174,7 +176,7 @@ export async function loadCatalog(): Promise<Catalog> {
     if (authoring || import.meta.env.VITE_REQUIRE_RELEASE === 'true') throw error;
     try {
       return await load('manifest.json', catalog.refine(data => data.status === 'study' && data.version === studyVersion
-        && !data.skills.length && !data.vocabNodes.length && data.mocks.every(mock => !mock.ready)), 'study');
+        && data.skills.every(skill => skill.approved === 0) && data.mocks.every(mock => !mock.ready)), 'study');
     } catch {
       return emptyCatalog;
     }
@@ -204,9 +206,12 @@ export async function loadLesson(version: string, { id, studyGroup: group }: Nod
   }
   return { source, guide: guides[0] };
 }
-export const loadVocab = (version: string, id: string) => load(`releases/${safeKey.parse(version)}/vocab/${safeKey.parse(id)}.json`, z.array(sense));
-export const loadQuestions = (version: string, skill: string) => load(`releases/${safeKey.parse(version)}/questions/${safeKey.parse(skill)}.json`, pack);
-export const loadAnswers = (version: string, skill: string) => load(`releases/${safeKey.parse(version)}/answers/${safeKey.parse(skill)}.json`, answerPack);
+function studyOrRelease<S extends z.ZodType>(version: string, path: string, schema: S) {
+  return version === studyVersion ? load(path, schema, 'study') : load(`releases/${safeKey.parse(version)}/${path}`, schema);
+}
+export const loadVocab = (version: string, id: string) => studyOrRelease(version, `vocab/${safeKey.parse(id)}.json`, z.array(sense));
+export const loadQuestions = (version: string, skill: string) => studyOrRelease(version, `questions/${safeKey.parse(skill)}.json`, pack);
+export const loadAnswers = (version: string, skill: string) => studyOrRelease(version, `answers/${safeKey.parse(skill)}.json`, answerPack);
 export const loadExam = (version: string, id: string) => load(`releases/${safeKey.parse(version)}/mocks/${safeKey.parse(id)}/exam.json`, examSchema);
 export const loadExamAnswers = (version: string, id: string) => load(`releases/${safeKey.parse(version)}/mocks/${safeKey.parse(id)}/answers.json`, answerPack);
 

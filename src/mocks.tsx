@@ -49,7 +49,13 @@ export function MockSetup({ catalog }: { catalog: Catalog }) {
         {catalog.status === 'study' ? `Đã biên soạn ${mock.candidateRecords} câu · chờ kiểm định` : 'Chưa sẵn sàng'}</p>
       <dl className="divide-y divide-line">{mockCheckpoints.map(([label, value]) => <div key={label} className="py-3">
         <dt className="font-semibold">{label}</dt><dd className="mt-1 text-sm text-muted">{value}</dd></div>)}</dl>
-      <Link className={secondary} to="/mocks">Về thư viện đề</Link>
+      <div className="flex flex-wrap gap-2">
+        <Link className={secondary} to="/mocks">Về thư viện đề</Link>
+        {catalog.status === 'study' && <>
+          <Link className={secondary} to="/skills/listening">Mở bài luyện nghe</Link>
+          <Link className={secondary} to="/skills/reading">Mở bài luyện đọc</Link>
+        </>}
+      </div>
     </section>
   </>;
 }

@@ -74,26 +74,30 @@ function selectQuestions(groups: Question[][], size: number, mixed: boolean) {
 export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; nodes: Node[] }) {
   const [search, setSearch] = useSearchParams();
   const navigate = useNavigate();
-  const modes = availableModes(area);
+  const study = catalog.status === 'study';
+  const modes = availableModes(area).filter(mode => !(study && area === 'listening' && mode === 'part-test'));
   const mode = modes.find(m => m === search.get('mode')) ?? (area === 'structure' ? 'structure-practice' : modes[0]);
   const chapterId = search.get('node');
   const chapter = nodes.find(n => n.id === chapterId);
   const scope = chapterId ? chapterScope(nodes, chapterId) : undefined;
-  const matching = catalog.skills.filter(s => permitted(area, mode, s) && (!scope || s.nodeIds.some(id => scope.has(id))));
+  const test = mode !== 'structure-study' && isTest(mode);
+  const matching = catalog.skills.filter(s => permitted(area, mode, s)
+    && (!study || (test ? s.studyCheck : s.studyPractice))
+    && (!scope || s.nodeIds.some(id => scope.has(id))));
   const chosen = matching.find(s => s.id === search.get('skill')) ?? matching[0];
   const [quantity, setQuantity] = useState(5);
   const [minutes, setMinutes] = useState(0);
   const [error, setError] = useState<unknown>();
   const [busy, setBusy] = useState(false);
-  const test = mode !== 'structure-study' && isTest(mode);
-  const selected = mode === 'mixed-test' ? matching.filter(s => authoring ? s.draftTest > 0 : s.approved > 0) : chosen ? [chosen] : [];
+  const selected = mode === 'mixed-test' ? matching.filter(s => study || (authoring ? s.draftTest > 0 : s.approved > 0))
+    : chosen ? [chosen] : [];
   const pack = useResource(`${catalog.version}:${mode}:${selected.map(s => s.id).join(',')}`, async () => {
     if (mode === 'structure-study' || (area === 'listening' && authoring)) return { questions: [], stimuli: {} };
     const sets = await Promise.all(selected.map(s => loadQuestions(catalog.version, s.id)));
     const bySkill = sets.map(set => set.questions.filter(q =>
       q.pool === (test ? 'topic-test' : 'practice')
       && (q.part === undefined || q.part >= 5 || (!authoring && q.stimulusId && set.stimuli[q.stimulusId]?.audio))
-      && q.status === (authoring ? 'draft' : 'published')));
+      && q.status === (study ? 'study' : authoring ? 'draft' : 'published')));
     return { questions: bySkill.flat(), stimuli: Object.assign({}, ...sets.map(s => s.stimuli)) as Record<string, Stimulus> };
   });
   const history = useLiveQuery(() => db.attempts.toArray().catch(() => []));
@@ -101,12 +105,16 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
   const eligible = questionGroups(pack.value?.questions ?? [])
     .filter(group => !test || group.every(q => !used.has(q.family)));
   const eligibleCount = eligible.reduce((count, group) => count + group.length, 0);
-  const options = [...new Set([1, 5, 10, 20, 30, Math.min(50, eligibleCount)].filter(x => x > 0))].sort((a, b) => a - b);
-  const questions = selectQuestions(eligible, quantity, mode === 'mixed-test');
+  const shortSizes = study ? [1, 2, 3, 4] : [1];
+  const options = [...new Set([...shortSizes, 5, 10, 20, 30, Math.min(50, eligibleCount)].filter(x => x > 0))]
+    .sort((a, b) => a - b)
+    .filter(size => !study || selectQuestions(eligible, size, mode === 'mixed-test').length === size);
+  const selectedQuantity = study && !options.includes(quantity) ? options[0] ?? quantity : quantity;
+  const questions = selectQuestions(eligible, selectedQuantity, mode === 'mixed-test');
 
   async function begin(event: FormEvent) {
     event.preventDefault();
-    if (!pack.value || questions.length !== quantity || mode === 'structure-study') return;
+    if (!pack.value || questions.length !== selectedQuantity || mode === 'structure-study') return;
     setBusy(true);
     setError(undefined);
     try {
@@ -120,7 +128,10 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
   const structureGuide = nodes.find(n => n.code === '14F.1');
   const listeningGuide = nodes.find(n => n.code === '40B');
   return <>
-    <PageHeader title={titles[area]} description={area === 'tests'
+    <PageHeader title={titles[area]} description={study
+      ? test ? 'Bài tự kiểm tra theo chuyên đề. Kết quả cho biết số câu đúng trong phiên.' : mode === 'structure-study'
+        ? undefined : 'Làm bài tự học và xem lời giải tiếng Việt.'
+      : area === 'tests'
       ? 'Chọn bộ kiểm tra. Đáp án mở sau khi nộp.'
       : mode === 'structure-study' ? undefined : 'Chọn chuyên đề để xem số câu có thể dùng trong phiên.'} />
     {chapter && <p className="mb-4 text-sm"><Link className="font-medium text-brand hover:underline" to={`/learn/${chapter.id}`}>{chapter.title}</Link></p>}
@@ -142,8 +153,8 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
           </select></label>}
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="text-sm font-semibold">Số câu
-            <select className={`${inputStyle} mt-1`} value={quantity} onChange={e => setQuantity(Number(e.target.value))}>
-              {!options.includes(quantity) && <option value={quantity}>{quantity}</option>}
+            <select className={`${inputStyle} mt-1`} value={selectedQuantity} onChange={e => setQuantity(Number(e.target.value))}>
+              {!options.includes(selectedQuantity) && <option value={selectedQuantity}>{selectedQuantity}</option>}
               {options.map(x => <option value={x} key={x}>{x}</option>)}
             </select>
           </label>
@@ -155,9 +166,9 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
         {pack.error ? <ErrorNotice error={pack.error} retry={pack.retry} /> : <p className="text-sm text-muted" aria-live="polite">
           {pack.value ? `${eligibleCount} câu khả dụng${authoring ? ' trong bản nháp' : ''}. ${test ? 'Đã loại các nhóm câu từng đưa vào phiên.' : ''}` : 'Đang kiểm tra số câu…'}
         </p>}
-        {pack.value && questions.length !== quantity && <p className="text-sm text-warn">Chọn số câu khác. Câu dùng chung văn bản được giữ trong cùng một nhóm.</p>}
+        {pack.value && questions.length !== selectedQuantity && <p className="text-sm text-warn">Chọn số câu khác. Câu dùng chung văn bản được giữ trong cùng một nhóm.</p>}
         {error ? <ErrorNotice error={error} /> : null}
-        <button disabled={busy || questions.length !== quantity || (test && history === undefined)} className={`${primary} w-fit`}>{busy ? 'Đang lưu phiên…' : 'Bắt đầu'}</button>
+        <button disabled={busy || questions.length !== selectedQuantity || (test && history === undefined)} className={`${primary} w-fit`}>{busy ? 'Đang lưu phiên…' : 'Bắt đầu'}</button>
       </form>}
   </>;
 }

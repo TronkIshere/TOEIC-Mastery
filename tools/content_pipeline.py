@@ -767,13 +767,14 @@ def audit_dist():
                        for path in files if path.is_relative_to(study_root) and path != study_root / "files.json"}
         expected_study = read(study_root / "files.json")
         if not isinstance(expected_study, dict) or study_files != expected_study or any(
-                not re.fullmatch(r"(manifest|curriculum|lessons/part-[1-5])\.json|audio/h[0-9]+\.mp3", name)
+                not re.fullmatch(r"(manifest|curriculum|lessons/part-[1-5]|(?:questions|answers|vocab)/[a-z0-9-]+)\.json"
+                                 r"|audio/h[0-9]+\.mp3", name)
                 for name in study_files):
             raise ValueError("Unexpected file or checksum mismatch in the web study material.")
         study_manifest = read(study_root / "manifest.json")
-        if (study_manifest["status"] != "study" or study_manifest["skills"] or study_manifest["vocabNodes"]
+        if (study_manifest["status"] != "study" or any(skill["approved"] for skill in study_manifest["skills"])
                 or any(item["ready"] for item in study_manifest["mocks"])):
-            raise ValueError("The web study manifest cannot unlock assessments.")
+            raise ValueError("The web study manifest cannot certify assessment readiness.")
     checked = set()
     for path in files:
         if path.suffix in {".docx", ".jsonl", ".md", ".map"} or "authoring-" in str(path) or "backup" in path.name:
