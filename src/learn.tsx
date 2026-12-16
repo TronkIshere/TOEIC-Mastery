@@ -5,6 +5,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { chapterScope, fold, loadLesson, loadVocab } from './content';
 import type { Block, Catalog, Node } from './content';
 import { db, recordLesson, recordLexeme } from './storage';
+import type { LessonState } from './storage';
 import { card, DataTable, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary, TextLink, useResource } from './ui';
 
 type Props = { catalog: Catalog; nodes: Node[] };
@@ -61,6 +62,48 @@ function TheoryBlock({ block, title }: { block: Block; title: string }) {
   return head && <DataTable caption={`Bảng tham khảo trong ${title}`} headers={head} rows={rows} />;
 }
 
+function LessonText({ blocks, title }: { blocks: Block[]; title: string }) {
+  const [query, setQuery] = useState('');
+  const needle = fold(query.trim());
+  const visible = needle ? blocks.flatMap((block): Block[] => {
+    if (block.kind === 'paragraph') return fold(block.text).includes(needle) ? [block] : [];
+    const [header, ...rows] = block.rows;
+    if (!header) return [];
+    if (fold(header.join(' ')).includes(needle)) return [block];
+    const matches = rows.filter(row => fold(row.join(' ')).includes(needle));
+    return matches.length ? [{ ...block, rows: [header, ...matches] }] : [];
+  }) : blocks;
+  const labels = new Map<Block, string>();
+  const tableCount = blocks.filter(block => block.kind === 'table').length;
+  for (const block of visible) {
+    const prefix = block.kind === 'paragraph'
+      ? block.text.match(/^(Công thức(?: với động từ thường)?|Khẳng định|Cách dùng|Ví dụ|Đối chiếu|Dấu hiệu và bẫy|Ngoại lệ):/)?.[1]
+      : tableCount === 1 ? 'Bảng tham khảo' : undefined;
+    const label = prefix === 'Khẳng định' || prefix?.startsWith('Công thức') ? 'Công thức' : prefix;
+    if (label && ![...labels.values()].includes(label)) labels.set(block, label);
+  }
+  function jump(id: string) {
+    const target = document.getElementById(id);
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: 'start' });
+  }
+  return <>
+    {(blocks.length >= 4 || blocks.some(block => block.kind === 'table' && block.rows.length > 6)) &&
+      <label className="block max-w-sm space-y-1 text-sm font-semibold">
+      <span>Tìm trong bài</span>
+      <input className={inputStyle} type="search" value={query} onChange={e => setQuery(e.target.value)} />
+    </label>}
+    {needle && <p role="status" className="text-sm text-muted">{visible.length ? `${visible.length} đoạn hoặc bảng phù hợp` : 'Không tìm thấy trong bài.'}</p>}
+    {!needle && labels.size >= 2 && <nav className="flex flex-wrap gap-2" aria-label="Mục nhanh trong bài">
+      {[...labels].map(([block, label]) => <button key={block.id} className={secondary}
+        type="button" onClick={() => jump(block.id)}>{label}</button>)}
+    </nav>}
+    {visible.map(block => labels.has(block) ?
+      <div id={block.id} key={block.id} tabIndex={-1} className="scroll-mt-24"><TheoryBlock block={block} title={title} /></div>
+      : <TheoryBlock key={block.id} block={block} title={title} />)}
+  </>;
+}
+
 function CurriculumTree({ nodes, current, query }: { nodes: Node[]; current?: Node; query: string }) {
   const search = fold(query);
   const matches = search ? nodes.filter(n => fold(n.title).includes(search)) : [];
@@ -86,14 +129,20 @@ function CurriculumTree({ nodes, current, query }: { nodes: Node[]; current?: No
   </nav>;
 }
 
-function Lesson({ catalog, nodes, node }: Props & { node: Node }) {
+function Lesson({ catalog, nodes, node, progress }: Props & { node: Node; progress: Map<string, LessonState> }) {
   const blocks = useResource(`${catalog.version}:${node.id}`, () =>
     node.hasLesson ? loadLesson(catalog.version, node.id) : Promise.resolve([]));
-  const state = useLiveQuery(() => db.lessons.get(node.id).catch(() => undefined), [node.id]);
+  const state = progress.get(node.id);
   const [error, setError] = useState<unknown>();
-  useEffect(() => { recordLesson(node.id).catch(setError); }, [node.id]);
+  useEffect(() => { if (node.hasLesson) recordLesson(node.id).catch(setError); }, [node.id, node.hasLesson]);
   const parent = nodes.find(n => n.id === node.parentId);
   const children = nodes.filter(n => n.parentId === node.id);
+  const siblingLessons = nodes.filter(n => n.parentId === node.parentId && n.hasLesson);
+  const position = siblingLessons.findIndex(n => n.id === node.id);
+  const previous = position > 0 ? siblingLessons[position - 1] : undefined;
+  const next = position >= 0 ? siblingLessons[position + 1] : undefined;
+  const childLessons = children.filter(n => n.hasLesson);
+  const completedChildren = childLessons.filter(n => progress.get(n.id)?.completed).length;
   const tenses = nodes.filter(n => /^3\.(?:[1-9]|1[0-2])$/.test(n.code ?? ''));
   const scope = chapterScope(nodes, node.id);
   const groups = catalog.skills.filter(skill => skill.nodeIds.some(id => scope.has(id)));
@@ -108,16 +157,16 @@ function Lesson({ catalog, nodes, node }: Props & { node: Node }) {
       {parent && <><ChevronRight size={14} aria-hidden="true" /><Link className="text-brand hover:underline" to={`/learn/${parent.id}`}>{parent.title}</Link></>}
     </div>
     <PageHeader title={node.title}>
-      <button className={secondary} aria-pressed={state?.bookmarked ?? false} onClick={() => recordLesson(node.id, { bookmarked: !state?.bookmarked }).catch(setError)}>
+      {node.hasLesson && <button className={secondary} aria-pressed={state?.bookmarked ?? false} onClick={() => recordLesson(node.id, { bookmarked: !state?.bookmarked }).catch(setError)}>
         <Bookmark size={16} aria-hidden="true" /> Đánh dấu
-      </button>
+      </button>}
     </PageHeader>
     {error ? <ErrorNotice error={error} /> : null}
     {(node.code === '3' || tenses.some(n => n.id === node.id)) && <TenseTimeline tenses={tenses} selected={node.id} />}
     {node.hasLesson && <section className={`${card} space-y-4 p-5 sm:p-6`} aria-label="Nội dung lý thuyết">
       {blocks.error ? <ErrorNotice error={blocks.error} retry={blocks.retry} /> : !blocks.value
         ? <p role="status">Đang tải bài học…</p>
-        : blocks.value.length ? blocks.value.map(b => <TheoryBlock key={b.id} block={b} title={node.title} />)
+        : blocks.value.length ? <LessonText blocks={blocks.value} title={node.title} />
           : <p className="text-muted">Chọn một mục bên dưới để đọc nội dung.</p>}
     </section>}
     <div className="mt-4 flex flex-wrap gap-2">
@@ -135,8 +184,17 @@ function Lesson({ catalog, nodes, node }: Props & { node: Node }) {
       {reading && <Link className={secondary} to={`/skills/reading?node=${node.id}`}>Luyện đọc</Link>}
       {catalog.vocabNodes.includes(node.id) && <Link className={secondary} to={`/vocabulary?node=${node.id}`}>Ôn từ vựng</Link>}
     </div>
-    {!!children.length && <ul className="mt-6 grid gap-2 sm:grid-cols-2">{children.map(n =>
-      <li key={n.id}><Link className={`${card} block p-3 text-brand hover:underline`} to={`/learn/${n.id}`}>{n.title}</Link></li>)}</ul>}
+    {!!children.length && <section className="mt-6 space-y-3">
+      {childLessons.length > 0 && <p className="text-sm text-muted">Đã học {completedChildren}/{childLessons.length} mục lý thuyết trong phần này.</p>}
+      <ul className="grid gap-2 sm:grid-cols-2">{children.map(n =>
+        <li key={n.id}><Link className={`${card} flex items-center justify-between gap-2 p-3 text-brand hover:underline`} to={`/learn/${n.id}`}>
+          {n.title}{progress.get(n.id)?.completed && <span className="shrink-0 text-xs text-muted">Đã học</span>}
+        </Link></li>)}</ul>
+    </section>}
+    {(previous || next) && <nav className="mt-6 flex flex-wrap gap-3" aria-label="Chuyển mục học">
+      {previous && <Link className={secondary} to={`/learn/${previous.id}`}>Mục trước · {previous.title}</Link>}
+      {next && <Link className={secondary} to={`/learn/${next.id}`}>Mục tiếp · {next.title}</Link>}
+    </nav>}
   </article>;
 }
 
@@ -144,6 +202,12 @@ export function Learn(props: Props) {
   const { nodeId } = useParams();
   const [params, setParams] = useSearchParams();
   const node = props.nodes.find(n => n.id === nodeId || n.code === nodeId);
+  const saved = useLiveQuery(() => db.lessons.orderBy('visitedAt').reverse().toArray().catch(() => [])) ?? [];
+  const progress = new Map(saved.map(item => [item.id, item]));
+  const lessonLinks = new Map(props.nodes.filter(n => n.hasLesson).map(n => [n.id, n]));
+  const recent = saved.find(item => !item.completed && lessonLinks.has(item.id));
+  const bookmarked = saved.filter(item => item.bookmarked && lessonLinks.has(item.id));
+  const firstLesson = props.nodes.find(n => n.level > 1 && n.hasLesson);
   const q = params.get('q') ?? '';
   if (!props.nodes.length) return <><PageHeader title="Học theo chương" /><Empty title="Giáo trình đang được rà soát">
     <TextLink to="/sources">Xem tài liệu ngữ pháp</TextLink>
@@ -156,11 +220,26 @@ export function Learn(props: Props) {
       </label>
       <CurriculumTree key={node?.id ?? 'root'} nodes={props.nodes} current={node} query={q} />
     </div>
-    {node ? <Lesson key={node.id} {...props} node={node} /> : nodeId
+    {node ? <Lesson key={node.id} {...props} node={node} progress={progress} /> : nodeId
       ? <Empty title="Không tìm thấy mục này"><Link className={secondary} to="/learn">Về giáo trình</Link></Empty>
       : <section><PageHeader title="Học theo chương" description="Giáo trình theo mã mục và thứ tự từ tài liệu Word." />
-        <div className="grid gap-3">{props.nodes.filter(n => n.level === 1).map(n =>
-          <Link key={n.id} className={`${card} p-5 font-semibold hover:border-brand`} to={`/learn/${n.id}`}>{n.title}</Link>)}</div>
+        {recent ? <Link className={`${primary} mb-4`} to={`/learn/${recent.id}`}>Đọc tiếp · {lessonLinks.get(recent.id)?.title}</Link>
+          : firstLesson && <Link className={`${primary} mb-4`} to={`/learn/${firstLesson.id}`}>Mở mục đầu tiên</Link>}
+        {bookmarked.length > 0 && <details className={`${card} mb-4 p-4`}>
+          <summary className="cursor-pointer font-semibold">Các mục đã đánh dấu ({bookmarked.length})</summary>
+          <ul className="mt-2 space-y-2">{bookmarked.map(item =>
+            <li key={item.id}><Link className="text-brand underline" to={`/learn/${item.id}`}>{lessonLinks.get(item.id)?.title}</Link></li>)}</ul>
+        </details>}
+        <h2 className="mb-3 text-lg font-bold">Các phần giáo trình</h2>
+        <ul className="grid gap-3">{props.nodes.filter(n => n.level === 1).map(part => {
+          const scope = chapterScope(props.nodes, part.id);
+          const lessons = props.nodes.filter(item => item.hasLesson && scope.has(item.id));
+          const done = lessons.filter(item => progress.get(item.id)?.completed).length;
+          return <li key={part.id}><Link className={`${card} block space-y-1 p-5 hover:border-brand`} to={`/learn/${part.id}`}>
+            <span className="block font-semibold">{part.title}</span>
+            {lessons.length > 0 && <span className="block text-sm text-muted">Đã học {done}/{lessons.length} mục lý thuyết</span>}
+          </Link></li>;
+        })}</ul>
       </section>}
   </div>;
 }

@@ -15,7 +15,7 @@
 | Khu vực | Tính năng |
 |---|---|
 | Trang chủ | Gợi ý hoạt động học, ví dụ phân tích câu, bài mẫu TOEIC, lịch ôn và kết quả gần đây. |
-| Học theo chương | Tìm theo mã hoặc tên bài, xem lý thuyết từ tài liệu Word, so sánh 12 thì và mở bộ luyện trong phạm vi chương đang học. |
+| Học theo chương | Duyệt theo cây đề mục Word, tra đoạn và dòng bảng trong bài, mở nhanh công thức hoặc ví dụ, đánh dấu bài và đọc tiếp theo tiến độ trên thiết bị. |
 | Phân tích cấu trúc, luyện tập và kiểm tra | Xem chú giải từng cụm cho bảy mẫu mệnh đề, luyện chọn đáp án có lời giải riêng và làm bài kiểm tra có giới hạn thời gian tùy chọn. |
 | Từ vựng và luyện đọc | Tra từ theo chủ đề, thẻ ôn từ có lịch nhắc và các đoạn đọc kèm câu hỏi. |
 | Thi thử | Thư viện và trình làm bài theo giờ cho các đề đã qua kiểm định. |

@@ -1,6 +1,37 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+test('finds theory passages and resumes a bookmarked lesson', async ({ page }) => {
+  await page.goto('./#/learn/3.5');
+  const outline = page.getByRole('navigation', { name: 'Mục nhanh trong bài' });
+  await outline.getByRole('button', { name: 'Đối chiếu' }).click();
+  const body = page.getByRole('region', { name: 'Nội dung lý thuyết' });
+  await expect(body.locator(':focus')).toContainText('has delivered');
+  const query = page.getByRole('searchbox', { name: 'Tìm trong bài' });
+  await query.fill('da khép lại');
+  await expect(body.getByRole('status')).toHaveText('1 đoạn hoặc bảng phù hợp');
+  await expect(body.getByText(/We worked there every summer/)).toBeVisible();
+  await expect(body.getByText(/has delivered/)).toHaveCount(0);
+  await query.fill('zz-no-lesson-word');
+  await expect(body.getByRole('status')).toHaveText('Không tìm thấy trong bài.');
+  await query.clear();
+  const bookmark = page.getByRole('button', { name: 'Đánh dấu', exact: true });
+  await bookmark.click();
+  await expect(bookmark).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('./#/learn');
+  await page.getByText('Các mục đã đánh dấu (1)').click();
+  await expect(page.getByRole('link', { name: '3.5 Quá khứ đơn', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: /Đọc tiếp · 3.5/ }).click();
+  await page.getByRole('link', { name: /Mục tiếp · 3.6/ }).click();
+  await expect(page.getByRole('heading', { name: '3.6 Quá khứ tiếp diễn' })).toBeVisible();
+  await page.goto('./#/learn/32A.1');
+  const table = page.getByRole('table', { name: /Bảng tham khảo trong 32A.1/ });
+  await expect(table.getByRole('row')).toHaveCount(36);
+  await page.getByRole('searchbox', { name: 'Tìm trong bài' }).fill('acceptable terms');
+  await expect(table.getByRole('row')).toHaveCount(2);
+  await expect(table.getByRole('cell', { name: 'acceptance', exact: true })).toBeVisible();
+});
+
 test('starts practice from a chapter and keeps the selected scope', async ({ page }) => {
   await page.goto('./#/learn/3');
   await page.getByRole('link', { name: 'Luyện theo chương' }).click();

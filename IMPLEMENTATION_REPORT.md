@@ -2,11 +2,12 @@
 
 **Status as of 16 December 2026. The Vietnamese application is live on GitHub Pages. Content release is gated.**
 
-The local editorial corpus has 114 topic revisions, 32 revised Word paragraphs across the 12 topics in Chapter 3, and 418 staged mock replacements. Mocks 01 and 02 both have drafts for all 200 questions. Mock 02 now has 54 recordings, six photographs, four graphics, and a 43:09.840 assembled Listening draft with all 100 response intervals. Its handoff was verified and filed privately. The public site serves the Vietnamese interface while the editorial corpus remains locked. [Editorial record](docs/content-editorial-round.md), [GitHub Pages](https://tronkishere.github.io/TOEIC-Mastery/)
+The local curriculum covers all five Word parts, with theory at 364 headings and 19 navigation headings. It contains 55 revised paragraphs across chapters 3, 4, 5 and 11. The local corpus also has 114 topic revisions and 418 staged mock replacements. Mocks 01 and 02 both have drafts for all 200 questions. Mock 02 has 54 recordings, six photographs, four graphics, and a 43:09.840 assembled Listening draft with all 100 response intervals. The public site serves the Vietnamese interface while the editorial corpus remains locked. [Editorial record](docs/content-editorial-round.md), [GitHub Pages](https://tronkishere.github.io/TOEIC-Mastery/)
 
 ## Delivered
 
 - React, TypeScript, Vite and Tailwind CSS v4 application with Vietnamese navigation, a searchable Word curriculum, lazy-loaded theory and vocabulary, tense timelines, and an interactive guide to seven clause patterns with Vietnamese annotations.
+- The theory library opens at the first lesson or resumes reading from IndexedDB. It supports shortcuts to labeled sections, accent-insensitive search in paragraphs and table rows, chapter progress, bookmarks and navigation to adjacent lessons. The private theory review inventory records every Word node and the source blocks shown under it.
 - Chapter links scope practice and assessment to related groups from the Word hierarchy. An approved learning release can ship selected lessons and complete question groups separately from the mock exams. The release gate binds approval to the exact lesson, lexeme, question, answer and stimulus reviewed.
 - Practice checks with option-level explanations and saved first answers, separate structure and topic tests, span-level scoring for an edited structure exercise, timed submission, flags, passage viewing, results, and error review.
 - Learning statistics track each distinct question's earliest grade and score eligible holdout questions separately. Skill mastery uses the sample and accuracy thresholds in the master specification and flags repeated recent errors. New topic and mixed tests reserve the full session's question families in IndexedDB at creation, so concurrent tabs cannot claim the same holdout family.
@@ -20,7 +21,7 @@ The local editorial corpus has 114 topic revisions, 32 revised Word paragraphs a
 
 | Acceptance gate | Verified inventory | Still required |
 |---|---|---|
-| Curriculum source | Original Word SHA-256 matches. 383 headings, 127 tables, and 3,293 exported blocks. | Editorial approval of lessons and rule coverage. |
+| Curriculum source | Original Word SHA-256 matches. The full curriculum preserves 383 headings, 127 tables and 3,293 exported blocks. `.content-audit/theory-review.json` records Word block IDs for each of the 364 theory headings. | Editorial approval of lessons and rule coverage. |
 | Questions by category | 93 supplied packs with 300 draft records each. The 114 local editorial revisions retain original IDs and source references. This round replaced 36 repeated seed variants across six tense groups. | 300 independently meaningful, approved questions per category, with rewrites and replacements wherever drafts repeat a template. |
 | Independent assessment | 189 family IDs shared between topic packs and mocks. After connecting families, repeated content, and stimuli, 104 components span topic packs and mocks, 40 span the seed’s draft topic pools, and 107 span mock forms. | Human semantic review, corrected families and holdout groups, and independent mock pools. |
 | Full mocks | All 20 have the structural distribution 6/25/39/30/30/16/54 and 200 draft questions. Zero forms are approved or available for strict testing. | Editorial approval of 4,000 independently usable items, correct evidence and rationale, complete Listening and photo material, and required graphics. |

@@ -218,6 +218,11 @@ def stage_lesson_revisions(curriculum, blocks, edits):
             if block["id"] in edits else block for block in blocks]
 
 
+def lesson_blocks(blocks):
+    return (block for block in blocks if block["nodeId"] and not block.get("style", "").startswith("Heading")
+            and (block.get("rows") if block["kind"] == "table" else block.get("text", "").strip()))
+
+
 def has_four_choices(question):
     options = question["options"]
     reasons = question["reasonsVi"]
@@ -451,12 +456,17 @@ def audit(seed, edits):
             group = staged_component(q)
             if topic_connections[group] != 1 or group in staged_mock_groups:
                 raise ValueError(f"The standalone topic draft shares content with another item: {q['id']}")
+    theory_nodes = defaultdict(list)
+    for block in lesson_blocks(blocks):
+        theory_nodes[block["nodeId"]].append(block)
     report = {
         "status": "blocked",
         "requiredTopics": len(banks),
         "seedRecords": len(all_banks) + len(all_mock),
         "sourceHeadings": len(curriculum["headings"]),
         "sourceBlocks": len(blocks),
+        "theoryAvailableHeadings": len(theory_nodes),
+        "theoryNavigationHeadings": len(curriculum["headings"]) - len(theory_nodes),
         "localDraftLessonBlocks": [b["id"] for b in blocks if b.get("revisedDraft")],
         "approvedTopics": 0,
         "approvedItems": 0,
@@ -568,6 +578,13 @@ def audit(seed, edits):
             "id": exam["id"], "stillSharedItemIds": overlapping,
             "stagedQuestionIds": report["mocks"][-1]["proposedReplacementIds"],
         })
+    write(AUDIT / "theory-review.json", [
+        {"nodeId": node["id"], "parentId": node["parentId"], "code": node["code"], "title": node["title"],
+         "blocks": [block["id"] for block in theory_nodes.get(node["id"], [])],
+         "revisedBlocks": [block["id"] for block in theory_nodes.get(node["id"], []) if block.get("revisedDraft")],
+         "status": "draft" if node["id"] in theory_nodes else "navigation"}
+        for node in curriculum["headings"]
+    ])
     write(AUDIT / "content.json", report)
     write(AUDIT / "near-duplicates.json", near)
     write(AUDIT / "editorial-worklist.json", queues)
@@ -607,19 +624,18 @@ def compile_preview(seed, report, component, mock_components, revisions):
     for record in vocab:
         glossary[record["sourceNodeId"]].append(record)
     by_node = defaultdict(list)
-    for block in blocks:
-        if block["nodeId"] and not block.get("style", "").startswith("Heading") and (
-            block["kind"] == "table" or block.get("text", "").strip()
-        ):
-            by_node[block["nodeId"]].append(block)
+    for block in lesson_blocks(blocks):
+        by_node[block["nodeId"]].append(block)
     for node in curriculum["headings"]:
         ident = node["id"]
+        node["hasLesson"] = bool(by_node[ident])
         node["assessmentPolicy"] = (
             "learn-only" if not by_node[ident] or str(node["code"]).startswith(("59", "60"))
             else "container" if node["level"] == 1 or str(node["code"]).startswith(("32A.", "32E.", "40E."))
             else "assessment"
         )
-        write(release / f"lessons/{ident}.json", by_node[ident])
+        if node["hasLesson"]:
+            write(release / f"lessons/{ident}.json", by_node[ident])
         if glossary[ident]:
             write(release / f"vocab/{ident}.json", glossary[ident])
     # Every connected component gets one local preview pool. Borrowing a draft from
