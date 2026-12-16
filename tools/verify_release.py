@@ -11,6 +11,8 @@ from pathlib import Path
 KEY = re.compile(r"[a-z0-9][a-z0-9-]*\Z")
 MEDIA = re.compile(r"media/[a-z0-9][a-z0-9/_-]*\.(mp3|webp|jpg|png)\Z")
 EXPECTED_PARTS = [part for part, total in enumerate((6, 25, 39, 30, 30, 16, 54), 1) for _ in range(total)]
+LISTENING_MIN_MS = 2_550_000
+LISTENING_MAX_MS = 2_850_000
 
 
 def require(condition, message):
@@ -186,7 +188,7 @@ def verify_release(root, expected_skill_ids, expected_nodes, publish=False):
         files.update((exam_path, answers_path))
         exam, answers = read(exam_path), read(answers_path)
         require(exam["id"] == ident and exam.get("independenceVerified") is True
-                and exam["readingMs"] == 4_500_000 and 2_550_000 <= exam["listeningMs"] <= 2_850_000
+                and exam["readingMs"] == 4_500_000 and LISTENING_MIN_MS <= exam["listeningMs"] <= LISTENING_MAX_MS
                 and [q["part"] for q in exam["questions"]] == EXPECTED_PARTS and len(answers) == 200,
                 f"{ident}: exam structure, timing or independence invalid")
         assets = {asset["path"]: asset for asset in exam["assets"]}

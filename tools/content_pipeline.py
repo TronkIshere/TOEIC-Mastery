@@ -198,61 +198,70 @@ def has_four_choices(question):
 
 
 def sentence_replacements(curriculum, exams):
-    path = CONTENT / "editorial/mock-01-part-5-replacements.json"
-    if not path.is_file():
-        return []
-    batch = read(path)
-    if (batch["status"], batch["exam"], batch["revision"], batch["part"]) != ("draft", "mock-01", 2, 5):
-        raise ValueError("Part 5 must remain a revision of the Mock 01 draft")
-    source = {q["id"]: q for form in exams if form["id"] == batch["exam"]
-              for q in form["questions"] if q["part"] == batch["part"]}
-    items = batch["items"]
-    if [q["id"] for q in items] != sorted(source) or len(items) != 30:
-        raise ValueError("Expected the full original Q101–Q130 range for Part 5")
+    forms = {form["id"]: {q["id"]: q for q in form["questions"] if q["part"] == 5} for form in exams}
     codes = {heading["code"] for heading in curriculum["headings"]}
-    for field in ("family", "focus", "prompt"):
-        if len({normalized(q[field]) for q in items}) != len(items):
-            raise ValueError(f"Repeated Part 5 {field} in the editorial batch")
-    for q in items:
-        if (q["sourceCode"] not in codes or q["prompt"].count("___") != 1
-                or not has_four_choices(q) or not q["evidence"].strip()
-                or any(normalized(fragment) not in normalized(q["prompt"]) for fragment in q["evidence"].split(";"))
-                or q["family"] == source[q["id"]]["variantFamilyId"]):
-            raise ValueError(f"Invalid evidence, source, options or family for {q['id']}")
-    if sorted(Counter(q["answer"] for q in items).values()) != [7, 7, 8, 8]:
-        raise ValueError("Balance four keyed letters in the complete Part 5 draft")
-    return items
+    seen = {"family": set(), "prompt": set()}
+    replacements = []
+    for path in sorted((CONTENT / "editorial").glob("mock-??-part-5-replacements.json")):
+        form = path.stem.removesuffix("-part-5-replacements")
+        batch = read(path)
+        if form not in forms or (batch["status"], batch["exam"], batch["revision"], batch["part"]) != ("draft", form, 2, 5):
+            raise ValueError(f"Part 5 must remain a revision of the {form} draft")
+        source = forms[form]
+        items = batch["items"]
+        if [q["id"] for q in items] != sorted(source) or len(items) != 30:
+            raise ValueError(f"Expected the full original Q101–Q130 range for Part 5 of {form}")
+        if len({normalized(q["focus"]) for q in items}) != len(items):
+            raise ValueError(f"Repeated Part 5 task focus in {form}")
+        for q in items:
+            prompt = normalized(q["prompt"])
+            evidence = [normalized(fragment) for fragment in q["evidence"].split(";")]
+            if (q["sourceCode"] not in codes or q["prompt"].count("___") != 1
+                    or not has_four_choices(q) or any(not part or part not in prompt for part in evidence)
+                    or q["family"] == source[q["id"]]["variantFamilyId"]):
+                raise ValueError(f"Invalid evidence, source, options or family for {q['id']}")
+            for field, values in seen.items():
+                value = normalized(q[field])
+                if not value or value in values:
+                    raise ValueError(f"Repeated Part 5 {field} in {q['id']}")
+                values.add(value)
+        if sorted(Counter(q["answer"] for q in items).values()) != [7, 7, 8, 8]:
+            raise ValueError(f"Balance four keyed letters in the complete Part 5 draft for {form}")
+        replacements.extend(items)
+    return replacements
 
 
 def mock_reading_groups(exams, part):
-    path = CONTENT / f"editorial/mock-01-part-{part}-replacements.json"
-    if not path.is_file():
-        return []
-    batch = read(path)
-    if (batch["status"], batch["exam"], batch["revision"], batch["part"]) != ("draft", "mock-01", 2, part):
-        raise ValueError(f"Part {part} must remain a revision of the Mock 01 draft")
-    exam = next(form for form in exams if form["id"] == batch["exam"])
-    source = defaultdict(list)
-    original_stimuli = {stimulus["id"]: stimulus["documents"] for stimulus in exam["stimuli"] if stimulus["part"] == part}
-    for question in exam["questions"]:
-        if question["part"] == part:
-            source[question["stimulusId"]].append(question)
-    groups = batch["groups"]
-    if [group["id"] for group in groups] != list(source):
-        raise ValueError(f"Expected the original Part {part} groups in order")
-    if len({group["family"] for group in groups}) != len(groups):
+    forms = {exam["id"]: exam for exam in exams}
+    replacements = []
+    for path in sorted((CONTENT / "editorial").glob(f"mock-??-part-{part}-replacements.json")):
+        exam_id = path.stem.removesuffix(f"-part-{part}-replacements")
+        batch = read(path)
+        if exam_id not in forms or (batch["status"], batch["exam"], batch["revision"], batch["part"]) != ("draft", exam_id, 2, part):
+            raise ValueError(f"Part {part} must remain a revision of the {exam_id} draft")
+        exam = forms[exam_id]
+        source = defaultdict(list)
+        documents = {s["id"]: s["documents"] for s in exam["stimuli"] if s["part"] == part}
+        for question in exam["questions"]:
+            if question["part"] == part:
+                source[question["stimulusId"]].append(question)
+        groups = batch["groups"]
+        if [group["id"] for group in groups] != list(source):
+            raise ValueError(f"Expected the original Part {part} groups in order for {exam_id}")
+        for group in groups:
+            original = source[group["id"]]
+            items = group["items"]
+            if ([q["id"] for q in items] != [q["id"] for q in original]
+                    or group["family"] in {q["variantFamilyId"] for q in original}):
+                raise ValueError(f"Invalid Part {part} question order or family for {group['id']}")
+            if [doc["id"] for doc in group["documents"]] != [doc["id"] for doc in documents[group["id"]]]:
+                raise ValueError(f"Invalid Part {part} document IDs for {group['id']}")
+            if any(not doc["title"].strip() or not doc["text"].strip() for doc in group["documents"]):
+                raise ValueError(f"Empty Part {part} passage for {group['id']}")
+        replacements.extend(groups)
+    if len({group["family"] for group in replacements}) != len(replacements):
         raise ValueError(f"Part {part} passages need distinct families")
-    for group in groups:
-        original = source[group["id"]]
-        items = group["items"]
-        if ([q["id"] for q in items] != [q["id"] for q in original]
-                or group["family"] in {q["variantFamilyId"] for q in original}):
-            raise ValueError(f"Invalid Part {part} question order or family for {group['id']}")
-        if [doc["id"] for doc in group["documents"]] != [doc["id"] for doc in original_stimuli[group["id"]]]:
-            raise ValueError(f"Invalid Part {part} document IDs for {group['id']}")
-        if any(not doc["title"].strip() or not doc["text"].strip() for doc in group["documents"]):
-            raise ValueError(f"Empty Part {part} passage for {group['id']}")
-    return groups
+    return replacements
 
 
 def verify_text_completion(groups):
@@ -288,7 +297,41 @@ def verify_reading_comprehension(groups):
                     raise ValueError(f"Unmatched Part 7 insertion markers for {q['id']}")
 
 
-def audit(seed):
+def stage_topic_revisions(banks, edits):
+    originals = {q["id"]: q for questions in banks.values() for q in questions}
+    revised = {}
+    for ident, edit in edits.items():
+        question = originals.get(ident)
+        if question is None or edit.get("originId") != ident or edit.get("status") != "draft" or (
+            edit.get("revision", 0) <= question["revision"]
+        ):
+            raise ValueError(f"Invalid draft revision {ident}")
+        options = question["options"]
+        if "options" in edit:
+            option_ids = {option["id"] for option in options}
+            if (set(edit["options"]) != option_ids or set(edit["rationale"]) != option_ids
+                    or edit.get("answerId") not in option_ids
+                    or len({normalized(text) for text in edit["options"].values()}) != len(option_ids)):
+                raise ValueError(f"Invalid revised options or answer for {ident}")
+            options = [{**option, "text": edit["options"][option["id"]]} for option in options]
+        stem = edit.get("stem", question["stem"])
+        family = question["variantFamilyId"]
+        if "candidateFamily" in edit:
+            explanation = edit.get("explanation", {})
+            evidence = explanation.get("evidence", "")
+            if (edit["candidateFamily"] != f"editorial-{ident}" or question.get("stimulusId")
+                    or normalized(stem) == normalized(question["stem"]) or "options" not in edit
+                    or not edit.get("editorialFocus", "").strip() or not edit.get("sourceRefs")
+                    or not evidence.strip() or evidence not in stem
+                    or not all(explanation.get(field, "").strip() for field in (
+                        "correctReasonVi", "sentenceTranslationVi", "ruleVi", "recognitionTipVi"))):
+                raise ValueError(f"New draft family needs a standalone rewrite with exact evidence: {ident}")
+            family = edit["candidateFamily"]
+        revised[ident] = {**question, "stem": stem, "options": options, "variantFamilyId": family}
+    return {bank: [revised.get(q["id"], q) for q in questions] for bank, questions in banks.items()}
+
+
+def audit(seed, edits):
     manifest, curriculum, blocks, _, banks, practice, exams = seed
     all_banks = [q for questions in banks.values() for q in questions]
     all_mock = [q for exam in exams for q in exam["questions"]]
@@ -304,20 +347,6 @@ def audit(seed):
     bank_components = defaultdict(set)
     for q in all_banks:
         bank_components[component(q)].add(q["pool"])
-    edits = editorial()
-    source_questions = {q["id"]: q for q in all_banks}
-    for ident, edit in edits.items():
-        question = source_questions.get(ident)
-        if question is None or edit.get("originId") != ident or edit.get("status") != "draft" or (
-            edit.get("revision", 0) <= question["revision"]
-        ):
-            raise ValueError(f"Invalid draft revision {ident}")
-        if "options" in edit:
-            option_ids = {option["id"] for option in question["options"]}
-            if (set(edit["options"]) != option_ids or set(edit["rationale"]) != option_ids
-                    or edit.get("answerId") not in option_ids
-                    or len({normalized(text) for text in edit["options"].values()}) != len(option_ids)):
-                raise ValueError(f"Invalid revised options or answer for {ident}")
     replacements = load_replacements()
     draft_clips = matching_draft_media(replacements)
     staged = {q["id"]: (q["family"], q, {"audioTranscript": [{"text": q["prompt"]}, *[
@@ -380,6 +409,13 @@ def audit(seed):
     )
     if staged_count != len(staged):
         raise ValueError("A staged mock replacement is connected to a topic pack or a different mock")
+    new_topic_families = [q for q in all_banks if "candidateFamily" in edits.get(q["id"], {})]
+    if new_topic_families:
+        topic_connections = Counter(staged_component(q) for q in all_banks)
+        for q in new_topic_families:
+            group = staged_component(q)
+            if topic_connections[group] != 1 or group in staged_mock_groups:
+                raise ValueError(f"The standalone topic draft shares content with another item: {q['id']}")
     report = {
         "status": "blocked",
         "requiredTopics": len(banks),
@@ -392,6 +428,7 @@ def audit(seed):
         "readyMockForms": 0,
         "readyMediaAssets": 0,
         "localDraftTopicRevisions": len(edits),
+        "isolatedNewTopicDraftFamilies": len(new_topic_families),
         "isolatedMockPart2Drafts": len(replacements["items"]),
         **{f"isolatedMockPart{part}Drafts": sum(len(group["questions"]) for group in groups)
            for part, groups in listening_drafts.items()},
@@ -511,13 +548,12 @@ def audit(seed):
     return report, component, mock_components
 
 
-def compile_preview(seed, report, component, mock_components):
+def compile_preview(seed, report, component, mock_components, revisions):
     manifest, curriculum, blocks, vocab, banks, practice, exams = seed
-    version = "authoring-" + digest([curriculum, blocks, vocab, banks, practice, exams, editorial()])[:16]
+    version = "authoring-" + digest([curriculum, blocks, vocab, banks, practice, exams, revisions])[:16]
     output = Path(".authoring/content")
     release = output / "releases" / version
     by_code = {h["code"]: h["id"] for h in curriculum["headings"] if h["code"]}
-    revisions = editorial()
     glossary = defaultdict(list)
     for record in vocab:
         glossary[record["sourceNodeId"]].append(record)
@@ -573,11 +609,8 @@ def compile_preview(seed, report, component, mock_components):
                 "id": q["id"], "revision": edit.get("revision", q["revision"]), "type": q["type"],
                 "pool": pool, "family": group, "skill": q["primarySkillId"], "status": "draft",
                 "nodeIds": [by_code[c] for c in q["sourceCodes"] if c in by_code],
-                "stem": edit.get("stem", q["stem"]), "options": [{k: a[k] for k in ("id", "text")} for a in q["options"]],
+                "stem": q["stem"], "options": [{k: a[k] for k in ("id", "text")} for a in q["options"]],
             }
-            if "options" in edit:
-                for option in question["options"]:
-                    option["text"] = edit["options"][option["id"]]
             for key in ("part", "stimulusId", "sentence", "targetSpan", "chunks"):
                 if key in q:
                     question[key] = q[key]
@@ -657,17 +690,19 @@ def main(action):
         return 0
     if action in {"validate", "import", "publish"}:
         subprocess.run([sys.executable, "-X", "utf8", "tools/verify_seed.py"], check=True)
-    seed = load_seed()
+    manifest, curriculum, blocks, vocab, banks, practice, exams = load_seed()
     if action in {"validate", "import", "publish"}:
-        verify_curriculum(seed[1], seed[2])
-    report, component, mock_components = audit(seed)
+        verify_curriculum(curriculum, blocks)
+    edits = editorial()
+    authored = (manifest, curriculum, blocks, vocab, stage_topic_revisions(banks, edits), practice, exams)
+    report, component, mock_components = audit(authored, edits)
     if action == "import":
-        compile_preview(seed, report, component, mock_components)
+        compile_preview(authored, report, component, mock_components, edits)
     if action in {"audit", "split", "media-check", "publish"}:
         staged = CONTENT / "release"
         if (staged / "manifest.json").is_file():
-            expected_nodes = [(n["id"], n["parentId"], n["title"], n["level"]) for n in seed[1]["headings"]]
-            verify_release(staged, seed[4].keys(), expected_nodes, publish=action == "publish")
+            expected_nodes = [(n["id"], n["parentId"], n["title"], n["level"]) for n in curriculum["headings"]]
+            verify_release(staged, banks.keys(), expected_nodes, publish=action == "publish")
             return 0
         print(f"{action} blocked. See {AUDIT / 'content.md'} for the per-topic and per-form gaps.", file=sys.stderr)
         return 1

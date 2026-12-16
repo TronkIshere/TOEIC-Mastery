@@ -8,6 +8,7 @@ import sys
 from importlib.metadata import version
 from pathlib import Path
 
+from assemble_editorial_listening import REVIEW as ASSEMBLED_REVIEW
 from editorial_part2 import MEDIA as PART2_MEDIA
 from editorial_part2 import CACHE, ROOT, hash_file, load_replacements, matching_draft_media, read, require
 from editorial_talks import MEDIA as LISTENING_MEDIA
@@ -66,7 +67,7 @@ def check_asset(model, ffmpeg, path, asset):
     audio = frombuffer(decoded, dtype="<i2").astype("float32") / 32768.0
     results = []
     for cue in asset["cues"]:
-        if cue["kind"] == "answer-window":
+        if cue["kind"] in {"answer-window", "preview-window"}:
             continue
         start = round(cue["startMs"] * sample_rate / 1000)
         end = round(cue["endMs"] * sample_rate / 1000)
@@ -100,9 +101,35 @@ def with_question_numbers(asset, questions):
     ]}
 
 
+def source_assets(form):
+    part2 = load_replacements()
+    matched = matching_draft_media(part2)
+    require(len(matched) == len(part2["items"]), "Render the full draft audio before comparing it")
+    assets = [
+        (PART2_MEDIA / a["filename"], a) for a in read(PART2_MEDIA / "manifest.json")["assets"]
+        if form == "all" or a["itemId"].startswith(f"{form}-")
+    ]
+    if form in {"all", "mock-01"}:
+        visual = load_visual_replacements()
+        require(len(matching_visual_drafts(visual)) == 4, "Render the mock photo and graphic clips before comparison")
+        visual_questions = {group["part"]: group["questions"] for group in visual["groups"]}
+        assets += [(VISUAL_MEDIA / a["filename"], with_question_numbers(a, visual_questions[a["part"]]))
+                   for a in read(VISUAL_MEDIA / "manifest.json")["assets"] if a["kind"] == "audio"]
+        for part in (1, 3, 4):
+            groups = load_groups(part)
+            matched = matching_assets(part, groups)
+            require(not groups or matched, f"Render the full Part {part} draft audio before comparing it")
+            questions = {group["originStimulusId"]: group["questions"] for group in groups}
+            assets += [(LISTENING_MEDIA / f"part-{part}" / filename, with_question_numbers(asset, questions[asset["stimulusId"]]))
+                       for filename, asset in matched.items() if asset["kind"] == "audio"]
+    return assets
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--form", choices=["all", *[f"mock-{number:02}" for number in range(1, 21)]], default="all")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--form", choices=["all", *[f"mock-{number:02}" for number in range(1, 21)]], default="all")
+    selection.add_argument("--assembled", action="store_true", help="Check the calibrated Mock 01 draft recording")
     parser.add_argument("--ffmpeg")
     args = parser.parse_args()
     require(MODEL.is_dir(), f"Install the recognizer model revision {MODEL_REVISION} at {MODEL}")
@@ -117,26 +144,16 @@ def main():
         sys.path.append(str(CACHE / "python"))
         from imageio_ffmpeg import get_ffmpeg_exe
         ffmpeg = get_ffmpeg_exe()
-    part2 = load_replacements()
-    matched = matching_draft_media(part2)
-    require(len(matched) == len(part2["items"]), "Render the full draft audio before comparing it")
-    assets = [
-        (PART2_MEDIA / a["filename"], a) for a in read(PART2_MEDIA / "manifest.json")["assets"]
-        if args.form == "all" or a["itemId"].startswith(f"{args.form}-")
-    ]
-    if args.form in {"all", "mock-01"}:
-        visual = load_visual_replacements()
-        require(len(matching_visual_drafts(visual)) == 4, "Render the mock photo and graphic clips before comparison")
-        visual_questions = {group["part"]: group["questions"] for group in visual["groups"]}
-        assets += [(VISUAL_MEDIA / a["filename"], with_question_numbers(a, visual_questions[a["part"]]))
-                   for a in read(VISUAL_MEDIA / "manifest.json")["assets"] if a["kind"] == "audio"]
-        for part in (1, 3, 4):
-            groups = load_groups(part)
-            matched = matching_assets(part, groups)
-            require(not groups or matched, f"Render the full Part {part} draft audio before comparing it")
-            questions = {group["originStimulusId"]: group["questions"] for group in groups}
-            assets += [(LISTENING_MEDIA / f"part-{part}" / filename, with_question_numbers(asset, questions[asset["stimulusId"]]))
-                       for filename, asset in matched.items() if asset["kind"] == "audio"]
+    form = "mock-01-assembled" if args.assembled else args.form
+    if args.assembled:
+        asset = read(ASSEMBLED_REVIEW / "listening-review.json")
+        path = ASSEMBLED_REVIEW / "listening-review.mp3"
+        require(asset["status"] == "draft-review-only" and asset["audio"] == path.name
+                and hash_file(path) == asset["sha256"], "The calibrated draft needs a matching audio file")
+        questions = [{"id": cue["questionIds"][0]} for cue in asset["cues"] if cue["kind"] == "question"]
+        assets = [(path, with_question_numbers(asset, questions))]
+    else:
+        assets = source_assets(form)
     model = WhisperModel(str(MODEL), device="cpu", compute_type="int8", cpu_threads=4, local_files_only=True)
     results = [check_asset(model, ffmpeg, path, asset) for path, asset in assets]
     cues = [cue for row in results for cue in row["cues"]]
@@ -146,13 +163,13 @@ def main():
         "flaggedForListeningReview": sum(cue["needsListeningReview"] for cue in cues),
     }
     report = {
-        "status": "draft-triage-only", "form": args.form,
+        "status": "draft-triage-only", "form": form,
         "recognizer": f"faster-whisper {version('faster-whisper')}, Systran/faster-whisper-tiny.en",
         "modelRevision": MODEL_REVISION,
         "modelSha256": model_checksum,
         "summary": summary, "files": results,
     }
-    report_path = REPORT if args.form == "all" else REPORT.with_stem(f"{REPORT.stem}-{args.form}")
+    report_path = REPORT if form == "all" else REPORT.with_stem(f"{REPORT.stem}-{form}")
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"{summary['files']} draft audio files, {summary['spokenCues']} cues. "

@@ -3,6 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 const port = Number(process.env.TOEIC_E2E_PORT ?? 4173);
 const baseURL = `http://localhost:${port}/TOEIC-Mastery/`;
 const publicShell = process.env.TOEIC_E2E_PUBLIC === '1';
+const preview = `node node_modules/vite/bin/vite.js preview${publicShell ? '' : ' --outDir dist-authoring'} --host localhost --port ${port} --strictPort`;
 
 export default defineConfig({
   testDir: './e2e',
@@ -15,10 +16,10 @@ export default defineConfig({
     { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
   ],
   webServer: {
-    command: `node node_modules/vite/bin/vite.js ${publicShell ? 'preview' : '--mode authoring'} --host localhost --port ${port} --strictPort`,
+    command: publicShell ? preview : `npm run build:authoring && ${preview}`,
     env: { VITE_BASE_PATH: '/TOEIC-Mastery/' },
     url: baseURL,
     reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
+    timeout: publicShell ? 60_000 : 120_000,
   },
 });

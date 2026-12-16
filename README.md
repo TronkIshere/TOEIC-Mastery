@@ -62,6 +62,8 @@ npm run preview
 
 `npm run build` tạo bản tĩnh trong `dist/` với ví dụ phân tích câu và hướng dẫn dùng bài mẫu TOEIC. Các chương, câu hỏi và đề thi được mở theo danh mục đã duyệt. Dùng `npm run build:authoring` để tạo bản biên tập riêng trong `dist-authoring/` phục vụ kiểm tra cục bộ.
 
+Khi chạy cục bộ với bộ dữ liệu biên tập, `npm run test:e2e` tự tạo và kiểm thử bản tĩnh trong `dist-authoring/`.
+
 ## Kiểm định và phát hành
 
 ```sh

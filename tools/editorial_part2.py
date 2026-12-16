@@ -242,8 +242,8 @@ def verify_audio_signal(path, cues, expected_duration, ffmpeg):
         segment = pcm[round(start * RATE / 1000):round(finish * RATE / 1000)]
         level = math.sqrt(sum(sample * sample for sample in segment) / len(segment))
         require(max(abs(sample) for sample in segment) < 32000, f"Clipping in a cue for {path.name}")
-        if cue["kind"] == "answer-window":
-            require(level < 30, f"Unexpected sound in answer window for {path.name}")
+        if cue["kind"] in {"answer-window", "preview-window"}:
+            require(level < 30, f"Unexpected sound in {cue['kind']} for {path.name}")
         else:
             require(level > 150, f"Missing or inaudible spoken cue for {path.name}")
 

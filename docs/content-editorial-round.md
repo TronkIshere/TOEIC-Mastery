@@ -4,19 +4,20 @@ Tất cả câu và tư liệu trong đợt này ở khu vực biên tập. Cổ
 
 ## Câu hỏi và phân luồng
 
-- Có 62 bản sửa cục bộ, gồm 20 bản mới về **Mệnh đề quan hệ** và **Từ nối, dấu câu**. Các bản sửa giữ mã câu gốc, có lời giải riêng cho từng lựa chọn và dẫn chứng trong câu. [Mệnh đề quan hệ](https://dictionary.cambridge.org/us/grammar/british-grammar/relative-pronouns/), [dấu câu giữa hai mệnh đề](https://owl.purdue.edu/owl/general_writing/punctuation/commas/commas_vs_semicolons.html)
+- Có 78 bản sửa cục bộ. Đợt mới bổ sung 16 câu về **mệnh đề danh từ và câu gián tiếp**, nâng nhóm này từ 10 lên 26 họ câu ứng viên trong kiểm tra hiện tại. Các câu giữ mã gốc và phần luyện hoặc kiểm tra của mã đó. Mỗi câu có tình huống, phương án nhiễu, lời giải riêng và dấu hiệu trong câu. [Câu hỏi gián tiếp](https://dictionary.cambridge.org/uk/grammar/british-grammar/indirect-speech-reporting-questions), [mệnh đề với that](https://dictionary.cambridge.org/us/grammar/british-grammar/that-clauses), [câu chẻ](https://dictionary.cambridge.org/uk/grammar/british-grammar/cleft)
 - Đề 01 và 02 có đủ 25 câu Part 2 đã biên tập. Các đề còn lại có một câu Q7 thay thế. Các câu có hai giọng đọc, ba lựa chọn, bản dịch, bằng chứng và lý do chấm riêng.
 - Đề 01 có đủ 30 câu Part 4 trong mười bài nói mới. Hai câu yêu cầu dùng đồng thời nội dung đã nghe và một bảng. Đáp án bảng được đối chiếu lại với các ràng buộc về loại đơn, thời gian, sức chứa và thiết bị trong lời thoại.
 - Đề 01 đã biên tập 30 câu Part 5 và 16 câu Part 6. Part 6 dùng bốn văn bản gốc với bốn câu chèn. Mỗi câu có bản dịch, lý do cho từng lựa chọn và dẫn chứng trong văn bản. [Mệnh đề thời gian](https://assets.cambridge.org/97811076/48975/excerpt/9781107648975_excerpt.pdf#page=2), [dạng động từ sau giới từ](https://assets.cambridge.org/97805211/65273/excerpt/9780521165273_excerpt.pdf#page=10)
 - Part 7 của đề 01 có 54 câu mới trong 10 bài đọc đơn, hai bộ đọc đôi và ba bộ đọc ba văn bản. Các câu nhiều văn bản có dẫn chứng theo mã tài liệu, gồm những câu cần kết hợp hai hay ba nguồn mới chọn được đáp án.
 - Đề 01 có đủ sáu câu ảnh Part 1 và 39 câu Part 3, chia thành 13 hội thoại có hai hoặc ba người nói. Ba cụm Part 3 dùng bảng để buộc người làm kết hợp thông tin nghe với giờ, điều kiện dịch vụ hoặc số chỗ còn lại.
-- Đề 01 đã biên tập đủ 200 vị trí. Tổng cộng có 243 vị trí thay thế trong các đề. Theo kiểm tra dấu vết trùng lặp hiện tại, các câu thay thế tách khỏi ngân hàng chuyên đề và đề khác. `.content-audit/editorial-worklist.json` liệt kê cụm cần duyệt trong 93 nhóm và các câu còn chung cụm của từng đề.
+- Đề 02 có đủ 30 câu Part 5 và 16 câu Part 6. Bốn đoạn Part 6 có đủ câu chèn và dẫn chứng trong đoạn.
+- Đề 01 đã biên tập đủ 200 vị trí. Tổng cộng có 289 vị trí thay thế trong các đề. Theo kiểm tra dấu vết trùng lặp hiện tại, các câu thay thế tách khỏi ngân hàng chuyên đề và đề khác. `.content-audit/editorial-worklist.json` liệt kê cụm cần duyệt trong 93 nhóm và các câu còn chung cụm của từng đề.
 
 ## Tư liệu
 
 97 bản thu nháp được tạo từ kịch bản mới bằng Piper và giọng LibriTTS-R. Đề 01 có 54 bản thu, tương ứng với toàn bộ nhóm câu Listening. Đề 02 có 25 bản thu cho Part 2. Công cụ kiểm checksum, thứ tự cue, thời lượng giải mã, mức tín hiệu và khoảng trả lời. Các manifest dưới `content/editorial/media/` ghi phiên bản mô hình và nguồn. Lượt nghe duyệt của biên tập viên và xác nhận quyền sử dụng vẫn cần hoàn tất. [Thẻ mô hình](https://huggingface.co/rhasspy/piper-voices/blob/3ec800d/en/en_US/libritts_r/medium/MODEL_CARD), [giấy phép dữ liệu LibriTTS-R](https://www.openslr.org/141/)
 
-Nhận dạng ngoại tuyến đối chiếu lời thoại, số câu và nhãn lựa chọn với kịch bản. Báo cáo riêng nằm ở `.content-audit/audio-transcript-review-mock-01.json` và `.content-audit/audio-transcript-review-mock-02.json`. Bản nghe liên tục và các mốc tới từng nhóm câu của đề 01 nằm ở `.content-audit/mock-01/`. Thời lượng nghe duyệt đo được khoảng 28 phút, với mốc chuẩn của đề mô phỏng là khoảng 45 phút. [Phiên bản mô hình nhận dạng](https://huggingface.co/Systran/faster-whisper-tiny.en/tree/0d3d19a32d3338f10357c0889762bd8d64bbdeba)
+Nhận dạng ngoại tuyến đối chiếu lời thoại, số câu và nhãn lựa chọn với kịch bản. Bản nghe liên tục của đề 01 nằm ở `.content-audit/mock-01/` và đo được khoảng 45 phút sau khi hiệu chỉnh. Bản ghép có 100 khoảng trả lời theo thứ tự câu, 23 khoảng xem trước ở Part 3 và Part 4, lời hướng dẫn riêng và lời báo chuyển sang Reading. Các khoảng trả lời dài 5, 8 hoặc 12 giây theo dạng câu. Khoảng xem trước 11 hoặc 14 giây là thiết kế riêng của bản mô phỏng. Báo cáo đối chiếu của tệp ghép nằm ở `.content-audit/audio-transcript-review-mock-01-assembled.json`. [Định dạng chính thức](https://www.ets.org/toeic/about/listening-reading.html), [kịch bản đề mẫu và thời gian trả lời](https://www.fr.ets.org/content/dam/ets-org/fr/pdfs/toeic/sample-test-listening-reading.pdf#page=26)
 
 Ảnh Part 1 được tạo bằng ImageGen tích hợp và lưu trong `content/editorial/media/mock-01/`. Bộ lệnh tạo năm ảnh mới và ghi chú chi tiết nhìn thấy nằm trong `content/editorial/mock-01-part-1-replacements.json`. Ba bảng Part 3 và hai bảng Part 4 được dựng từ dữ liệu của từng cụm. Sáu ảnh và năm bảng đã được kiểm tra trực quan và giải mã PNG. [Điều khoản của công cụ tạo ảnh](https://openai.com/policies/terms-of-use/)
 
@@ -30,6 +31,7 @@ python tools/editorial_talks.py verify --part 1 --ffmpeg ffmpeg
 python tools/editorial_talks.py verify --part 3 --ffmpeg ffmpeg
 python tools/editorial_talks.py verify --part 4 --ffmpeg ffmpeg
 python tools/assemble_editorial_listening.py --ffmpeg ffmpeg
+python tools/editorial_transcript_check.py --assembled --ffmpeg ffmpeg
 npm run content:publish
 ```
 
