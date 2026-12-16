@@ -20,12 +20,13 @@ SPEAKERS = {2, 10, 15}
 DIALOGUE_SPEAKERS = {8, 10, 15}
 
 
-def load_groups(part, form="mock-01"):
+def load_groups(part, form="mock-01", *, batch=None):
     require(form in FORMS, f"Unknown mock form: {form}")
-    bank = EDITORIAL / f"{form}-part-{part}-replacements.json"
-    if not bank.is_file():
-        return []
-    batch = read(bank)
+    if batch is None:
+        bank = EDITORIAL / f"{form}-part-{part}-replacements.json"
+        if not bank.is_file():
+            return []
+        batch = read(bank)
     require((batch["status"], batch["exam"], batch["part"], batch["revision"]) == ("draft", form, part, 2),
             f"Part {part} must remain a revision of {form} with draft status")
     groups = batch["groups"]

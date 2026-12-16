@@ -14,6 +14,7 @@ from pathlib import Path
 from editorial_part2 import load_replacements, matching_draft_media
 from editorial_talks import load_groups, matching_assets, stimulus_words
 from editorial_visuals import load_visual_replacements, matching_visual_drafts
+from import_mock02_delivery import received_group_recordings
 from verify_release import sha256, verify_release
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -523,6 +524,7 @@ def audit(seed, edits):
                 "promptCandidate": next((q["id"] for q in items if q["id"] in edits), items[0]["id"]),
             })
         queues["topics"].append({"id": ident, "target": {"practice": 200, "holdout": 100}, "reviewPackets": routes})
+    received_mock02 = received_group_recordings()
     for exam in exams:
         proposed_questions = alternate_mock_groups[len(report["mocks"])][0]
         replacement_ids = [q["id"] for q in proposed_questions if q["id"] in staged]
@@ -532,10 +534,15 @@ def audit(seed, edits):
         media = [name for (form, _), assets in listening_assets.items() if form == exam["id"] for name in assets]
         if exam["id"] == "mock-01":
             media.extend(visual_draft_files)
+        received = {}
+        if exam["id"] == "mock-02":
+            local_groups = {asset["stimulusId"] for (form, _), assets in listening_assets.items()
+                            if form == exam["id"] for asset in assets.values() if asset["kind"] == "audio"}
+            received = {group: name for group, name in received_mock02.items() if group not in local_groups}
         media.sort()
         missing_recordings = sum(s["part"] < 5 for s in exam["stimuli"]) - len(part2_recordings) - sum(
             filename.endswith(".mp3") for filename in media
-        )
+        ) - len(received)
         blockers = ["independent editorial review pending", "difficulty calibration unavailable",
                     "human media review and publication rights pending"]
         if missing_recordings:
@@ -548,6 +555,7 @@ def audit(seed, edits):
             "unrecordedListeningGroups": missing_recordings,
             "checksumMatchedDraftParts": part2_recordings,
             "additionalChecksumMatchedDraftMedia": media,
+            "deliveryGroupRecordings": received,
             "proposedReplacementIds": replacement_ids,
             "stagedQuestionsByPart": {str(part): by_part[part] for part in range(1, 8)},
             "overlappingItemsAfterProposedChanges": len(overlapping),
@@ -580,7 +588,7 @@ def audit(seed, edits):
               "|---|---:|---:|---:|---:|---:|---|"]
     for e in report["mocks"]:
         lines.append(f"| {e['id']} | 200 | {e['requiredPhotos']} | {e['unrecordedListeningGroups']} | "
-                     f"{len(e['checksumMatchedDraftParts']) + len(e['additionalChecksumMatchedDraftMedia'])} | "
+                     f"{len(e['checksumMatchedDraftParts']) + len(e['additionalChecksumMatchedDraftMedia']) + len(e['deliveryGroupRecordings'])} | "
                      f"{e['overlappingItemsAfterProposedChanges']} | No |")
     (AUDIT / "content.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"{report['seedRecords']} drafts. {report['mockPracticeFamilyOverlap']} mock/practice families overlap. "
