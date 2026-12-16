@@ -36,7 +36,7 @@ Hướng dẫn học và audio đều giữ trạng thái nháp. Bản công kha
 - Chương 3 có 32 đoạn hiệu đính ở cả 12 mục về thì. Mỗi đoạn mới gắn đúng mã khối, nguyên văn và heading của Word. Bản gốc được giữ riêng. [Quá khứ hoàn thành](https://dictionary.cambridge.org/grammar/british-grammar/past-perfect-i-had-worked), [tương lai tiếp diễn và hoàn thành](https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2/future-continuous-future-perfect)
 - Bổ sung 23 đoạn ở ba chương về mẫu câu, hòa hợp chủ–vị và từ nối. Có các cặp so sánh SVOC với SVOO, danh từ trung tâm với cụm chen vào, cũng như hạn chót với thời gian kéo dài. `.content-audit/theory-review.json` nối 383 đề mục với các khối Word và đánh dấu mục điều hướng. [Mẫu mệnh đề](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/clause-structure-verb-patterns), [hòa hợp chủ–vị](https://dictionary.cambridge.org/grammar/british-grammar/subject-verb-agreement), [liên từ chỉ thời gian](https://dictionary.cambridge.org/grammar/british-grammar/while)
 - Đợt trước bổ sung 16 câu mệnh đề danh từ và câu gián tiếp, nâng nhóm từ 10 lên 26 họ câu ứng viên. [Câu hỏi gián tiếp](https://dictionary.cambridge.org/uk/grammar/british-grammar/indirect-speech-reporting-questions), [mệnh đề với that](https://dictionary.cambridge.org/us/grammar/british-grammar/that-clauses), [câu chẻ](https://dictionary.cambridge.org/uk/grammar/british-grammar/cleft)
-- Đề 01 và 02 có đủ 25 câu Part 2 đã biên tập. Các đề còn lại có một câu Q7 thay thế. Các câu có hai giọng đọc, ba lựa chọn, bản dịch, bằng chứng và lý do chấm riêng.
+- Đề 01–04 có đủ 25 câu Part 2 đã biên tập. Đề 05–20 có một câu Q007 thay thế. Các câu có hai giọng đọc, ba lựa chọn, bản dịch, bằng chứng và lý do chấm riêng.
 - Đề 01 có đủ 30 câu Part 4 trong mười bài nói mới. Hai câu yêu cầu dùng đồng thời nội dung đã nghe và một bảng. Đáp án bảng được đối chiếu lại với các ràng buộc về loại đơn, thời gian, sức chứa và thiết bị trong lời thoại.
 - Đề 01 đã biên tập 30 câu Part 5 và 16 câu Part 6. Part 6 dùng bốn văn bản gốc với bốn câu chèn. Mỗi câu có bản dịch, lý do cho từng lựa chọn và dẫn chứng trong văn bản. [Mệnh đề thời gian](https://assets.cambridge.org/97811076/48975/excerpt/9781107648975_excerpt.pdf#page=2), [dạng động từ sau giới từ](https://assets.cambridge.org/97805211/65273/excerpt/9780521165273_excerpt.pdf#page=10)
 - Part 7 của đề 01 có 54 câu mới trong 10 bài đọc đơn, hai bộ đọc đôi và ba bộ đọc ba văn bản. Các câu nhiều văn bản có dẫn chứng theo mã tài liệu, gồm những câu cần kết hợp hai hay ba nguồn mới chọn được đáp án.
@@ -44,11 +44,11 @@ Hướng dẫn học và audio đều giữ trạng thái nháp. Bản công kha
 - Đề 02 có đủ 30 câu Part 5 và 16 câu Part 6. Bốn đoạn Part 6 có đủ câu chèn và dẫn chứng trong đoạn.
 - Đề 02 có đủ 54 câu Part 7 trong 10 bài đọc đơn, hai bộ đọc đôi và ba bộ đọc ba văn bản. 16 câu yêu cầu kết hợp dẫn chứng từ nhiều tài liệu. Các câu có bản dịch, lý do từng lựa chọn và dẫn chứng theo mã tài liệu. [Cấu trúc Part 7 của ETS](https://www.ets.org/pdfs/toeic/toeic-listening-reading-test-examinee-handbook.pdf#page=7)
 - Đề 02 có 30 câu Part 4 với mười bài nói, gồm hai bài cần đối chiếu nội dung nghe với bảng. Gói bàn giao bổ sung đủ 6 câu Part 1 và 39 câu Part 3, nâng tổng số lên 200. Hai lời giải Part 3 được làm rõ khi nhập. 155 vị trí tái dùng giữ nguyên lựa chọn, khóa và lý do.
-- Đề 01 đã biên tập đủ 200 vị trí. Tổng cộng có 418 vị trí thay thế trong các đề. Kiểm tra dấu vết trùng lặp hiện tại xác nhận các câu thay thế tách khỏi ngân hàng chuyên đề và đề khác. `.content-audit/editorial-worklist.json` liệt kê cụm cần duyệt trong 93 nhóm và các câu còn chung cụm của từng đề.
+- Đề 01 và 02 đã biên tập đủ 200 vị trí mỗi đề. Kiểm tra dấu vết trùng lặp xác nhận các câu thay thế tách khỏi ngân hàng chuyên đề và đề khác theo đồ thị bản nháp. `.content-audit/editorial-worklist.json` liệt kê cụm cần duyệt trong 93 nhóm và các câu còn chung cụm của từng đề.
 
 ## Tư liệu
 
-107 bản thu nháp được tạo từ kịch bản mới bằng Piper và giọng LibriTTS-R. Đề 01 có 54 bản thu cho toàn bộ nhóm câu Listening. Đề 02 có 25 bản thu Part 2 và mười bản thu Part 4. Hai bảng Part 4 của Đề 02 được dựng từ chính dữ liệu câu hỏi. Công cụ kiểm checksum, thứ tự cue, thời lượng giải mã, mức tín hiệu và khoảng trả lời. Các manifest dưới `content/editorial/media/` ghi phiên bản mô hình và nguồn. Lượt nghe duyệt của biên tập viên và xác nhận quyền sử dụng vẫn cần hoàn tất. [Thẻ mô hình](https://huggingface.co/rhasspy/piper-voices/blob/3ec800d/en/en_US/libritts_r/medium/MODEL_CARD), [giấy phép dữ liệu LibriTTS-R](https://www.openslr.org/141/)
+Đợt biên tập Đề 01–02 tạo 107 bản thu nháp bằng Piper và giọng LibriTTS-R. Đề 01 có 54 bản thu cho toàn bộ nhóm câu Listening. Đề 02 có 25 bản thu Part 2 và mười bản thu Part 4 từ đợt này. Hai bảng Part 4 của Đề 02 được dựng từ chính dữ liệu câu hỏi. Công cụ kiểm checksum, thứ tự cue, thời lượng giải mã, mức tín hiệu và khoảng trả lời. Các manifest dưới `content/editorial/media/` ghi phiên bản mô hình và nguồn. Lượt nghe duyệt của biên tập viên và xác nhận quyền sử dụng vẫn cần hoàn tất. [Thẻ mô hình](https://huggingface.co/rhasspy/piper-voices/blob/3ec800d/en/en_US/libritts_r/medium/MODEL_CARD), [giấy phép dữ liệu LibriTTS-R](https://www.openslr.org/141/)
 
 Gói Đề 02 bổ sung 19 bản thu Flite, sáu ảnh, hai bảng, âm mẫu và bản nghe ghép dài 43:09.840 với đủ 100 mốc trả lời. Bản ghép dùng cả Flite và Piper, còn chờ nghe duyệt và xác nhận quyền. `tools/import_mock02_delivery.py` kiểm hash của tệp bàn giao, đối chiếu câu và khóa với bản nguồn, giải mã media và ghi biên nhận đường dẫn tại `content/editorial/incoming/batch-01-mock-02/`. Câu và hình chuyển về đường dẫn biên tập hiện có, bản nghe nhận từ gói được lưu ở `content/editorial/media/mock-02/received/`.
 
@@ -59,6 +59,36 @@ Nhận dạng ngoại tuyến đối chiếu lời thoại, số câu và nhãn 
 Trong gói đã duyệt, đưa dẫn chứng Part 7 vào `documentEvidence` theo mã văn bản. Với đồ họa dạng bảng, đưa tiêu đề, cột và hàng từ nguồn vào `visualTable` để ứng dụng hiển thị nội dung dưới dạng bảng HTML. Ghi nhãn ảnh Part 1 riêng để tránh gợi ý đáp án trong phòng thi.
 
 Ảnh Part 1 được tạo bằng ImageGen tích hợp và lưu trong `content/editorial/media/mock-01/`. Bộ lệnh tạo năm ảnh mới và ghi chú chi tiết nhìn thấy nằm trong `content/editorial/mock-01-part-1-replacements.json`. Ba bảng Part 3 và hai bảng Part 4 được dựng từ dữ liệu của từng cụm. Sáu ảnh và năm bảng đã được kiểm tra trực quan và giải mã PNG. [Điều khoản của công cụ tạo ảnh](https://openai.com/policies/terms-of-use/)
+
+## Bộ mẫu nghiệm thu nội bộ Đề 01 và 02
+
+Ngày 17/12/2026, chọn Đề 01 và Đề 02 làm bộ mẫu bàn giao nội bộ cho Đề 03–20, dựa trên hồ sơ biên tập hiện có. Mỗi đề có 200 câu gồm 100 câu Listening và 100 câu Reading, 54 nhóm nghe và 100 mốc trả lời. Dùng hai đề này để đối chiếu cách đặt ID, nối câu hỏi với tư liệu, ghi dẫn chứng trong lời giải và đóng gói bản nghe.
+
+| Đề | Bản nghe ghép và cue | Ảnh và đồ họa | Dữ liệu biên tập |
+| --- | --- | --- | --- |
+| 01 | 44:44.434. `.content-audit/mock-01/listening-review.mp3` và `listening-review.json` trong cùng thư mục. | 6 ảnh Part 1 và 5 bảng Part 3–4 trong `content/editorial/media/mock-01/`. | Các tệp `mock-01-part-*-replacements.json`, `mock-01-part-2-completion.json`, `mock-part-2-replacements.json` và `mock-01-visual-replacements.json` trong `content/editorial/`. |
+| 02 | 43:09.840. `listening.mp3`, `cues.json`, `transcript.jsonl` và `sample.mp3` trong `content/editorial/media/mock-02/received/`. | 6 ảnh Part 1 và 4 bảng Part 3–4 trong `content/editorial/media/mock-02/`. | Dùng `import-paths.json` trong `content/editorial/incoming/batch-01-mock-02/` để tra `form.json`, `answers.json` và các tư liệu. Hai lời giải sửa khi nhập được ghi trong `local-rationale-edits.json` ở cùng thư mục. |
+
+**Trạng thái phát hành của cả hai đề: bản nháp, chờ duyệt.** Khi chuẩn bị phát hành, đối chiếu bản nghe với cue và transcript, rà câu hỏi, đáp án và dẫn chứng theo phiên bản đã chọn, rồi ghi người duyệt và bằng chứng quyền phân phối vào hồ sơ phát hành.
+
+## Gói nội bộ Đề 03 và 04
+
+Ngày 17/12/2026, chốt bản bàn giao nội bộ v1 tại `content/editorial/incoming/batch-02-mocks-03-04/TOEIC-Mastery-03-04-noi-bo-v1.zip`. Biên nhận `internal-handoff.json` cùng thư mục ghi SHA-256 của gói, kết quả kiểm 150 mục trong ZIP, mã câu và đáp án của cả hai đề, cùng thứ tự 100 mốc trả lời mỗi đề. Đây là bản dùng để tham chiếu khi bàn giao Đề 03 và 04.
+
+`npm run dev` xác minh biên nhận và dựng hai đề vào `.authoring/`. Trang [Thư viện đề thi thử nội bộ](http://localhost:5173/#/mocks) mở phòng thi 200 câu, sử dụng bản nghe ghép và đồng hồ Reading 75 phút. Ứng dụng chỉ tải khóa đáp án khi nộp bài và lưu kết quả vào lịch sử bản nháp.
+
+Bản GitHub Pages lấy các đề luyện 03 và 04 từ `public/study/mocks/`. Mỗi đề dùng phòng thi 200 câu, bản nghe ghép và đồng hồ Reading 75 phút. Danh mục công khai đánh dấu `studyPlayable` cho hai đề, còn cổng phát hành kho kiểm định tiếp tục dùng `ready`. Gói web có ghi nguồn ảnh ImageGen, audio Piper và giấy phép CC BY 4.0 của mô hình giọng LibriTTS-R.
+
+Dữ liệu biên tập nằm trong `content/editorial/mock-03-part-*.json` và `content/editorial/mock-04-part-*.json`, bên cạnh Q007 tái dùng từ kho Part 2. Đề 03 nhập đủ nội dung từ tài liệu bàn giao. Đề 04 bổ sung 46 câu Part 7, gồm câu Q149 mới và nội dung từ Q156 đến Q200. Sáu câu Q149–154 trong tài liệu dịch sang Q150–155 để giữ đúng cụm văn bản nguồn. Mỗi đề đủ 100 câu Listening và 100 câu Reading.
+
+| Đề | Nhóm nghe | Mốc trả lời | Bản nghe ghép | Ảnh Part 1 | Bảng Part 3–4 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 03 | 54 | 100 | 45:01.997 | 6 | 4 |
+| 04 | 54 | 100 | 44:12.359 | 6 | 4 |
+
+Gói v1 có đề thi, phiếu trả lời, đáp án và lời giải tiếng Việt, bản nghe ghép, clip từng nhóm, cue, ảnh, bảng và manifest checksum. `photo-manifest.json` của từng đề lưu prompt ảnh và mã câu. Các ảnh do ImageGen tạo, đã đối chiếu trực quan với đáp án. Bản nghe tổng hợp bằng Piper. Đồ thị bản nháp ghi nhận 0 câu thuộc cụm trùng với kho luyện hoặc đề khác ở mỗi đề. Trạng thái phát hành là bản nháp đang chờ nghe duyệt, rà ngôn ngữ độc lập, hiệu chuẩn độ khó và phê duyệt quyền công bố.
+
+Đã giải mã và kiểm thứ tự các mốc trả lời của hai bản nghe ghép. Nhận dạng tiếng nói ngoại tuyến trên clip từng nhóm đánh dấu 105 đoạn của Đề 03 và 104 đoạn của Đề 04 để nghe rà. Các báo cáo QA trong gói ghi lời dự kiến, kết quả nhận dạng và checksum từng clip.
 
 ## Kiểm tra lại
 

@@ -17,6 +17,7 @@ from editorial_talks import load_groups, matching_assets, stimulus_words
 from editorial_visuals import load_visual_replacements, matching_visual_drafts
 from import_mock02_delivery import received_group_recordings
 from lesson_guides import load_guides
+from preview_mocks import compile_internal_mock, internal_mock_handoffs
 from verify_release import sha256, verify_release
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -307,11 +308,15 @@ def mock_reading_groups(exams, part):
         groups = batch["groups"]
         if [group["id"] for group in groups] != list(source):
             raise ValueError(f"Expected the original Part {part} groups in order for {exam_id}")
+        original_items = {q["id"]: q for members in source.values() for q in members}
+        if [q["id"] for group in groups for q in group["items"]] != list(original_items):
+            raise ValueError(f"Expected the original Part {part} questions in order for {exam_id}")
         for group in groups:
-            original = source[group["id"]]
             items = group["items"]
-            if ([q["id"] for q in items] != [q["id"] for q in original]
-                    or group["family"] in {q["variantFamilyId"] for q in original}):
+            single_passage = part == 7 and len(documents[group["id"]]) == 1
+            expected_sizes = range(2, 5) if single_passage else (len(source[group["id"]]),)
+            if (len(items) not in expected_sizes
+                    or any(group["family"] == original_items[q["id"]]["variantFamilyId"] for q in items)):
                 raise ValueError(f"Invalid Part {part} question order or family for {group['id']}")
             if [doc["id"] for doc in group["documents"]] != [doc["id"] for doc in documents[group["id"]]]:
                 raise ValueError(f"Invalid Part {part} document IDs for {group['id']}")
@@ -440,7 +445,7 @@ def audit(seed, edits):
     for group in (*completion_drafts, *reading_drafts):
         for q in group["items"]:
             question = {**q, "prompt": f"Choose the best option for [{q['blank']}]."} if "blank" in q else q
-            staged[q["id"]] = (group["family"], question, {"documents": group["documents"]})
+            staged[q["id"]] = (group["family"], {**question, "stimulusId": group["id"]}, {"documents": group["documents"]})
     alternate_mock_groups = []
     for exam in exams:
         stimuli = {s["id"]: s for s in exam["stimuli"]}
@@ -453,7 +458,8 @@ def audit(seed, edits):
             question = {**source, "variantFamilyId": family, "stem": replacement["prompt"],
                         "options": [{"id": k, "text": v} for k, v in replacement["options"].items()]}
             if stimulus_patch is not None:
-                stimulus_id = question["stimulusId"]
+                stimulus_id = replacement.get("stimulusId", question["stimulusId"])
+                question["stimulusId"] = stimulus_id
                 stimuli[stimulus_id] = {**stimuli[stimulus_id], **stimulus_patch}
             questions.append(question)
         alternate_mock_groups.append((questions, stimuli))
@@ -645,7 +651,12 @@ def compile_preview(seed, report, component, mock_components, revisions):
     for block in lesson_blocks(blocks):
         by_node[block["nodeId"]].append(block)
     guides, assets = load_guides(curriculum["headings"], by_node)
-    version = "authoring-" + digest([curriculum, blocks, vocab, banks, practice, exams, revisions, guides])[:16]
+    handoffs = internal_mock_handoffs(CONTENT / "editorial")
+    handoff_versions = {form: checksum for form, (_, checksum) in handoffs.items()}
+    inputs = [curriculum, blocks, vocab, banks, practice, exams, revisions, guides]
+    if handoff_versions:
+        inputs.append(handoff_versions)
+    version = "authoring-" + digest(inputs)[:16]
     output = Path(".authoring/content")
     release = output / "releases" / version
     for source, url in assets:
@@ -722,9 +733,12 @@ def compile_preview(seed, report, component, mock_components, revisions):
         write(release / f"questions/{skill}.json", {"questions": rendered, "stimuli": stimuli})
         write(release / f"answers/{skill}.json", keys)
     write(release / "curriculum.json", curriculum["headings"])
+    source_exams = {exam["id"]: exam for exam in exams}
+    for form, (archive, _) in handoffs.items():
+        compile_internal_mock(archive, source_exams[form], by_code, output.parent, release)
     write(output / "manifest.json", {
         "version": version, "status": "draft", "skills": available,
-        "mocks": [{"id": e["id"], "number": i, "ready": False, "candidateRecords": 200}
+        "mocks": [{"id": e["id"], "number": i, "ready": False, "previewReady": e["id"] in handoffs, "candidateRecords": 200}
                   for i, e in enumerate(exams, 1)],
         "vocabNodes": list(glossary),
     })
@@ -746,6 +760,52 @@ def editorial():
     return revisions
 
 
+def study_mock_files(root, mocks):
+    files = set()
+    for form in mocks:
+        if not form.get("studyPlayable"):
+            continue
+        ident = form["id"]
+        if not re.fullmatch(r"mock-\d{2}", ident) or form["ready"] or form["candidateRecords"] != 200:
+            raise ValueError(f"Invalid study mock catalog entry: {ident}")
+        base = f"mocks/{ident}"
+        exam = read(root / base / "exam.json")
+        answers = read(root / base / "answers.json")
+        questions = exam["questions"]
+        ids = [q["id"] for q in questions]
+        if (exam["id"] != ident or ids != [f"{ident}-q{number:03}" for number in range(1, 201)]
+                or [q["part"] for q in questions] != [part for part, count in PARTS.items() for _ in range(count)]
+                or set(answers) != set(ids)
+                or any(q["status"] != "study" or q["type"] != "toeic-mcq"
+                       or len(q["options"]) != (3 if q["part"] == 2 else 4)
+                       or answers[q["id"]]["answerId"] not in {o["id"] for o in q["options"]} for q in questions)):
+            raise ValueError(f"Invalid study mock questions or answers: {ident}")
+        cues = exam["cues"]
+        if ([cue["questionId"] for cue in cues] != ids[:100]
+                or any(not 0 <= cue["startMs"] < cue["endMs"] <= exam["listeningMs"] for cue in cues)
+                or any(left["endMs"] > right["startMs"] for left, right in zip(cues, cues[1:]))
+                or not 2_550_000 <= exam["listeningMs"] <= 2_850_000 or exam["readingMs"] != 4_500_000):
+            raise ValueError(f"Invalid study mock timing: {ident}")
+        assets = {asset["path"]: asset for asset in exam["assets"]}
+        visuals = {s["visual"] for s in exam["stimuli"].values() if "visual" in s}
+        if (len(assets) != len(exam["assets"]) or len(visuals) != 10
+                or exam["audioPath"] == exam["samplePath"] or set(assets) != visuals | {exam["audioPath"], exam["samplePath"]}
+                or sum(asset["bytes"] for asset in assets.values()) > 40_000_000
+                or any(q["part"] != 5 and q.get("stimulusId") not in exam["stimuli"] for q in questions)):
+            raise ValueError(f"Invalid study mock assets: {ident}")
+        for path, asset in assets.items():
+            expected = "audio/mpeg" if path.endswith(".mp3") else "image/webp" if path.endswith(".webp") else "image/png"
+            if not re.fullmatch(rf"study/{base}/media/[a-z0-9-]+\.(mp3|webp|png)", path) or asset["mime"] != expected:
+                raise ValueError(f"Invalid study mock media path: {path}")
+            name = path.removeprefix("study/")
+            media = root / name
+            if media.stat().st_size != asset["bytes"] or sha256(media) != asset["sha256"]:
+                raise ValueError(f"Invalid study mock media checksum: {path}")
+            files.add(name)
+        files.update((f"{base}/exam.json", f"{base}/answers.json", "mocks/credits.txt"))
+    return files
+
+
 def audit_dist():
     dist = Path("dist")
     if not (dist / "index.html").is_file():
@@ -763,15 +823,16 @@ def audit_dist():
     receipt = read(receipt_path) if receipt_path.exists() else {}
     study_root = dist / "study"
     if study_root.exists():
+        study_manifest = read(study_root / "manifest.json")
+        mock_files = study_mock_files(study_root, study_manifest["mocks"])
         study_files = {path.relative_to(study_root).as_posix(): sha256(path)
                        for path in files if path.is_relative_to(study_root) and path != study_root / "files.json"}
         expected_study = read(study_root / "files.json")
-        if not isinstance(expected_study, dict) or study_files != expected_study or any(
+        if not mock_files <= study_files.keys() or not isinstance(expected_study, dict) or study_files != expected_study or any(
                 not re.fullmatch(r"(manifest|curriculum|lessons/part-[1-5]|(?:questions|answers|vocab)/[a-z0-9-]+)\.json"
                                  r"|audio/h[0-9]+\.mp3", name)
-                for name in study_files):
+                for name in study_files.keys() - mock_files):
             raise ValueError("Unexpected file or checksum mismatch in the web study material.")
-        study_manifest = read(study_root / "manifest.json")
         if (study_manifest["status"] != "study" or any(skill["approved"] for skill in study_manifest["skills"])
                 or any(item["ready"] for item in study_manifest["mocks"])):
             raise ValueError("The web study manifest cannot certify assessment readiness.")

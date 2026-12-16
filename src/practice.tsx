@@ -350,7 +350,6 @@ function Player({ attempt }: { attempt: Attempt }) {
   current.current = { act, attempt };
   useEffect(() => {
     if (!media) return;
-    if (media.cleanup !== undefined) window.clearTimeout(media.cleanup);
     if (!listening) return;
     let lastCue = '';
     const sync = () => {
@@ -384,18 +383,13 @@ function Player({ attempt }: { attempt: Attempt }) {
     sync();
     if (media.audio.ended) ended();
     else if (media.audio.paused) failed();
-    const id = current.current.attempt.id;
     return () => {
       for (const [event, listener] of events) media.audio.removeEventListener(event, listener);
-      media.cleanup = window.setTimeout(() => {
-        if (current.current.attempt.exam?.section === 'reading') return;
-        media.dispose();
-        listeningSessions.delete(id);
-      }, 0);
     };
   }, [listening, media]);
   useEffect(() => {
     if (!media) return;
+    if (media.cleanup !== undefined) window.clearTimeout(media.cleanup);
     const id = attempt.id;
     return () => {
       media.cleanup = window.setTimeout(() => {

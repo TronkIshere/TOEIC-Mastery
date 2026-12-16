@@ -5,7 +5,7 @@ export const authoring = __AUTHORING__;
 
 const safeKey = z.string().regex(/^[a-z0-9][a-z0-9-]*$/);
 const studyGroup = z.enum(['part-1', 'part-2', 'part-3', 'part-4', 'part-5']);
-const studyVersion = 'study-v1';
+export const studyVersion = 'study-v1';
 const pool = z.enum(['practice', 'topic-test']);
 const skillSchema = z.object({
   id: safeKey, title: z.string(), kind: z.string(), nodeIds: z.array(safeKey),
@@ -18,6 +18,8 @@ const catalog = z.object({
   version: safeKey, status: z.enum(['draft', 'published', 'study']), skills: z.array(skillSchema),
   mocks: z.array(z.object({
     id: safeKey, number: z.number().int().positive(), ready: z.boolean(), candidateRecords: z.number(),
+    previewReady: z.boolean().optional(),
+    studyPlayable: z.boolean().optional(),
   })),
   vocabNodes: z.array(safeKey),
 });
@@ -67,9 +69,10 @@ export const questionSchema = z.object({
     && new Set(q.roleTask.roles.map(o => o.id)).size === q.roleTask.roles.length)));
 const document = z.object({ id: z.string(), title: z.string(), text: z.string() });
 const localMedia = z.string().regex(/^media\/[a-z0-9][a-z0-9/_-]*\.(mp3|webp|jpg|png)$/);
+const mockMedia = z.union([localMedia, z.string().regex(/^study\/mocks\/mock-\d{2}\/media\/[a-z0-9-]+\.(mp3|webp|png)$/)]);
 export const stimulusSchema = z.object({
   id: safeKey, kind: z.string(), documents: z.array(document).optional(),
-  visual: localMedia.optional(), visualDescription: z.string().optional(), visualTable: visualTable.optional(),
+  visual: mockMedia.optional(), visualDescription: z.string().optional(), visualTable: visualTable.optional(),
   audio: z.union([localMedia, z.string().regex(/^study\/audio\/h[0-9]+\.mp3$/)]).optional(),
 });
 const pack = z.object({ questions: z.array(questionSchema), stimuli: z.record(z.string(), stimulusSchema) });
@@ -83,7 +86,7 @@ export const answerSchema = z.object({
 });
 const answerPack = z.record(safeKey, answerSchema);
 const media = z.object({
-  path: localMedia, sha256: z.string().regex(/^[a-f0-9]{64}$/), bytes: z.number().int().positive(),
+  path: mockMedia, sha256: z.string().regex(/^[a-f0-9]{64}$/), bytes: z.number().int().positive(),
   mime: z.enum(['audio/mpeg', 'image/webp', 'image/jpeg', 'image/png']),
 });
 const cue = z.object({
@@ -92,7 +95,7 @@ const cue = z.object({
 const examSchema = pack.extend({
   id: safeKey, listeningMs: z.number().int().min(2_550_000).max(2_850_000),
   readingMs: z.literal(4_500_000), assets: z.array(media).min(8),
-  audioPath: localMedia, samplePath: localMedia, cues: z.array(cue).min(1),
+  audioPath: mockMedia, samplePath: mockMedia, cues: z.array(cue).min(1),
 }).superRefine((exam, ctx) => {
   const blueprint = [6, 25, 39, 30, 30, 16, 54];
   const assets = new Map(exam.assets.map(a => [a.path, a]));
@@ -101,7 +104,7 @@ const examSchema = pack.extend({
   const order = blueprint.flatMap((count, index) => Array<number>(count).fill(index + 1));
   const cueQuestions = new Set(exam.cues.map(c => c.questionId));
   if (ids.size !== 200 || exam.questions.length !== 200 || exam.questions.some((q, index) =>
-    q.part !== order[index] || q.status !== 'published' || q.type !== 'toeic-mcq'
+    q.part !== order[index] || q.type !== 'toeic-mcq'
     || q.options.length !== (q.part === 2 ? 3 : 4)
     || (q.part !== 5 && (!q.stimulusId || !exam.stimuli[q.stimulusId]))
     || (q.part === 1 && (!exam.stimuli[q.stimulusId!]?.visual || !cueQuestions.has(q.id)))
@@ -212,8 +215,14 @@ function studyOrRelease<S extends z.ZodType>(version: string, path: string, sche
 export const loadVocab = (version: string, id: string) => studyOrRelease(version, `vocab/${safeKey.parse(id)}.json`, z.array(sense));
 export const loadQuestions = (version: string, skill: string) => studyOrRelease(version, `questions/${safeKey.parse(skill)}.json`, pack);
 export const loadAnswers = (version: string, skill: string) => studyOrRelease(version, `answers/${safeKey.parse(skill)}.json`, answerPack);
-export const loadExam = (version: string, id: string) => load(`releases/${safeKey.parse(version)}/mocks/${safeKey.parse(id)}/exam.json`, examSchema);
-export const loadExamAnswers = (version: string, id: string) => load(`releases/${safeKey.parse(version)}/mocks/${safeKey.parse(id)}/answers.json`, answerPack);
+export function loadExam(version: string, id: string) {
+  const study = version === studyVersion;
+  const status = study ? 'study' : authoring ? 'draft' : 'published';
+  const prefix = study ? `study/mocks/${safeKey.parse(id)}/media/` : 'media/';
+  return studyOrRelease(version, `mocks/${safeKey.parse(id)}/exam.json`, examSchema.refine(exam =>
+    exam.questions.every(q => q.status === status) && exam.assets.every(asset => asset.path.startsWith(prefix))));
+}
+export const loadExamAnswers = (version: string, id: string) => studyOrRelease(version, `mocks/${safeKey.parse(id)}/answers.json`, answerPack);
 
 export function fold(text: string) {
   return text.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/đ/g, 'd').trim();

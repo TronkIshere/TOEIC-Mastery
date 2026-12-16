@@ -4,7 +4,7 @@ import shutil
 from collections import defaultdict
 from pathlib import Path
 
-from content_pipeline import lesson_blocks, read, rows, stage_lesson_revisions, write
+from content_pipeline import lesson_blocks, read, rows, stage_lesson_revisions, study_mock_files, write
 from export_study_exercises import export_study_exercises
 from lesson_guides import load_guides
 from verify_release import require, sha256
@@ -63,11 +63,17 @@ def main():
         packs[group][node_id] = [*study, guide]
 
     report = read(Path(".content-audit/content.json"))
+    previous_manifest = root / "manifest.json"
+    prior_mocks = read(previous_manifest)["mocks"] if previous_manifest.is_file() else []
+    playable = {form["id"] for form in prior_mocks if form.get("studyPlayable")}
     mocks = [
         {"id": form["id"], "number": number, "ready": False, "candidateRecords": form["candidateRecords"]}
         for number, form in enumerate(report["mocks"], 1)
         if sum(form["stagedQuestionsByPart"].values()) == 200 and form["unrecordedListeningGroups"] == 0
     ]
+    for form in mocks:
+        if form["id"] in playable:
+            form["studyPlayable"] = True
     skills, vocab, exercise_files = export_study_exercises(root, nodes)
     write(root / "manifest.json", {"version": "study-v1", "status": "study", "skills": skills,
                                   "vocabNodes": vocab, "mocks": mocks})
@@ -75,7 +81,7 @@ def main():
     for group, lessons in packs.items():
         write(root / f"lessons/{group}.json", lessons)
     exported = ["manifest.json", "curriculum.json", *exercise_files, *(f"lessons/{group}.json" for group in packs),
-                *(Path(path).relative_to("study").as_posix() for path in audio_paths.values())]
+                *(Path(path).relative_to("study").as_posix() for path in audio_paths.values()), *study_mock_files(root, mocks)]
     write(root / "files.json", {name: sha256(root / name) for name in sorted(exported)})
     print(f"Web study: {len(guides)} lessons, {len(audio_paths)} audio clips, {len(mocks)} mock progress records.")
 

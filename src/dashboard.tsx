@@ -81,7 +81,7 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
           <TextLink to="/practice">Mở luyện tập</TextLink>
         </div>
         <div><dt className="font-semibold">Đề thi thử</dt>
-          <dd>{catalog.mocks.length} đề đã biên soạn, đang kiểm định</dd>
+          <dd>{catalog.mocks.filter(mock => mock.studyPlayable).length} đề luyện có giờ · {catalog.mocks.length} đề đã biên soạn</dd>
           <TextLink to="/mocks">Xem tiến độ từng đề</TextLink>
         </div>
       </dl>

@@ -1,6 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie';
 import { z } from 'zod';
-import { answerSchema, questionSchema, stimulusSchema, validateAnswer } from './content';
+import { answerSchema, questionSchema, stimulusSchema, studyVersion, validateAnswer } from './content';
 import type { Answer, Question, Stimulus } from './content';
 
 export const modes = ['practice', 'structure-practice', 'structure-test', 'topic-test', 'mixed-test', 'part-practice', 'part-test', 'review', 'full-mock'] as const;
@@ -28,8 +28,9 @@ const attemptSchema = z.object({
   exam: z.object({ id: z.string(), section: z.enum(['listening', 'reading']), sectionStartedAt: timestamp }).optional(),
 }).superRefine((a, ctx) => {
   const questions = new Map(a.questions.map(q => [q.id, q]));
+  const examStatus = a.draft ? 'draft' : a.version === studyVersion ? 'study' : 'published';
   if (questions.size !== a.questions.length || a.index >= a.questions.length || (a.mode === 'full-mock') !== Boolean(a.exam)
-      || (a.exam && (a.questions.length !== 200 || a.draft))
+      || (a.exam && (a.questions.length !== 200 || a.questions.some(q => q.status !== examStatus)))
       || (a.exam?.section === 'reading' && (a.index < 100 || !a.deadline))
       || a.updatedAt < a.createdAt || (a.deadline !== undefined && a.deadline < a.createdAt)
       || (a.status === 'completed' && (a.submittedAt === undefined

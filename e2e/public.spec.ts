@@ -48,8 +48,12 @@ test('public study library shows the lesson, audio and mock progress', async ({ 
   await expect(audio).toHaveAttribute('src', /\/study\/audio\/h3145\.mp3$/);
   expect((await page.request.get(await audio.getAttribute('src') ?? '')).ok()).toBe(true);
   await page.goto('./#/mocks');
-  await expect(page.getByText('Đã biên soạn 200 câu')).toHaveCount(2);
-  await expect(page.getByRole('link', { name: 'Chuẩn bị thi' })).toHaveCount(0);
+  await expect(page.getByText('Đã biên soạn 200 câu')).toHaveCount(4);
+  await expect(page.getByRole('link', { name: 'Chuẩn bị thi' })).toHaveCount(2);
+  for (const form of ['mock-03', 'mock-04']) {
+    await page.goto(`./#/mocks/${form}/setup`);
+    await expect(page.getByRole('button', { name: 'Kiểm tra tài nguyên' })).toBeVisible();
+  }
 });
 
 test('public study practice saves an answer and opens its explanation', async ({ page }) => {

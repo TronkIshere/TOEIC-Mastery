@@ -110,10 +110,11 @@ describe('IndexedDB session transactions', () => {
     expect(evaluate(structure, answer, null, { subject: 's', verb: 'v' })).toMatchObject({ score: 1, correct: true });
   });
 
-  it('moves to Reading once and locks Listening answers', async () => {
+  it.each(['published', 'draft', 'study'] as const)('moves %s exams to Reading once and locks Listening answers', async status => {
     const questions = Array.from({ length: 200 }, (_, i): Question =>
-      ({ ...question, id: `q-${i}`, status: 'published', part: i < 100 ? 2 : 5 }));
-    const attempt = await createAttempt({ version: 'fixture', draft: false, mode: 'full-mock', examId: 'mock-fixture', questions, stimuli: {}, minutes: 0 });
+      ({ ...question, id: `q-${i}`, status, part: i < 100 ? 2 : 5 }));
+    const attempt = await createAttempt({ version: status === 'study' ? 'study-v1' : 'fixture', draft: status === 'draft',
+      mode: 'full-mock', examId: 'mock-fixture', questions, stimuli: {}, minutes: 0 });
     await expect(changeAttempt(attempt.id, 0, { type: 'move', index: 100 })).rejects.toThrow();
     const reading = await changeAttempt(attempt.id, 0, { type: 'begin-reading' });
     expect(reading.index).toBe(100);

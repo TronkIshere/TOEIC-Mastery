@@ -1,4 +1,4 @@
-"""Assemble Mock 01's verified draft clips for a private, continuous listen-through."""
+"""Assemble verified mock draft clips for a private, continuous listen-through."""
 
 import argparse
 import json
@@ -13,7 +13,7 @@ from editorial_part2 import CACHE, MEDIA as PART2_MEDIA
 from editorial_part2 import RATE, ROOT, hash_file, load_replacements, load_voice, matching_draft_media, read, require
 from editorial_part2 import synthesize_mp3, verify_audio_signal
 from editorial_talks import MEDIA as LISTENING_MEDIA
-from editorial_talks import load_groups, matching_assets
+from editorial_talks import FORMS, load_groups, matching_assets
 from editorial_visuals import MEDIA as VISUAL_MEDIA
 from editorial_visuals import load_visual_replacements, matching_visual_drafts
 from verify_release import LISTENING_MAX_MS, LISTENING_MIN_MS
@@ -45,8 +45,8 @@ INSTRUCTIONS = {
 }
 
 
-def verified_clips():
-    exam = read(ROOT / "content/exams/mock-01.json")
+def verified_clips(form="mock-01"):
+    exam = read(ROOT / "content/exams" / f"{form}.json")
     seed_questions = [q for q in exam["questions"] if q["part"] < 5]
     origins = {q["id"]: q["stimulusId"] for q in seed_questions}
     matched = matching_draft_media(load_replacements())
@@ -55,23 +55,24 @@ def verified_clips():
         if (item := asset["itemId"]) in origins:
             require(item in matched, f"Unverified Part 2 clip for {item}")
             clips.append((2, origins[item], [item], PART2_MEDIA / asset["filename"], asset))
-    visual = load_visual_replacements()
-    require(matching_visual_drafts(visual), "The first visual groups need verified draft files")
-    visual_assets = {a["part"]: a for a in read(VISUAL_MEDIA / "manifest.json")["assets"] if a["kind"] == "audio"}
-    for group in visual["groups"]:
-        part = group["part"]
-        asset = visual_assets[part]
-        clips.append((part, group["originStimulusId"], [q["id"] for q in group["questions"]],
-                      VISUAL_MEDIA / asset["filename"], asset))
+    if form == "mock-01":
+        visual = load_visual_replacements()
+        require(matching_visual_drafts(visual), "The first visual groups need verified draft files")
+        visual_assets = {a["part"]: a for a in read(VISUAL_MEDIA / "manifest.json")["assets"] if a["kind"] == "audio"}
+        for group in visual["groups"]:
+            part = group["part"]
+            asset = visual_assets[part]
+            clips.append((part, group["originStimulusId"], [q["id"] for q in group["questions"]],
+                          VISUAL_MEDIA / asset["filename"], asset))
     for part in (1, 3, 4):
-        groups = load_groups(part)
-        assets = matching_assets(part, groups)
-        require(assets, f"Part {part} needs verified draft media")
+        groups = load_groups(part, form)
+        assets = matching_assets(part, groups, form)
+        require(assets, f"{form} Part {part} needs verified draft media")
         for group in groups:
             origin = group["originStimulusId"]
             asset = assets[f"{origin}.mp3"]
             clips.append((part, origin, [q["id"] for q in group["questions"]],
-                          LISTENING_MEDIA / f"part-{part}" / asset["filename"], asset))
+                          LISTENING_MEDIA.parent / form / f"part-{part}" / asset["filename"], asset))
     clips.sort(key=lambda clip: clip[2][0])
     require(Counter(clip[0] for clip in clips) == {1: 6, 2: 25, 3: 13, 4: 10}
             and [q for clip in clips for q in clip[2]] == [q["id"] for q in seed_questions]
@@ -94,10 +95,10 @@ def frame_byte(ms):
     return round(ms * RATE / 1000) * 2
 
 
-def paced_speech(audio, ffmpeg):
+def paced_speech(audio, ffmpeg, tempo):
     # A short tail lets the tempo filter flush the last speech frames.
     return subprocess.run([ffmpeg, "-v", "error", "-f", "s16le", "-ar", str(RATE), "-ac", "1",
-                           "-i", "pipe:0", "-af", f"apad=pad_dur=0.05,atempo={SPEECH_TEMPO}",
+                           "-i", "pipe:0", "-af", f"apad=pad_dur=0.05,atempo={tempo}",
                            "-f", "s16le", "pipe:1"], input=audio, capture_output=True, check=True).stdout
 
 
@@ -129,9 +130,9 @@ def narration_clips(clips, staging, ffmpeg):
             for key, cue in zip(script, cues, strict=True)}
 
 
-def write_narration(output, cues, clip, part, group_id, qids, ffmpeg):
+def write_narration(output, cues, clip, part, group_id, qids, ffmpeg, tempo):
     cue, audio = clip
-    write_cue(output, cues, paced_speech(audio, ffmpeg), cue["kind"], part, group_id, qids,
+    write_cue(output, cues, paced_speech(audio, ffmpeg, tempo), cue["kind"], part, group_id, qids,
               text=cue["text"], speaker_id=cue["speakerId"])
 
 
@@ -139,7 +140,7 @@ def asks_for_graphic(cue):
     return cue["kind"] == "question" and cue["text"].casefold().startswith("look at the graphic")
 
 
-def write_group(output, cues, part, origin, qids, source, asset, ffmpeg):
+def write_group(output, cues, part, origin, qids, source, asset, ffmpeg, tempo):
     audio = decode(source, ffmpeg)
     local = asset["cues"]
     cursor = 0
@@ -157,17 +158,19 @@ def write_group(output, cues, part, origin, qids, source, asset, ffmpeg):
         if kind == "question":
             active_ids = [next(questions)]
             answer_ms = GRAPHIC_RESPONSE_MS if asks_for_graphic(cue) else WRITTEN_RESPONSE_MS
-        segment = bytes(frame_byte(answer_ms)) if kind == "answer-window" else paced_speech(audio[start:end], ffmpeg)
+        segment = bytes(frame_byte(answer_ms)) if kind == "answer-window" else paced_speech(audio[start:end], ffmpeg, tempo)
         write_cue(output, cues, segment, kind, part, origin, active_ids,
                   text=cue["text"], choice=cue["choice"], speaker_id=cue["speakerId"])
         cursor = end
     output.writeframesraw(audio[cursor:])
 
 
-def assemble(ffmpeg):
-    clips = verified_clips()
-    REVIEW.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=REVIEW) as directory:
+def assemble(ffmpeg, form="mock-01", tempo=SPEECH_TEMPO):
+    require(0.5 <= tempo <= 2, "Speech tempo must be between 0.5 and 2.0")
+    clips = verified_clips(form)
+    review = REVIEW.parent / form
+    review.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=review) as directory:
         staging = Path(directory)
         raw = staging / "listening.wav"
         mp3 = staging / "listening-review.mp3"
@@ -178,21 +181,21 @@ def assemble(ffmpeg):
             output.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
             for part, origin, qids, source, asset in clips:
                 if active_part != part:
-                    write_narration(output, cues, narration[f"part-{part}"], part, None, [], ffmpeg)
+                    write_narration(output, cues, narration[f"part-{part}"], part, None, [], ffmpeg, tempo)
                     output.writeframesraw(bytes(frame_byte(800)))
                     active_part = part
                 start = clock_ms(output)
                 if origin in narration:
-                    write_narration(output, cues, narration[origin], part, origin, qids, ffmpeg)
+                    write_narration(output, cues, narration[origin], part, origin, qids, ffmpeg, tempo)
                     if part in (3, 4):
                         preview_ms = GRAPHIC_PREVIEW_MS if any(map(asks_for_graphic, asset["cues"])) else WRITTEN_PREVIEW_MS
                         write_cue(output, cues, bytes(frame_byte(preview_ms)), "preview-window", part, origin, qids)
                     else:
                         output.writeframesraw(bytes(frame_byte(300)))
-                write_group(output, cues, part, origin, qids, source, asset, ffmpeg)
+                write_group(output, cues, part, origin, qids, source, asset, ffmpeg, tempo)
                 groups.append({"part": part, "groupId": origin, "questionIds": qids, "startMs": start,
                                "endMs": clock_ms(output), "sourceSha256": asset["sha256"]})
-            write_narration(output, cues, narration["end"], 4, None, [], ffmpeg)
+            write_narration(output, cues, narration["end"], 4, None, [], ffmpeg, tempo)
             duration = clock_ms(output)
         require(LISTENING_MIN_MS <= duration <= LISTENING_MAX_MS, f"Measured Listening time is {duration / 60000:.2f} minutes")
         expected_answers = [[qid] for _, _, qids, _, _ in clips for qid in qids]
@@ -201,18 +204,20 @@ def assemble(ffmpeg):
         subprocess.run([ffmpeg, "-v", "error", "-y", "-i", str(raw), "-c:a", "libmp3lame", "-b:a", "64k",
                         str(mp3)], capture_output=True, check=True)
         verify_audio_signal(mp3, cues, duration, ffmpeg)
-        report = {"status": "draft-review-only", "examId": "mock-01", "editorialListenThrough": "pending",
+        report = {"status": "draft-review-only", "examId": form, "editorialListenThrough": "pending",
                   "rightsApproval": "pending", "durationMs": duration, "strictTimingTargetMs": 2_700_000,
-                  "speechTempo": SPEECH_TEMPO,
+                  "speechTempo": tempo,
                   "audio": mp3.name, "sha256": hash_file(mp3), "groups": groups, "cues": cues}
         (staging / "listening-review.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        mp3.replace(REVIEW / mp3.name)
-        (staging / "listening-review.json").replace(REVIEW / "listening-review.json")
-    print(f"Mock 01 listening review: {len(groups)} groups, {duration / 60000:.1f} measured minutes. Review and rights pending.")
+        mp3.replace(review / mp3.name)
+        (staging / "listening-review.json").replace(review / "listening-review.json")
+    print(f"{form} Listening review: {len(groups)} groups, {duration / 60000:.1f} measured minutes. Review and rights pending.")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--form", choices=FORMS, default="mock-01")
+    parser.add_argument("--speech-tempo", type=float, default=SPEECH_TEMPO)
     parser.add_argument("--ffmpeg")
     args = parser.parse_args()
     sys.path.insert(0, str(CACHE / "python"))
@@ -221,7 +226,7 @@ def main():
     else:
         from imageio_ffmpeg import get_ffmpeg_exe
         ffmpeg = get_ffmpeg_exe()
-    assemble(ffmpeg)
+    assemble(ffmpeg, args.form, args.speech_tempo)
 
 
 if __name__ == "__main__":

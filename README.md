@@ -13,7 +13,7 @@ English 900 Study Lab là ứng dụng tự học TOEIC Listening & Reading bằ
 | Luyện nghe và đọc | Mẫu nghe Part 2–3 có transcript và mẫu đọc Part 6–7 có dẫn chứng. |
 | Từ vựng | 36 thẻ trong 18 chủ đề. Có tìm kiếm, đánh dấu và lịch ôn. |
 | Tiến độ | Trang chủ hiển thị phần nội dung đã mở. Thống kê hiển thị kết quả tự học và phiên đã lưu trên thiết bị. |
-| Thi thử | Đề 01–02 có đủ 200 câu mỗi đề trong kho biên tập. Trang thư viện hiển thị tiến độ và chỉ mở phiên thi sau khi có hồ sơ duyệt và quyền công bố tư liệu. |
+| Thi thử | Đề 03 và 04 làm được trên web với 200 câu mỗi đề, audio Listening, 75 phút Reading và chấm điểm thô. Đề 01 và 02 hiển thị tiến độ biên tập. |
 
 ## Ảnh website
 
@@ -35,6 +35,8 @@ npm run dev:public
 ```
 
 `npm run build` tạo website trong `dist/`. Khi build cho GitHub Pages, đặt `VITE_BASE_PATH=/TOEIC-Mastery/`. Lệnh `npm run audit:dist` kiểm tra đường dẫn, checksum và các tệp được phép phân phối.
+
+Chạy `npm run dev` để làm Đề 03 và 04 trên [web nội bộ](http://localhost:5173/#/mocks) khi kho biên tập có gói bàn giao v1. Mở đề, kiểm tra tài nguyên, phát mẫu âm lượng rồi bắt đầu thi. Kết quả được lưu dưới dạng phiên nội bộ trong trình duyệt.
 
 ## Nội dung và triển khai
 
