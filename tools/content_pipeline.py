@@ -833,6 +833,19 @@ def audit_dist():
                                  r"|audio/h[0-9]+\.mp3", name)
                 for name in study_files.keys() - mock_files):
             raise ValueError("Unexpected file or checksum mismatch in the web study material.")
+        if "vocabCount" in study_manifest:
+            vocab_nodes = study_manifest["vocabNodes"]
+            vocab_paths = {f"vocab/{node}.json" for node in vocab_nodes}
+            actual_vocab_paths = {name for name in study_files if name.startswith("vocab/")}
+            curriculum_nodes = {node["id"] for node in read(study_root / "curriculum.json")}
+            if (actual_vocab_paths != vocab_paths or len(vocab_paths) != len(vocab_nodes)
+                    or not set(vocab_nodes) <= curriculum_nodes):
+                raise ValueError("Study vocabulary topic files do not match the catalog.")
+            cards = [card for name in vocab_paths for card in read(study_root / name)]
+            if (len({card["id"] for card in cards}) != len(cards) or len(cards) != study_manifest["vocabCount"]
+                    or any(not card["term"].strip() or not card["meaningVi"].strip()
+                           or card["sourceNodeId"] not in curriculum_nodes for card in cards)):
+                raise ValueError("Study vocabulary count, card IDs or source references do not match.")
         if (study_manifest["status"] != "study" or any(skill["approved"] for skill in study_manifest["skills"])
                 or any(item["ready"] for item in study_manifest["mocks"])):
             raise ValueError("The web study manifest cannot certify assessment readiness.")

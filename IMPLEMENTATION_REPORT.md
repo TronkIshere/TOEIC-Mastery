@@ -8,7 +8,7 @@
 | --- | --- |
 | Giáo trình | 364 bài lý thuyết, 19 mục điều hướng, 728 ví dụ song ngữ, 211 họ từ và 5 đoạn nghe minh họa. |
 | Tự học | 74 câu trong 12 nhóm. Bộ web tái sử dụng 52 câu đã được viết lại toàn bộ, kèm 22 mẫu cấu trúc, nghe và đọc. |
-| Thẻ từ | 36 thẻ thuộc 18 chủ đề, có nghĩa và ví dụ dùng trong công việc. |
+| Thẻ từ | 2.877 thẻ thuộc 34 chủ đề, đối chiếu với đoạn hoặc hàng bảng trong Word. 2.611 thẻ có ví dụ hoặc ghi chú sử dụng từ nguồn. |
 | Đề 01 và 02 | Mỗi đề đã biên soạn 200 câu, có bản nghe ghép, ảnh và đồ họa. Đã chọn làm bộ mẫu nghiệm thu nội bộ. Website hiển thị trạng thái chờ duyệt. |
 | Đề 03 và 04 | Web công khai mở dưới dạng đề luyện có giờ. Mỗi đề có 200 câu, bản nghe ghép, 6 ảnh, 4 đồ họa, chấm điểm thô và lời giải. Bản bàn giao nội bộ v1 lưu kèm phiếu trả lời. |
 | Đề 05–20 | Có dữ liệu nguồn để tiếp tục biên tập. Cần hoàn thiện câu hỏi, tính độc lập và tư liệu từng đề. |

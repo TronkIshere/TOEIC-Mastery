@@ -21,7 +21,7 @@ const catalog = z.object({
     previewReady: z.boolean().optional(),
     studyPlayable: z.boolean().optional(),
   })),
-  vocabNodes: z.array(safeKey),
+  vocabNodes: z.array(safeKey), vocabCount: z.number().int().nonnegative().optional(),
 });
 const node = z.object({
   id: safeKey, level: z.union([z.literal(1), z.literal(2), z.literal(3)]),

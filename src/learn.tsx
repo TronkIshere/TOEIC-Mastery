@@ -324,23 +324,32 @@ export function Vocabulary({ catalog, nodes }: Props) {
   const id = chapters.find(n => n.id === params.get('node'))?.id ?? chapters[0]?.id;
   const list = useResource(id ?? '', () => id ? loadVocab(catalog.version, id) : Promise.resolve([]));
   const states = useLiveQuery(() => db.lexemes.toArray().catch(() => [])) ?? [];
-  const due = new Set(states.filter(s => s.dueAt <= Date.now()).map(s => s.id));
+  const reviewById = new Map(states.map(state => [state.id, state]));
+  const now = Date.now();
   const [query, setQuery] = useState('');
   const [dueOnly, setDueOnly] = useState(false);
   const [limit, setLimit] = useState(24);
   const [error, setError] = useState<unknown>();
-  const found = (list.value ?? []).filter(s => (!dueOnly || due.has(s.id)) && fold(`${s.term} ${s.meaningVi} ${s.example}`).includes(fold(query)));
+  const needle = fold(query);
+  const found = (list.value ?? []).filter(s => (!dueOnly || (reviewById.get(s.id)?.dueAt ?? Infinity) <= now)
+    && fold(`${s.term} ${s.meaningVi} ${s.example}`).includes(needle));
   return <>
-    <PageHeader title="Ngân hàng từ vựng" description="Tra theo chủ đề, tự nhớ nghĩa và lên lịch ôn lại." />
+    <PageHeader title="Ngân hàng từ vựng" description={catalog.vocabCount
+      ? `${catalog.vocabCount.toLocaleString('vi-VN')} mục từ trong ${chapters.length} chủ đề.`
+      : 'Tra theo chủ đề, tự nhớ nghĩa và lên lịch ôn lại.'} />
     {!id ? <Empty title="Các bộ từ vựng đang được rà soát">
       <TextLink to="/sources">Xem hướng dẫn tự học</TextLink>
     </Empty> : <>
       <div className={`${card} mb-5 grid items-end gap-4 p-4 md:grid-cols-2`}>
         <label className="text-sm font-semibold">Chủ đề
           <select className={`${inputStyle} mt-1`} value={id} onChange={e => { setParams({ node: e.target.value }); setLimit(24); }}>
-            {chapters.map(n => <option key={n.id} value={n.id}>{n.title}</option>)}
+            {chapters.map((n, i) => {
+              const prefix = `${n.code}. `;
+              const title = n.code && n.title.startsWith(prefix) ? n.title.slice(prefix.length) : n.title;
+              return <option key={n.id} value={n.id}>{i + 1}. {title}</option>;
+            })}
           </select></label>
-        <label className="text-sm font-semibold">Tìm từ hoặc nghĩa
+        <label className="text-sm font-semibold">Tìm từ hoặc nghĩa trong chủ đề
           <input className={`${inputStyle} mt-1`} value={query} onChange={e => { setQuery(e.target.value); setLimit(24); }} />
         </label>
         <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={dueOnly} onChange={e => setDueOnly(e.target.checked)} /> Chỉ hiện thẻ đến hạn</label>
@@ -350,16 +359,18 @@ export function Vocabulary({ catalog, nodes }: Props) {
         ? <p role="status">Đang tải từ vựng…</p>
         : !found.length ? <Empty title="Không có thẻ phù hợp" /> : <>
           <p className="mb-3 text-sm text-muted" aria-live="polite">{found.length} mục trong bộ lọc</p>
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{found.slice(0, limit).map(s =>
-            <details key={s.id} className={`${card} p-4`}>
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{found.slice(0, limit).map(s => {
+            const review = reviewById.get(s.id);
+            return <details key={s.id} className={`${card} p-4`}>
               <summary className="min-h-11 font-bold text-brand"><span lang="en">{s.term}</span></summary>
-              <p className="font-semibold">{s.meaningVi}</p><p className="mt-1 text-sm text-muted" lang="en">{s.example}</p>
+              <p className="font-semibold">{s.meaningVi}</p>{s.example && <p className="mt-1 text-sm text-muted">{s.example}</p>}
               <div className="mt-3 flex flex-wrap gap-2">
                 <button className={secondary} onClick={() => recordLexeme(s.id, false).catch(setError)}>Cần ôn</button>
                 <button className={primary} onClick={() => recordLexeme(s.id, true).catch(setError)}>Đã nhớ</button>
               </div>
-              {states.find(x => x.id === s.id) && <p className="mt-2 text-xs text-muted">Ôn tiếp {new Date(states.find(x => x.id === s.id)!.dueAt).toLocaleDateString('vi-VN')}</p>}
-            </details>)}</div>
+              {review && <p className="mt-2 text-xs text-muted">Ôn tiếp {new Date(review.dueAt).toLocaleDateString('vi-VN')}</p>}
+            </details>;
+          })}</div>
           {found.length > limit && <button className={`${secondary} mt-4`} onClick={() => setLimit(n => n + 24)}>Hiện thêm</button>}
         </>}
     </>}

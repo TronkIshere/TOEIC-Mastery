@@ -56,6 +56,17 @@ test('public study library shows the lesson, audio and mock progress', async ({ 
   }
 });
 
+test('public vocabulary numbers the Word topics from one', async ({ page }) => {
+  await page.goto('./#/vocabulary');
+  const topics = page.getByLabel('Chủ đề');
+  await expect(topics.locator('option')).toHaveCount(34);
+  await expect(topics.locator('option').first()).toHaveText('1. Tuyển dụng và nhân sự');
+  await expect(page.getByText('40 mục trong bộ lọc')).toBeVisible();
+  await page.getByLabel('Tìm từ hoặc nghĩa trong chủ đề').fill('ứng viên');
+  await page.locator('summary', { hasText: /^applicant$/ }).click();
+  await expect(page.getByText('screen applicants', { exact: true })).toBeVisible();
+});
+
 test('public study practice saves an answer and opens its explanation', async ({ page }) => {
   await page.goto('./#/practice?skill=tense-past-simple');
   await expect(page.getByLabel('Chuyên đề')).toHaveValue('tense-past-simple');
