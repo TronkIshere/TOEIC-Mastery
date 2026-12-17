@@ -48,8 +48,8 @@ test('public study library shows the lesson, audio and mock progress', async ({ 
   await expect(audio).toHaveAttribute('src', /\/study\/audio\/h3145\.mp3$/);
   expect((await page.request.get(await audio.getAttribute('src') ?? '')).ok()).toBe(true);
   await page.goto('./#/mocks');
-  await expect(page.getByText('Đã biên soạn 200 câu')).toHaveCount(4);
-  await expect(page.getByRole('link', { name: 'Chuẩn bị thi' })).toHaveCount(2);
+  await expect(page.getByText('Đã biên soạn 200 câu')).toHaveCount(20);
+  await expect(page.getByRole('link', { name: 'Chuẩn bị thi' })).toHaveCount(20);
   for (const form of ['mock-03', 'mock-04']) {
     await page.goto(`./#/mocks/${form}/setup`);
     await expect(page.getByRole('button', { name: 'Kiểm tra tài nguyên' })).toBeVisible();
@@ -79,6 +79,30 @@ test('public study practice saves an answer and opens its explanation', async ({
   await expect(page.getByText(/Đúng · Đáp án|Chưa đúng · Đáp án/)).toBeVisible();
   await page.goto('./#/vocabulary');
   await expect(page.getByText('onboarding', { exact: true })).toBeVisible();
+});
+
+test('opens complete Present Simple practice and a separate test', async ({ page }) => {
+  await page.goto('./#/practice?skill=tense-present-simple');
+  await expect(page.getByText('200 câu khả dụng.')).toBeVisible();
+  await page.getByLabel('Số câu').selectOption('200');
+  await page.getByRole('button', { name: 'Bắt đầu', exact: true }).click();
+  await expect(page.getByText('Câu 1 / 200', { exact: true })).toBeVisible();
+  await page.getByRole('radio').first().click();
+  await page.getByRole('button', { name: 'Kiểm tra', exact: true }).click();
+  await expect(page.getByText(/Đúng · Đáp án|Chưa đúng · Đáp án/)).toBeVisible();
+  await page.getByRole('button', { name: 'Câu 200, bỏ trống', exact: true }).click();
+  await expect(page.getByText('Câu 200 / 200', { exact: true })).toBeVisible();
+
+  await page.goto('./#/tests?skill=tense-present-simple');
+  await expect(page.getByText(/100 câu khả dụng/)).toBeVisible();
+  await page.getByLabel('Số câu').selectOption('100');
+  await page.getByRole('button', { name: 'Bắt đầu', exact: true }).click();
+  await expect(page.getByText('Câu 1 / 100', { exact: true })).toBeVisible();
+  await page.getByRole('radio').first().click();
+  await expect(page.getByText(/Đúng · Đáp án|Chưa đúng · Đáp án/)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Nộp bài', exact: true }).click();
+  await page.getByRole('button', { name: 'Xác nhận nộp', exact: true }).click();
+  await expect(page).toHaveURL(/#\/results\//);
 });
 
 test('opens an approved lesson under a navigation-only chapter', async ({ page }) => {

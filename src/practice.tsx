@@ -48,6 +48,9 @@ function questionGroups(questions: Question[]) {
 }
 
 function selectQuestions(groups: Question[][], size: number, mixed: boolean) {
+  if (!mixed && groups.every(group => group.length === 1)) {
+    return groups.slice(0, size).flat();
+  }
   if (mixed) {
     const turns = new Map<string, number>();
     const ranked = groups.map(group => {
@@ -106,7 +109,8 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
     .filter(group => !test || group.every(q => !used.has(q.family)));
   const eligibleCount = eligible.reduce((count, group) => count + group.length, 0);
   const shortSizes = study ? [1, 2, 3, 4] : [1];
-  const options = [...new Set([...shortSizes, 5, 10, 20, 30, Math.min(50, eligibleCount)].filter(x => x > 0))]
+  const fullSize = mode !== 'mixed-test' ? eligibleCount : Math.min(50, eligibleCount);
+  const options = [...new Set([...shortSizes, 5, 10, 20, 30, Math.min(50, eligibleCount), fullSize].filter(x => x > 0))]
     .sort((a, b) => a - b)
     .filter(size => !study || selectQuestions(eligible, size, mode === 'mixed-test').length === size);
   const selectedQuantity = study && !options.includes(quantity) ? options[0] ?? quantity : quantity;

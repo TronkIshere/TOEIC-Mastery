@@ -14,6 +14,7 @@ def export_study_exercises(root, curriculum):
     extras = read(Path("content/editorial/study-extras.json"))
     by_code = {node["code"]: node["id"] for node in curriculum if node["code"]}
     rewrites = {ident: edit for ident, edit in editorial().items() if edit.get("candidateFamily")}
+    completed_banks = extras.get("completedBanks", {})
     skills = []
     files = []
     prompts = set()
@@ -49,12 +50,13 @@ def export_study_exercises(root, curriculum):
                        "families": len(questions)})
 
     for bucket in library["buckets"]:
-        if not any(ident.startswith(bucket["id"] + "-") for ident in rewrites):
+        additions = completed_banks.get(bucket["id"], {})
+        if not additions and not any(ident.startswith(bucket["id"] + "-") for ident in rewrites):
             continue
         questions, answers = [], {}
         for original in rows(Path(bucket["path"])):
             source_id = original["id"]
-            edit = rewrites.get(source_id)
+            edit = additions.get(source_id) or rewrites.get(source_id)
             if not edit:
                 continue
             require(edit["candidateFamily"] == f"editorial-{source_id}" and not original.get("stimulusId")
@@ -68,6 +70,11 @@ def export_study_exercises(root, curriculum):
                 "options": [{"id": key, "text": value} for key, value in edit["options"].items()],
             })
             answers[ident] = {**edit["explanation"], "answerId": edit["answerId"], "rationale": edit["rationale"]}
+        if additions:
+            counts = Counter(question["pool"] for question in questions)
+            require(counts == {"practice": 200, "topic-test": 100}
+                    and additions.keys() <= {q["id"].removeprefix("study-") for q in questions},
+                    f"Incomplete 200/100 study bank: {bucket['id']}")
         publish({**{key: bucket[key] for key in ("id", "title", "kind")}, "nodeIds": bucket["sourceNodeIds"]},
                 questions, answers, {})
 

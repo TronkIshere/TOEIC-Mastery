@@ -98,6 +98,12 @@ Gói cục bộ nằm ở `content/editorial/incoming/batch-03-mocks-05-20/`. B�
 
 Đề 01 và 02 dùng lại tư liệu từ hai bộ mẫu nội bộ để mở phòng thi trong cùng thư viện đề luyện.
 
+## Bộ mẫu Hiện tại đơn
+
+Chuyên đề `tense-present-simple` dùng lại mã câu và phân luồng của 300 vị trí thuộc mục 3.1 trong kho Word. Giữ sáu câu đã biên tập và thay 294 câu còn lại bằng câu có ngữ cảnh, phương án nhiễu và lời giải riêng. Bộ luyện có 200 câu. Bộ kiểm tra có 100 câu với tình huống hội thoại, quy trình, lịch và hiệu đính câu. Mỗi câu có bốn lựa chọn, đáp án và dẫn chứng bám vào đề bài.
+
+Nguồn biên tập của hai bộ nằm trong `content/editorial/study-extras.json`. Bộ web xuất sang `public/study/questions/tense-present-simple.json` và giữ lời giải trong tệp đáp án riêng. Giao diện Luyện tập và Kiểm tra đều cho chọn toàn bộ số câu đang khả dụng của chuyên đề. Kết quả được chấm theo số câu đúng.
+
 ## Kiểm tra lại
 
 ```sh
