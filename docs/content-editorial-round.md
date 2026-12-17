@@ -145,6 +145,16 @@ Giữ 72 câu Word và bổ sung 228 câu suy luận nghĩa, chọn dạng từ 
 
 Giữ 72 câu Word, thêm 73 câu phân tích ví dụ trong giáo trình và 155 câu chọn đoạn trao đổi dựa trên tình huống hoặc hàm ý. Toàn bộ câu bám vào chức năng của từ chuyển ý hoặc mẫu giao tiếp. Các ví dụ của cùng mẫu dùng chung phần với câu Word tương ứng. Kết quả đạt 200 câu luyện và 100 câu kiểm tra.
 
+## Hoàn thiện 40H, 31 và 32H
+
+| Chuyên đề | Câu luyện bổ sung | Câu kiểm tra bổ sung |
+| --- | ---: | ---: |
+| 40H. Sắc thái nghĩa, logic và phạm vi bằng chứng | 162 | 82 |
+| 31. Cụm động từ và collocation trọng điểm | 167 | 84 |
+| 32H. Họ từ phân hóa và bẫy chuyển loại | 170 | 85 |
+
+40H giữ 56 câu Word và thêm 244 đoạn trích độc lập với ba cách phân loại nhận định. Các mục bao gồm độ chắc chắn, phạm vi, điều kiện, thời hạn và chiều nguyên nhân. Chuyên đề 31 giữ 49 câu Word và thêm 120 ngữ cảnh cụm động từ, cùng 131 câu điền cụm có ngữ liệu từ các mục 32L, 32C và 32B. 32H giữ 45 câu Word và thêm 255 ngữ cảnh phân biệt dạng từ theo 45 nhóm trong bảng 32H. Các câu cùng nhóm so sánh ở 40H và 32H đi theo phần sử dụng của câu Word tương ứng. Cả ba chuyên đề đạt 200 câu luyện và 100 câu kiểm tra.
+
 ## Kiểm tra lại
 
 ```sh
