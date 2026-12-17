@@ -155,6 +155,10 @@ Giữ 72 câu Word, thêm 73 câu phân tích ví dụ trong giáo trình và 15
 
 40H giữ 56 câu Word và thêm 244 đoạn trích độc lập với ba cách phân loại nhận định. Các mục bao gồm độ chắc chắn, phạm vi, điều kiện, thời hạn và chiều nguyên nhân. Chuyên đề 31 giữ 49 câu Word và thêm 120 ngữ cảnh cụm động từ, cùng 131 câu điền cụm có ngữ liệu từ các mục 32L, 32C và 32B. 32H giữ 45 câu Word và thêm 255 ngữ cảnh phân biệt dạng từ theo 45 nhóm trong bảng 32H. Các câu cùng nhóm so sánh ở 40H và 32H đi theo phần sử dụng của câu Word tương ứng. Cả ba chuyên đề đạt 200 câu luyện và 100 câu kiểm tra.
 
+## Hoàn thiện chuyên đề 15
+
+Giữ 40 câu Word và thêm 260 câu phân biệt thuật ngữ tuyển dụng và nhân sự. Nội dung mở rộng từ các mục 15, 32B và 32L, bao quát mười nhóm từ tìm ứng viên, đánh giá, điều kiện nhận việc và đào tạo đến bố trí ca, lương, quyền lợi, phát triển và bàn giao. Mỗi thuật ngữ bổ sung có một câu đích. 31 thuật ngữ khớp mục đang làm được trong kho Word và được xếp theo phần sử dụng của mục tương ứng. Kết quả đạt 200 câu luyện và 100 câu kiểm tra.
+
 ## Kiểm tra lại
 
 ```sh
