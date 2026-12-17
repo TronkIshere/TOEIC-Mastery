@@ -9,7 +9,7 @@ English 900 Study Lab là ứng dụng tự học TOEIC Listening & Reading bằ
 | Khu vực | Nội dung khả dụng |
 | --- | --- |
 | Học theo chương | 364 bài trong 5 phần, 728 ví dụ song ngữ, dòng thời gian 12 thì, sơ đồ mẫu câu, 211 họ từ và 5 đoạn nghe minh họa. |
-| Luyện tập và tự kiểm tra | 4.767 câu ở 92 bộ học, bao phủ 91/93 chuyên đề nguồn. Mười chuyên đề có đủ 200 câu luyện và 100 câu kiểm tra riêng. |
+| Luyện tập và tự kiểm tra | 5.512 câu ở 92 bộ học, bao phủ 91/93 chuyên đề nguồn. 14 chuyên đề có đủ 200 câu luyện và 100 câu kiểm tra riêng. |
 | Luyện nghe và đọc | Mẫu nghe Part 2–3 có transcript và mẫu đọc Part 6–7 có dẫn chứng. |
 | Từ vựng | 2.877 mục từ Word trong 34 chủ đề, đánh số từ 1. Có tìm kiếm, đánh dấu và lịch ôn. |
 | Tiến độ | Trang chủ hiển thị phần nội dung đã mở. Thống kê hiển thị kết quả tự học và phiên đã lưu trên thiết bị. |

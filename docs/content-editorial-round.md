@@ -120,6 +120,19 @@ Danh từ dùng các cụm có gắn từ loại trong kho Word. Tính từ dùn
 
 Các dạng của cùng từ gốc, nghĩa khác nhau của cùng từ và các cặp diễn đạt dùng chung ngữ liệu được khóa về một luồng. 20 đề thi thử dùng các gói đã có. Mốc 200/100 của từng chuyên đề được kiểm riêng qua cấu hình và thao tác trên giao diện.
 
+## Hoàn thiện bốn chuyên đề từ vựng gần đủ nhất
+
+Giữ 455 câu Word đã có và thêm 745 câu cho bốn chuyên đề. Mỗi bộ có 200 câu luyện và 100 câu kiểm tra.
+
+| Chuyên đề | Câu luyện bổ sung | Câu kiểm tra bổ sung |
+| --- | ---: | ---: |
+| 32C. Collocation và paraphrase | 92 | 47 |
+| 32N. Giải trí, văn hóa, xuất bản, cộng đồng và sức khỏe | 128 | 64 |
+| 32I. Thành ngữ và diễn đạt giao tiếp công sở | 131 | 66 |
+| 32K. Ngôn ngữ văn bản công sở và thuật ngữ viết tắt | 144 | 73 |
+
+Các câu bổ sung mở rộng nhóm nghĩa và tình huống đã có trong giáo trình. 32C dùng các cụm diễn đạt tương đương theo tình huống 32G. 32N phân biệt thuật ngữ thuộc sáu tiểu mục. 32I đặt thành ngữ và cụm động từ vào hội thoại, thông báo và trao đổi công việc. 32K phân biệt thuật ngữ trong thư, biểu mẫu, báo cáo, hợp đồng và các chữ viết tắt theo nghiệp vụ. Mỗi mục bổ sung có một câu đích và một phần sử dụng. Các phương án nhiễu của câu bổ sung được lấy trong cùng phần và có giải thích.
+
 ## Kiểm tra lại
 
 ```sh
