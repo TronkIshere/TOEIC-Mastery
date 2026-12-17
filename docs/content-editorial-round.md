@@ -90,6 +90,14 @@ Gói v1 có đề thi, phiếu trả lời, đáp án và lời giải tiếng V
 
 Đã giải mã và kiểm thứ tự các mốc trả lời của hai bản nghe ghép. Nhận dạng tiếng nói ngoại tuyến trên clip từng nhóm đánh dấu 105 đoạn của Đề 03 và 104 đoạn của Đề 04 để nghe rà. Các báo cáo QA trong gói ghi lời dự kiến, kết quả nhận dạng và checksum từng clip.
 
+## Gói luyện Đề 05–20
+
+Tám tài liệu Word bàn giao cung cấp 3.200 câu, khóa đáp án, giải thích tiếng Việt, văn bản Reading, kịch bản Listening và dữ liệu bảng. Đợt nhập giữ mã câu và mã nhóm của dự án. Mỗi đề có 100 câu Listening, 100 câu Reading, sáu ảnh Part 1 theo mô tả nguồn và bốn bảng Part 3–4. Audio dùng giọng Piper LibriTTS-R với 54 nhóm nghe và 100 mốc trả lời. Reading có đồng hồ 75 phút.
+
+Gói cục bộ nằm ở `content/editorial/incoming/batch-03-mocks-05-20/`. Bản web luyện tập đọc đề từ `public/study/mocks/` và chỉ tải khóa khi nộp bài. Danh mục gắn `studyPlayable` để mở phòng thi luyện tập. Các mục `ready` thuộc quy trình duyệt phát hành.
+
+Đề 01 và 02 dùng lại tư liệu từ hai bộ mẫu nội bộ để mở phòng thi trong cùng thư viện đề luyện.
+
 ## Kiểm tra lại
 
 ```sh

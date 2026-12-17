@@ -1,9 +1,10 @@
-TOEIC Mastery — Đề luyện mô phỏng 03 và 04
+TOEIC Mastery — Thư viện đề luyện mô phỏng
 
-Nội dung và bảng minh họa do dự án biên soạn. Đây là đề luyện độc lập với ETS.
+Nội dung và bảng minh họa do dự án biên soạn. Đề 05–20 sử dụng tám tài liệu Word bàn giao. Đây là các đề luyện độc lập với ETS.
 Ảnh Part 1 được tạo bằng OpenAI ImageGen theo mô tả do dự án biên soạn và chuyển sang WebP cho bản web.
 
 Audio tổng hợp bằng Piper từ kịch bản của dự án. Giọng en_US-libritts_r-medium của Rhasspy Piper Voices, giấy phép CC BY 4.0. Bản ghi được tạo mới, điều chỉnh tốc độ, ghép đoạn và bổ sung hướng dẫn cùng khoảng trả lời.
+Đề 02 dùng thêm bản thu Flite từ gói bàn giao nội bộ.
 Thẻ mô hình: https://huggingface.co/rhasspy/piper-voices/blob/3ec800d/en/en_US/libritts_r/medium/MODEL_CARD
 Giấy phép: https://creativecommons.org/licenses/by/4.0/
 Dữ liệu: LibriTTS-R, OpenSLR 141 — https://www.openslr.org/141/

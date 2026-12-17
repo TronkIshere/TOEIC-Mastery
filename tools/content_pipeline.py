@@ -788,7 +788,8 @@ def study_mock_files(root, mocks):
             raise ValueError(f"Invalid study mock timing: {ident}")
         assets = {asset["path"]: asset for asset in exam["assets"]}
         visuals = {s["visual"] for s in exam["stimuli"].values() if "visual" in s}
-        if (len(assets) != len(exam["assets"]) or len(visuals) != 10
+        expected_visuals = 11 if ident == "mock-01" else 10
+        if (len(assets) != len(exam["assets"]) or len(visuals) != expected_visuals
                 or exam["audioPath"] == exam["samplePath"] or set(assets) != visuals | {exam["audioPath"], exam["samplePath"]}
                 or sum(asset["bytes"] for asset in assets.values()) > 40_000_000
                 or any(q["part"] != 5 and q.get("stimulusId") not in exam["stimuli"] for q in questions)):

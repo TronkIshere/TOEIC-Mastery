@@ -69,7 +69,8 @@ def main():
     mocks = [
         {"id": form["id"], "number": number, "ready": False, "candidateRecords": form["candidateRecords"]}
         for number, form in enumerate(report["mocks"], 1)
-        if sum(form["stagedQuestionsByPart"].values()) == 200 and form["unrecordedListeningGroups"] == 0
+        if form["id"] in playable
+        or (sum(form["stagedQuestionsByPart"].values()) == 200 and form["unrecordedListeningGroups"] == 0)
     ]
     for form in mocks:
         if form["id"] in playable:
