@@ -159,6 +159,10 @@ Giữ 72 câu Word, thêm 73 câu phân tích ví dụ trong giáo trình và 15
 
 Giữ 40 câu Word và thêm 260 câu phân biệt thuật ngữ tuyển dụng và nhân sự. Nội dung mở rộng từ các mục 15, 32B và 32L, bao quát mười nhóm từ tìm ứng viên, đánh giá, điều kiện nhận việc và đào tạo đến bố trí ca, lương, quyền lợi, phát triển và bàn giao. Mỗi thuật ngữ bổ sung có một câu đích. 31 thuật ngữ khớp mục đang làm được trong kho Word và được xếp theo phần sử dụng của mục tương ứng. Kết quả đạt 200 câu luyện và 100 câu kiểm tra.
 
+## Hoàn thiện chuyên đề 16
+
+Giữ 40 câu Word và thêm 260 câu Quản trị và văn phòng. Bộ mới gồm 140 câu điền từ và cụm từ trong ngữ liệu Word và 120 câu phân biệt thuật ngữ. Nội dung bao quát họp, phê duyệt, truyền thông, hồ sơ, lịch và lễ tân, quản lý cơ sở, luồng xử lý và lập kế hoạch. Những ngữ liệu Word đã có bài tập đi theo phần sử dụng tương ứng. Kết quả đạt 200 câu luyện và 100 câu kiểm tra.
+
 ## Kiểm tra lại
 
 ```sh
