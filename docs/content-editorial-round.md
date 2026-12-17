@@ -137,6 +137,10 @@ Các câu bổ sung mở rộng nhóm nghĩa và tình huống đã có trong gi
 
 Giữ 81 câu Word và bổ sung 219 câu điền khuyết về từ gần nghĩa và collocation dễ nhầm. Mỗi nhóm so sánh trong mục 32F có thêm hai ngữ cảnh với cùng phần sử dụng như câu gốc. Thêm 57 ngữ cảnh về mua hàng, lịch hẹn, văn bản, dịch vụ và báo cáo để hoàn chỉnh 200 câu luyện và 100 câu kiểm tra. Mỗi lời giải nêu cấu trúc hoặc sắc thái nghĩa quyết định đáp án.
 
+## Hoàn thiện chuyên đề 32J
+
+Giữ 72 câu Word và bổ sung 228 câu suy luận nghĩa, chọn dạng từ và xác định cấu tạo cụm. Câu mới khai thác 73 nhóm tiền tố, gốc từ, hậu tố và quy tắc trong mục 32J. Giữ các câu dùng cùng nhóm gốc hoặc quy tắc trong một phần. Kết quả đạt 200 câu luyện và 100 câu kiểm tra.
+
 ## Kiểm tra lại
 
 ```sh
