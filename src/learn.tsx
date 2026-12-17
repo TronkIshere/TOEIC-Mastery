@@ -322,6 +322,7 @@ export function Vocabulary({ catalog, nodes }: Props) {
   const [params, setParams] = useSearchParams();
   const chapters = nodes.filter(n => catalog.vocabNodes.includes(n.id));
   const id = chapters.find(n => n.id === params.get('node'))?.id ?? chapters[0]?.id;
+  const exercise = catalog.skills.find(skill => skill.kind === 'vocabulary' && id && skill.nodeIds.includes(id));
   const list = useResource(id ?? '', () => id ? loadVocab(catalog.version, id) : Promise.resolve([]));
   const states = useLiveQuery(() => db.lexemes.toArray().catch(() => [])) ?? [];
   const reviewById = new Map(states.map(state => [state.id, state]));
@@ -354,6 +355,14 @@ export function Vocabulary({ catalog, nodes }: Props) {
         </label>
         <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={dueOnly} onChange={e => setDueOnly(e.target.checked)} /> Chỉ hiện thẻ đến hạn</label>
       </div>
+      {exercise && <div className="mb-4 flex flex-wrap gap-2">
+        {Boolean(exercise.studyPractice) && <Link className={secondary} to={`/practice?skill=${exercise.id}&node=${id}`}>
+          Luyện {exercise.studyPractice} câu
+        </Link>}
+        {Boolean(exercise.studyCheck) && <Link className={secondary} to={`/tests?skill=${exercise.id}&node=${id}`}>
+          Kiểm tra {exercise.studyCheck} câu
+        </Link>}
+      </div>}
       {error ? <ErrorNotice error={error} /> : null}
       {list.error ? <ErrorNotice error={list.error} retry={list.retry} /> : !list.value
         ? <p role="status">Đang tải từ vựng…</p>

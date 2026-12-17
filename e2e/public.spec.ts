@@ -105,6 +105,33 @@ test('opens complete Present Simple practice and a separate test', async ({ page
   await expect(page).toHaveURL(/#\/results\//);
 });
 
+test('opens practice and a separate check from the first Word vocabulary topic', async ({ page }) => {
+  await page.goto('./#/vocabulary?node=h1416');
+  await page.getByRole('link', { name: 'Luyện 27 câu' }).click();
+  await expect(page.getByLabel('Chuyên đề')).toHaveValue('vocab-15');
+  await expect(page.getByText('27 câu khả dụng.')).toBeVisible();
+  await page.getByLabel('Số câu').selectOption('27');
+  await page.getByRole('button', { name: 'Bắt đầu', exact: true }).click();
+  await expect(page.getByText('Câu 1 / 27', { exact: true })).toBeVisible();
+  await page.getByRole('radio').first().click();
+  await page.getByRole('button', { name: 'Kiểm tra', exact: true }).click();
+  await expect(page.getByText(/Đúng · Đáp án|Chưa đúng · Đáp án/)).toBeVisible();
+
+  await page.goto('./#/vocabulary?node=h1416');
+  await page.getByRole('link', { name: 'Kiểm tra 13 câu' }).click();
+  await expect(page.getByLabel('Chuyên đề')).toHaveValue('vocab-15');
+  await expect(page.getByText(/13 câu khả dụng/)).toBeVisible();
+});
+
+test('offers each of the seven core sentence patterns for independent checks', async ({ page }) => {
+  await page.goto('./#/structure?mode=structure-test&skill=structure-svoc');
+  await expect(page.getByLabel('Chuyên đề')).toHaveValue('structure-svoc');
+  await expect(page.getByLabel('Chuyên đề').locator('option[value^="structure-"]')).toHaveCount(8);
+  await expect(page.getByText(/1 câu khả dụng/)).toBeVisible();
+  await page.getByRole('button', { name: 'Bắt đầu', exact: true }).click();
+  await expect(page.getByText('Câu 1 / 1', { exact: true })).toBeVisible();
+});
+
 test('opens an approved lesson under a navigation-only chapter', async ({ page }) => {
   await page.route('**/content/manifest.json', route => route.fulfill({ json: {
     version: 'learning-fixture', scope: 'learning', status: 'published', skills: [], mocks: [], vocabNodes: [],

@@ -75,8 +75,8 @@ def main():
     for form in mocks:
         if form["id"] in playable:
             form["studyPlayable"] = True
-    skills, exercise_files = export_study_exercises(root, nodes)
     vocab, vocab_count, vocab_files = export_study_vocabulary(root, curriculum, original)
+    skills, exercise_files = export_study_exercises(root, nodes, vocab)
     write(root / "manifest.json", {"version": "study-v1", "status": "study", "skills": skills,
                                   "vocabNodes": vocab, "vocabCount": vocab_count, "mocks": mocks})
     write(root / "curriculum.json", nodes)

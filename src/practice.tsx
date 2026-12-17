@@ -16,6 +16,9 @@ const titles: Record<Area, string> = {
   practice: 'Luyện tập', tests: 'Kiểm tra', structure: 'Phân tích cấu trúc',
   reading: 'Listening & Reading · Luyện đọc', listening: 'Listening & Reading · Luyện nghe',
 };
+const skillLabels: Record<string, string> = {
+  grammar: 'Ngữ pháp', structure: 'Cấu trúc câu', vocabulary: 'Từ vựng', listening: 'Luyện nghe', reading: 'Luyện đọc',
+};
 const modeLabels: Partial<Record<Mode | 'structure-study', string>> = {
   practice: 'Luyện áp dụng', 'structure-study': 'Học cấu trúc', 'structure-practice': 'Luyện cấu trúc',
   'structure-test': 'Kiểm tra cấu trúc', 'topic-test': 'Kiểm tra chủ đề', 'mixed-test': 'Kiểm tra hỗn hợp',
@@ -153,7 +156,10 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
       <form onSubmit={begin} className={`${card} grid max-w-3xl gap-4 p-5 sm:p-6`}>
         {mode !== 'mixed-test' && <label className="text-sm font-semibold">Chuyên đề
           <select className={`${inputStyle} mt-1`} value={chosen?.id ?? ''} onChange={e => setSearch({ ...Object.fromEntries(search), mode, skill: e.target.value })}>
-            {matching.map(s => <option value={s.id} key={s.id}>{s.title}</option>)}
+            {[...new Set(matching.map(s => s.kind))].map(kind =>
+              <optgroup key={kind} label={skillLabels[kind] ?? kind}>
+                {matching.filter(s => s.kind === kind).map(s => <option value={s.id} key={s.id}>{s.title}</option>)}
+              </optgroup>)}
           </select></label>}
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="text-sm font-semibold">Số câu
@@ -473,7 +479,7 @@ function Player({ attempt }: { attempt: Attempt }) {
           <QuestionVisual stimulus={stimulus} source={stimulus?.visual ? media?.urls[stimulus.visual] : undefined}
             photoLabel={test && q.part === 1 ? `Ảnh cho câu ${attempt.index + 1}` : undefined} />
           <fieldset disabled={guarded} className="min-w-0">
-            <legend className="mb-4 max-w-full break-words text-lg leading-relaxed font-semibold" lang={hideText ? 'vi' : 'en'}>
+            <legend className="mb-4 max-w-full break-words text-lg leading-relaxed font-semibold" lang={hideText || q.type === 'lexical-recall' ? 'vi' : 'en'}>
               {hideText ? `Câu ${attempt.index + 1}` : q.stem}
             </legend>
             {!q.roleTask && q.targetSpan && <p className="mb-4 w-fit rounded-md bg-tint px-2 py-1 font-semibold" lang="en">{q.targetSpan}</p>}

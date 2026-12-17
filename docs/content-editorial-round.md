@@ -104,6 +104,12 @@ Chuyên đề `tense-present-simple` dùng lại mã câu và phân luồng củ
 
 Nguồn biên tập của hai bộ nằm trong `content/editorial/study-extras.json`. Bộ web xuất sang `public/study/questions/tense-present-simple.json` và giữ lời giải trong tệp đáp án riêng. Giao diện Luyện tập và Kiểm tra đều cho chọn toàn bộ số câu đang khả dụng của chuyên đề. Kết quả được chấm theo số câu đúng.
 
+## Mở rộng kho 93 chuyên đề
+
+Bản tự học có bài làm được ở 91 trong 93 chuyên đề nguồn. 89 chuyên đề có cả luyện và tự kiểm tra. Đợt này biên tập 174 câu cho 47 chuyên đề ngữ pháp, cấu trúc, đọc, nhận diện từ và cụm từ cố định, đồng thời tạo câu hỏi nghĩa từ từ 34 bộ Word. Mỗi họ mục từ trong bộ Word chỉ vào một luồng. Mỗi phương án của bộ này được đối chiếu với mục từ và nghĩa nguồn.
+
+Ba bộ đạt đủ 200 câu luyện và 100 câu tự kiểm tra là Hiện tại đơn, Từ vựng bổ sung theo ngữ cảnh TOEIC và Cụm từ cố định. Số câu khả dụng của từng bộ hiển thị trong giao diện. Part 2 và 3 đang có bài luyện. Part 1 và 4 có trong đề thi thử, phần luyện và kiểm tra theo chuyên đề đang chờ tư liệu riêng.
+
 ## Kiểm tra lại
 
 ```sh

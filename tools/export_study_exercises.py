@@ -3,13 +3,77 @@
 import re
 import unicodedata
 from collections import Counter, defaultdict
+from hashlib import sha256
 from pathlib import Path
+from random import Random
 
 from content_pipeline import editorial, normalized, read, rows, verify_curriculum, write
 from verify_release import require
 
 
-def export_study_exercises(root, curriculum):
+def word_family(term):
+    head = re.split(r"\s+[—–]\s+", term, maxsplit=1)[0]
+    lemma = re.sub(r"\s*\((?:n|v|adj|adv|prep|conj|noun|verb)\.?\)\s*$", "", normalized(head))
+    return re.sub(r"\W+", " ", lemma).strip()
+
+
+def vocabulary_questions(cards, choices, used, skill, node, rng):
+    active = []
+    for card in cards:
+        family = word_family(card["term"])
+        if family and family not in used and card["meaningVi"].strip():
+            active.append(card)
+            used.add(family)
+        if len(active) == 300:
+            break
+    rng.shuffle(active)
+    test_count = len(active) // 3
+    questions, answers = [], {}
+    for i, card in enumerate(active):
+        meaning = card["meaningVi"]
+        source = card.get("example") or card["term"]
+        meaning_words = set(re.findall(r"\w+", normalized(meaning)))
+        lemma = word_family(card["term"])
+        local = list(cards)
+        fallback = list(choices)
+        rng.shuffle(local)
+        rng.shuffle(fallback)
+        wrong = {}
+        for alternative in [*local, *fallback]:
+            candidate = alternative["meaningVi"]
+            key = normalized(candidate)
+            words = set(re.findall(r"\w+", key))
+            if (key == normalized(meaning) or key in wrong or not words
+                    or word_family(alternative["term"]) == lemma
+                    or max(len(words), len(meaning_words)) > min(len(words), len(meaning_words)) * 2 + 3
+                    or len(words & meaning_words) * 2 >= min(len(words), len(meaning_words))):
+                continue
+            wrong[key] = alternative
+            if len(wrong) == 3:
+                break
+        require(len(wrong) == 3, f"Missing distinct Word distractors: {card['id']}")
+        attributions = [(meaning, f"Giáo trình giải nghĩa mục từ này là “{meaning}”.")]
+        attributions.extend((w["meaningVi"], f"Trong giáo trình, nghĩa này đi với “{w['term']}”.")
+                            for w in wrong.values())
+        rng.shuffle(attributions)
+        options = [{"id": chr(65 + j), "text": value} for j, (value, _) in enumerate(attributions)]
+        key = next(o["id"] for o in options if o["text"] == meaning)
+        ident = f"study-word-{card['id']}"
+        family = f"study-word-{sha256(lemma.encode('utf-8')).hexdigest()[:20]}"
+        questions.append({"id": ident, "revision": 1, "skill": skill, "family": family, "nodeIds": [node],
+                          "status": "study", "pool": "topic-test" if i < test_count else "practice",
+                          "type": "lexical-recall",
+                          "stem": f"Trong giáo trình, cách hiểu nào phù hợp với “{card['term']}”?",
+                          "options": options})
+        answers[ident] = {"answerId": key, "rationale": {o["id"]: pair[1] for o, pair in zip(options, attributions)},
+                          "correctReasonVi": f"“{card['term']}” ứng với cách hiểu “{meaning}”.",
+                          "ruleVi": "Đối chiếu nghĩa của toàn bộ cụm trong đúng mục từ.",
+                          "recognitionTipVi": "Xem cả cụm và ngữ cảnh ví dụ để phân biệt mục từ.",
+                          "evidence": source}
+    return questions, answers
+
+
+def export_study_exercises(root, curriculum, vocabulary_nodes):
     library = read(Path("content/manifest.json"))
     extras = read(Path("content/editorial/study-extras.json"))
     by_code = {node["code"]: node["id"] for node in curriculum if node["code"]}
@@ -19,6 +83,10 @@ def export_study_exercises(root, curriculum):
     files = []
     prompts = set()
     families = set()
+    word_buckets = {node: bucket for bucket in library["buckets"] if bucket["kind"] == "vocabulary"
+                    for node in bucket["sourceNodeIds"]}
+    word_skills = {bucket["id"] for bucket in word_buckets.values()}
+    word_supplements = {}
 
     def publish(skill, questions, answers, stimuli):
         counts = Counter(question["pool"] for question in questions)
@@ -108,7 +176,23 @@ def export_study_exercises(root, curriculum):
                             for doc, quotes in entry["documentEvidence"].items()),
                         f"Reading evidence does not match its document: {ident}")
                 answers[ident]["documentEvidence"] = entry["documentEvidence"]
-        publish(skill, questions, answers, sample.get("stimuli", {}))
+        if skill["id"] in word_skills:
+            word_supplements[skill["id"]] = questions, answers
+        else:
+            publish(skill, questions, answers, sample.get("stimuli", {}))
+
+    decks = {node: read(root / f"vocab/{node}.json") for node in vocabulary_nodes}
+    word_choices = [card for deck in decks.values() for card in deck]
+    word_lemmata = set()
+    for number, (node, deck) in enumerate(decks.items(), 1):
+        bucket = word_buckets[node]
+        heading = next(item["title"] for item in curriculum if item["id"] == node)
+        title = re.sub(r"^\d+[A-Z]?\.?\s+", "", heading)
+        questions, answers = vocabulary_questions(deck, word_choices, word_lemmata, bucket["id"], node,
+                                                  Random(bucket["id"]))
+        extra_questions, extra_answers = word_supplements.get(bucket["id"], ([], {}))
+        publish({"id": bucket["id"], "kind": "vocabulary", "title": f"{number}. {title}",
+                 "nodeIds": [node]}, [*questions, *extra_questions], {**answers, **extra_answers}, {})
 
     return skills, files
 
