@@ -141,6 +141,10 @@ Giữ 81 câu Word và bổ sung 219 câu điền khuyết về từ gần nghĩ
 
 Giữ 72 câu Word và bổ sung 228 câu suy luận nghĩa, chọn dạng từ và xác định cấu tạo cụm. Câu mới khai thác 73 nhóm tiền tố, gốc từ, hậu tố và quy tắc trong mục 32J. Giữ các câu dùng cùng nhóm gốc hoặc quy tắc trong một phần. Kết quả đạt 200 câu luyện và 100 câu kiểm tra.
 
+## Hoàn thiện chuyên đề 40G
+
+Giữ 72 câu Word, thêm 73 câu phân tích ví dụ trong giáo trình và 155 câu chọn đoạn trao đổi dựa trên tình huống hoặc hàm ý. Toàn bộ câu bám vào chức năng của từ chuyển ý hoặc mẫu giao tiếp. Các ví dụ của cùng mẫu dùng chung phần với câu Word tương ứng. Kết quả đạt 200 câu luyện và 100 câu kiểm tra.
+
 ## Kiểm tra lại
 
 ```sh
