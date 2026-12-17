@@ -132,6 +132,27 @@ test('offers each of the seven core sentence patterns for independent checks', a
   await expect(page.getByText('Câu 1 / 1', { exact: true })).toBeVisible();
 });
 
+test('shows 200 practice and 100 separate check items in the seven completed Word topics', async ({ page }) => {
+  for (const skill of ['polysemy', 'word-family', 'irregular-verbs', 'vocab-32l', 'paraphrase', 'pos-noun', 'pos-adjective']) {
+    await page.goto(`./#/practice?skill=${skill}`);
+    await expect(page.getByLabel('Chuyên đề')).toHaveValue(skill);
+    await expect(page.getByText('200 câu khả dụng.')).toBeVisible();
+    await expect(page.getByLabel('Số câu').locator('option[value="200"]')).toHaveCount(1);
+    await page.goto(`./#/tests?skill=${skill}`);
+    await expect(page.getByLabel('Chuyên đề')).toHaveValue(skill);
+    await expect(page.getByText(/100 câu khả dụng/)).toBeVisible();
+    await expect(page.getByLabel('Số câu').locator('option[value="100"]')).toHaveCount(1);
+  }
+  await page.getByLabel('Số câu').selectOption('100');
+  await page.getByRole('button', { name: 'Bắt đầu', exact: true }).click();
+  await expect(page.getByText('Câu 1 / 100', { exact: true })).toBeVisible();
+  await page.getByRole('radio').first().click();
+  await expect(page.getByText(/Đúng · Đáp án|Chưa đúng · Đáp án/)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Nộp bài', exact: true }).click();
+  await page.getByRole('button', { name: 'Xác nhận nộp', exact: true }).click();
+  await expect(page).toHaveURL(/#\/results\//);
+});
+
 test('opens an approved lesson under a navigation-only chapter', async ({ page }) => {
   await page.route('**/content/manifest.json', route => route.fulfill({ json: {
     version: 'learning-fixture', scope: 'learning', status: 'published', skills: [], mocks: [], vocabNodes: [],

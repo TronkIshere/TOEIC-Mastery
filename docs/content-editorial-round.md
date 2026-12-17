@@ -110,6 +110,16 @@ Bản tự học có bài làm được ở 91 trong 93 chuyên đề nguồn. 8
 
 Ba bộ đạt đủ 200 câu luyện và 100 câu tự kiểm tra là Hiện tại đơn, Từ vựng bổ sung theo ngữ cảnh TOEIC và Cụm từ cố định. Số câu khả dụng của từng bộ hiển thị trong giao diện. Part 2 và 3 đang có bài luyện. Part 1 và 4 có trong đề thi thử, phần luyện và kiểm tra theo chuyên đề đang chờ tư liệu riêng.
 
+## Hoàn thiện thêm bảy chuyên đề Word
+
+Đủ 200 câu luyện và 100 câu kiểm tra cho Từ đa nghĩa, Họ từ và vị trí từ loại, Động từ bất quy tắc, Từ vựng chuyên sâu theo quy trình công việc, Paraphrase, Danh từ và Tính từ. Tổng cộng mười chuyên đề đạt chỉ tiêu trên bản tự học.
+
+Từ đa nghĩa dùng các nghĩa và cụm phân biệt trong mục 32E. Họ từ dùng các ô có từ loại xác định trong bảng 32A. Động từ bất quy tắc giữ bảng 14D và bổ sung các dạng thông dụng. Bộ quy trình công việc nhận thêm 192 mục Word phù hợp từ mục 32B còn dư sau khi phân vào kho câu hỏi. Paraphrase dùng các cặp diễn đạt trong mục 32C, câu đối chiếu trong mục 32G và câu mới về điều kiện, định lượng, thời hạn và mức độ chắc chắn.
+
+Danh từ dùng các cụm có gắn từ loại trong kho Word. Tính từ dùng các cụm tương ứng trong Word và câu biên tập bổ sung cho những dạng có trong bảng 32A. Câu điền khuyết giữ ngữ cảnh, nghĩa đích và lời giải cho từng lựa chọn.
+
+Các dạng của cùng từ gốc, nghĩa khác nhau của cùng từ và các cặp diễn đạt dùng chung ngữ liệu được khóa về một luồng. 20 đề thi thử dùng các gói đã có. Mốc 200/100 của từng chuyên đề được kiểm riêng qua cấu hình và thao tác trên giao diện.
+
 ## Kiểm tra lại
 
 ```sh
