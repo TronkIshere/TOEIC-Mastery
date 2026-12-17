@@ -133,6 +133,10 @@ Giữ 455 câu Word đã có và thêm 745 câu cho bốn chuyên đề. Mỗi b
 
 Các câu bổ sung mở rộng nhóm nghĩa và tình huống đã có trong giáo trình. 32C dùng các cụm diễn đạt tương đương theo tình huống 32G. 32N phân biệt thuật ngữ thuộc sáu tiểu mục. 32I đặt thành ngữ và cụm động từ vào hội thoại, thông báo và trao đổi công việc. 32K phân biệt thuật ngữ trong thư, biểu mẫu, báo cáo, hợp đồng và các chữ viết tắt theo nghiệp vụ. Mỗi mục bổ sung có một câu đích và một phần sử dụng. Các phương án nhiễu của câu bổ sung được lấy trong cùng phần và có giải thích.
 
+## Hoàn thiện chuyên đề 32F
+
+Giữ 81 câu Word và bổ sung 219 câu điền khuyết về từ gần nghĩa và collocation dễ nhầm. Mỗi nhóm so sánh trong mục 32F có thêm hai ngữ cảnh với cùng phần sử dụng như câu gốc. Thêm 57 ngữ cảnh về mua hàng, lịch hẹn, văn bản, dịch vụ và báo cáo để hoàn chỉnh 200 câu luyện và 100 câu kiểm tra. Mỗi lời giải nêu cấu trúc hoặc sắc thái nghĩa quyết định đáp án.
+
 ## Kiểm tra lại
 
 ```sh
