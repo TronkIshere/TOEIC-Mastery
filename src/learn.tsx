@@ -190,7 +190,8 @@ function Lesson({ catalog, nodes, node, progress }: Props & { node: Node; progre
   const listening = groups.some(skill => /^part-[1-4]$/.test(skill.id));
   const reading = groups.some(skill => /^part-[5-7]$/.test(skill.id));
   const applied = groups.some(skill => !skill.id.startsWith('structure-') && !/^part-[1-7]$/.test(skill.id));
-  const structureUrl = `/structure?node=${node.id}`;
+  const exerciseScope = `node=${node.id}${catalog.status === 'study' ? '&size=all' : ''}`;
+  const structureUrl = `/structure?${exerciseScope}`;
   const patterns = ['SV', 'SVO', 'SVC', 'SVOO', 'SVOC', 'SVA'];
   const pattern = /^4\.[1-6]$/.test(node.code ?? '') ? patterns[Number(node.code?.slice(-1)) - 1] : undefined;
   return <article className="min-w-0">
@@ -246,15 +247,15 @@ function Lesson({ catalog, nodes, node, progress }: Props & { node: Node; progre
       {node.hasLesson && <button className={secondary} aria-pressed={state?.completed ?? false} onClick={() => recordLesson(node.id, { completed: !state?.completed }).catch(setError)}>
         <Check size={16} aria-hidden="true" /> {state?.completed ? 'Đã học xong' : 'Đánh dấu đã học'}
       </button>}
-      {applied && <><Link className={primary} to={`/practice?node=${node.id}`}>{children.length ? 'Luyện theo chương' : 'Luyện áp dụng'}</Link>
-        <Link className={secondary} to={`/tests?node=${node.id}`}>Kiểm tra vận dụng</Link></>}
+      {applied && <><Link className={primary} to={`/practice?${exerciseScope}`}>{children.length ? 'Luyện theo chương' : 'Luyện áp dụng'}</Link>
+        <Link className={secondary} to={`/tests?${exerciseScope}`}>Kiểm tra vận dụng</Link></>}
       {(structure || /^4(?:[A-Z]?(?:\.|$))/.test(node.code ?? '') || node.code === '14F.1') &&
         <Link className={secondary} to={`${structureUrl}&mode=structure-study`}>Học cấu trúc</Link>}
       {structure && <>
         <Link className={secondary} to={`${structureUrl}&mode=structure-practice`}>Luyện cấu trúc</Link>
         <Link className={secondary} to={`${structureUrl}&mode=structure-test`}>Kiểm tra cấu trúc</Link></>}
-      {listening && <Link className={secondary} to={`/skills/listening?node=${node.id}`}>Luyện nghe</Link>}
-      {reading && <Link className={secondary} to={`/skills/reading?node=${node.id}`}>Luyện đọc</Link>}
+      {listening && <Link className={secondary} to={`/skills/listening?${exerciseScope}`}>Luyện nghe</Link>}
+      {reading && <Link className={secondary} to={`/skills/reading?${exerciseScope}`}>Luyện đọc</Link>}
       {catalog.vocabNodes.includes(node.id) && <Link className={secondary} to={`/vocabulary?node=${node.id}`}>Ôn từ vựng</Link>}
     </div>
     {!!children.length && <section className="mt-6 space-y-3">
@@ -356,10 +357,10 @@ export function Vocabulary({ catalog, nodes }: Props) {
         <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={dueOnly} onChange={e => setDueOnly(e.target.checked)} /> Chỉ hiện thẻ đến hạn</label>
       </div>
       {exercise && <div className="mb-4 flex flex-wrap gap-2">
-        {Boolean(exercise.studyPractice) && <Link className={secondary} to={`/practice?skill=${exercise.id}&node=${id}`}>
+        {Boolean(exercise.studyPractice) && <Link className={secondary} to={`/practice?skill=${exercise.id}&node=${id}&size=all`}>
           Luyện {exercise.studyPractice} câu
         </Link>}
-        {Boolean(exercise.studyCheck) && <Link className={secondary} to={`/tests?skill=${exercise.id}&node=${id}`}>
+        {Boolean(exercise.studyCheck) && <Link className={secondary} to={`/tests?skill=${exercise.id}&node=${id}&size=all`}>
           Kiểm tra {exercise.studyCheck} câu
         </Link>}
       </div>}

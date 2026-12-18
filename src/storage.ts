@@ -139,7 +139,7 @@ export async function createAttempt(input: {
     exam: input.examId ? { id: input.examId, section: 'listening', sectionStartedAt: createdAt } : undefined,
   });
   await db.transaction('rw', db.attempts, async () => {
-    if (isTest(attempt.mode) && !attempt.exam) {
+    if (isTest(attempt.mode) && !attempt.exam && (attempt.draft || attempt.version !== studyVersion)) {
       const seen = exposedFamilies(await db.attempts.toArray(), attempt.draft);
       if (attempt.questions.some(question => seen.has(question.family))) {
         throw new Error('Một nhóm câu đã xuất hiện trong phiên khác. Hãy chọn lại bộ câu hỏi.');

@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { changeAttempt, clearProgress, createAttempt, db, evaluate, exportBackup, mergeBackup, parseBackup, remaining } from './storage';
 import { summarizeLearning } from './learning-stats';
+import { studyVersion } from './content';
 import type { Answer, Question } from './content';
 
 const question: Question = {
@@ -49,6 +50,22 @@ describe('IndexedDB session transactions', () => {
       message: expect.stringContaining('đã xuất hiện'),
     }) });
     expect(await db.attempts.count()).toBe(2);
+  });
+
+  it('opens a full public self-check again after submission', async () => {
+    const questions: Question[] = Array.from({ length: 100 }, (_, index) => ({
+      ...question, id: `public-check-${index}`, family: `public-family-${index}`, pool: 'topic-test', status: 'study',
+    }));
+    const start = () => createAttempt({ version: studyVersion, draft: false, mode: 'topic-test', questions, stimuli: {}, minutes: 0 });
+    const first = await start();
+    const answers = Object.fromEntries(questions.map(q => [q.id, key]));
+    await changeAttempt(first.id, first.sequence, { type: 'submit', answers });
+
+    const second = await start();
+    expect(second.id).not.toBe(first.id);
+    expect(second.questions).toEqual(questions);
+    expect(second.selections).toEqual({});
+    expect((await db.attempts.get(first.id))?.status).toBe('completed');
   });
 
   it('uses distinct first grades and independent completed holdout questions for mastery', async () => {

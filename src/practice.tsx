@@ -51,8 +51,9 @@ function questionGroups(questions: Question[]) {
 }
 
 function selectQuestions(groups: Question[][], size: number, mixed: boolean) {
-  if (!mixed && groups.every(group => group.length === 1)) {
-    return groups.slice(0, size).flat();
+  if (!mixed) {
+    if (groups.reduce((count, group) => count + group.length, 0) === size) return groups.flat();
+    if (groups.every(group => group.length === 1)) return groups.slice(0, size).flat();
   }
   if (mixed) {
     const turns = new Map<string, number>();
@@ -87,6 +88,7 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
   const chapter = nodes.find(n => n.id === chapterId);
   const scope = chapterId ? chapterScope(nodes, chapterId) : undefined;
   const test = mode !== 'structure-study' && isTest(mode);
+  const freshOnly = test && !study;
   const matching = catalog.skills.filter(s => permitted(area, mode, s)
     && (!study || (test ? s.studyCheck : s.studyPractice))
     && (!scope || s.nodeIds.some(id => scope.has(id))));
@@ -106,17 +108,19 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
       && q.status === (study ? 'study' : authoring ? 'draft' : 'published')));
     return { questions: bySkill.flat(), stimuli: Object.assign({}, ...sets.map(s => s.stimuli)) as Record<string, Stimulus> };
   });
-  const history = useLiveQuery(() => db.attempts.toArray().catch(() => []));
+  const history = useLiveQuery(() => freshOnly ? db.attempts.toArray().catch(() => []) : [], [freshOnly]);
   const used = exposedFamilies(history ?? [], authoring);
   const eligible = questionGroups(pack.value?.questions ?? [])
-    .filter(group => !test || group.every(q => !used.has(q.family)));
+    .filter(group => !freshOnly || group.every(q => !used.has(q.family)));
   const eligibleCount = eligible.reduce((count, group) => count + group.length, 0);
   const shortSizes = study ? [1, 2, 3, 4] : [1];
   const fullSize = mode !== 'mixed-test' ? eligibleCount : Math.min(50, eligibleCount);
+  const wholeTopic = study && mode !== 'mixed-test';
   const options = [...new Set([...shortSizes, 5, 10, 20, 30, Math.min(50, eligibleCount), fullSize].filter(x => x > 0))]
     .sort((a, b) => a - b)
     .filter(size => !study || selectQuestions(eligible, size, mode === 'mixed-test').length === size);
-  const selectedQuantity = study && !options.includes(quantity) ? options[0] ?? quantity : quantity;
+  const selectedQuantity = wholeTopic && search.get('size') === 'all' && fullSize > 0 ? fullSize
+    : study && !options.includes(quantity) ? options[0] ?? quantity : quantity;
   const questions = selectQuestions(eligible, selectedQuantity, mode === 'mixed-test');
 
   async function begin(event: FormEvent) {
@@ -136,7 +140,7 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
   const listeningGuide = nodes.find(n => n.code === '40B');
   return <>
     <PageHeader title={titles[area]} description={study
-      ? test ? 'Bài tự kiểm tra theo chuyên đề. Kết quả cho biết số câu đúng trong phiên.' : mode === 'structure-study'
+      ? test ? 'Tự kiểm tra theo chuyên đề và làm lại khi cần. Xem đáp án sau khi nộp.' : mode === 'structure-study'
         ? undefined : 'Làm bài tự học và xem lời giải tiếng Việt.'
       : area === 'tests'
       ? 'Chọn bộ kiểm tra. Đáp án mở sau khi nộp.'
@@ -163,9 +167,18 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
           </select></label>}
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="text-sm font-semibold">Số câu
-            <select className={`${inputStyle} mt-1`} value={selectedQuantity} onChange={e => setQuantity(Number(e.target.value))}>
+            <select className={`${inputStyle} mt-1`} value={selectedQuantity} onChange={e => {
+              const size = Number(e.target.value);
+              setQuantity(size);
+              if (wholeTopic) {
+                const next = new URLSearchParams(search);
+                if (size === fullSize) next.set('size', 'all');
+                else next.delete('size');
+                setSearch(next, { replace: true });
+              }
+            }}>
               {!options.includes(selectedQuantity) && <option value={selectedQuantity}>{selectedQuantity}</option>}
-              {options.map(x => <option value={x} key={x}>{x}</option>)}
+              {options.map(x => <option value={x} key={x}>{wholeTopic && x === fullSize ? `Toàn bộ (${x} câu)` : x}</option>)}
             </select>
           </label>
           {test && <label className="text-sm font-semibold">Giới hạn thời gian
@@ -174,11 +187,11 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
             </select></label>}
         </div>
         {pack.error ? <ErrorNotice error={pack.error} retry={pack.retry} /> : <p className="text-sm text-muted" aria-live="polite">
-          {pack.value ? `${eligibleCount} câu khả dụng${authoring ? ' trong bản nháp' : ''}. ${test ? 'Đã loại các nhóm câu từng đưa vào phiên.' : ''}` : 'Đang kiểm tra số câu…'}
+          {pack.value ? `${eligibleCount} câu khả dụng${authoring ? ' trong bản nháp' : ''}.${freshOnly ? ' Đã loại các nhóm câu từng đưa vào phiên.' : ''}` : 'Đang kiểm tra số câu…'}
         </p>}
         {pack.value && questions.length !== selectedQuantity && <p className="text-sm text-warn">Chọn số câu khác. Câu dùng chung văn bản được giữ trong cùng một nhóm.</p>}
         {error ? <ErrorNotice error={error} /> : null}
-        <button disabled={busy || questions.length !== selectedQuantity || (test && history === undefined)} className={`${primary} w-fit`}>{busy ? 'Đang lưu phiên…' : 'Bắt đầu'}</button>
+        <button disabled={busy || questions.length !== selectedQuantity || (freshOnly && history === undefined)} className={`${primary} w-fit`}>{busy ? 'Đang lưu phiên…' : 'Bắt đầu'}</button>
       </form>}
   </>;
 }
