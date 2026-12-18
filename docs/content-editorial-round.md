@@ -216,6 +216,12 @@ Mệnh đề danh từ và câu gián tiếp giữ 16 câu đã xuất bản và
 
 Hiện tại tiếp diễn, Hiện tại hoàn thành và Hiện tại hoàn thành tiếp diễn giữ sáu câu đã xuất bản ở mỗi nhóm và bổ sung 294 câu mỗi nhóm theo mục 3.2–3.4 và 14H.1. Các tình huống luyện cấu trúc câu, ý nghĩa của thời và thể, cách đặt câu hỏi, cùng các dấu hiệu thời gian. Mọi câu trong cùng tình huống nằm chung ở phần luyện hoặc phần kiểm tra. Cả bốn chuyên đề đạt 200 câu luyện và 100 câu kiểm tra.
 
+## Bốn thì quá khứ
+
+Quá khứ đơn và Quá khứ tiếp diễn giữ sáu câu đã xuất bản ở mỗi nhóm và bổ sung 294 câu mỗi nhóm. Nội dung theo mục 3.5–3.6, gồm sự kiện đã hoàn tất, chuỗi hành động, thói quen quá khứ, hành động đang diễn ra tại một mốc, hai hoạt động song song và sự kiện chen vào.
+
+Quá khứ hoàn thành và Quá khứ hoàn thành tiếp diễn giữ bốn câu đã xuất bản ở mỗi nhóm và bổ sung 296 câu mỗi nhóm. Nội dung theo mục 3.7–3.8, tập trung vào thứ tự trước sau, trạng thái chưa hoàn tất tính đến một mốc, thời lượng, hoạt động lặp lại và dấu vết của quá trình trước đó. Các câu thuộc cùng tình huống nằm trọn trong một phần. Mỗi chuyên đề có 200 câu luyện và 100 câu kiểm tra.
+
 ## Kiểm tra lại
 
 ```sh
