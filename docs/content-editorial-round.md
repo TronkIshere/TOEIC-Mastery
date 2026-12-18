@@ -178,6 +178,22 @@ Mỗi chuyên đề giữ 40 câu đang làm được và bổ sung 173 câu luy
 
 Các mục có cụm khớp với ngữ liệu minh họa được đưa vào bài điền. Các câu còn lại kiểm tra khả năng nhận diện thuật ngữ hoặc cách diễn đạt theo nghĩa và phạm vi sử dụng. Mỗi đích từ vựng bổ sung chỉ xuất hiện một lần trong chuyên đề. Các mục có sẵn trong kho giữ phần sử dụng tương ứng. Câu có cùng đoạn minh họa chỉ dùng đoạn đó ở một phần trong từng bộ.
 
+## Hoàn thiện 21, 23, 40J, 22, 26, 25 và 28
+
+| Chuyên đề | Câu luyện bổ sung | Câu kiểm tra bổ sung |
+| --- | ---: | ---: |
+| 21. Marketing và bán hàng | 174 | 87 |
+| 23. Sản xuất và chất lượng | 174 | 87 |
+| 40J. Đọc sâu – logic, phạm vi và liên kết thông tin | 174 | 87 |
+| 22. Dịch vụ khách hàng | 174 | 88 |
+| 26. Bất động sản và cơ sở vật chất | 174 | 88 |
+| 25. Sự kiện, hội nghị và đào tạo | 175 | 88 |
+| 28. Sức khỏe, bảo hiểm và an toàn | 175 | 88 |
+
+Sáu bộ từ vựng dùng ngữ liệu từ các mục Word liên quan và câu biên tập theo từng chuyên đề. Bài tập phân biệt nghĩa trong phạm vi sử dụng và điền thuật ngữ vào câu trích khi ngữ liệu có đích phù hợp. Mỗi đích bổ sung xuất hiện một lần trong từng bộ. Câu tham chiếu mục đã có trong kho giữ phần sử dụng tương ứng.
+
+40J giữ 39 câu Word và bổ sung 261 câu từ 87 cặp đoạn đọc. Mỗi cặp có ba nhận định để đối chiếu về điều kiện, mốc thời gian, quy chiếu, nguyên nhân hoặc thông tin giữa hai tài liệu. Ngữ liệu của 58 cặp thuộc phần luyện và 29 cặp thuộc phần kiểm tra. Cả bảy chuyên đề đạt 200 câu luyện và 100 câu kiểm tra.
+
 ## Kiểm tra lại
 
 ```sh
