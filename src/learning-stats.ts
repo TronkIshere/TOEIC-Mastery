@@ -4,6 +4,23 @@ import type { AnswerEvent, Attempt } from './storage';
 type Tally = { correct: number; total: number };
 
 const tally = (): Tally => ({ correct: 0, total: 0 });
+export function localDay(at: number, offset = 0) {
+  const day = new Date(at);
+  return new Date(day.getFullYear(), day.getMonth(), day.getDate() + offset).getTime();
+}
+
+export function activityWindow(daily: Map<number, Tally>, now: number, length: number) {
+  const days = Array.from({ length }, (_, i) => {
+    const day = localDay(now, i - length + 1);
+    return { day, ...(daily.get(day) ?? tally()) };
+  });
+  // Keep yesterday's streak visible while today's session is still ahead.
+  let streak = 0;
+  const start = daily.has(localDay(now)) ? 0 : -1;
+  while (daily.has(localDay(now, start - streak))) streak++;
+  return { days, streak };
+}
+
 function add(total: Tally, correct: boolean) {
   total.total++;
   if (correct) total.correct++;
@@ -11,6 +28,7 @@ function add(total: Tally, correct: boolean) {
 
 export function summarizeLearning(attempts: Attempt[], events: AnswerEvent[], channel: 'published' | 'study' = 'published') {
   const first = tally();
+  const daily = new Map<number, Tally>();
   const skills = new Map<string, {
     first: Tally; unseen: Tally; families: Set<string>; repeatedErrors: number;
   }>();
@@ -50,6 +68,10 @@ export function summarizeLearning(attempts: Attempt[], events: AnswerEvent[], ch
       if (hasResponse(result)) {
         const outcome = { skill: question.skill, family: question.family, correct: result.correct,
           at: firstEvents.get(key) ?? attempt.submittedAt ?? attempt.updatedAt };
+        const day = localDay(outcome.at);
+        const activity = daily.get(day) ?? tally();
+        add(activity, result.correct);
+        daily.set(day, activity);
         const entries = outcomes.get(question.id);
         if (entries) entries.push(outcome);
         else outcomes.set(question.id, [outcome]);
@@ -75,7 +97,7 @@ export function summarizeLearning(attempts: Attempt[], events: AnswerEvent[], ch
     if (entries.length > 1 && !entries.at(-1)?.correct && !entries.at(-2)?.correct) stats.repeatedErrors++;
   }
 
-  return { first, skills: [...skills.entries()].map(([id, stats]) => {
+  return { first, daily, skills: [...skills.entries()].map(([id, stats]) => {
     const { first, unseen, families, repeatedErrors } = stats;
     const enough = first.total >= 20 && families.size >= 3 && unseen.total >= 10;
     return { id, first, unseen, families: families.size, status: !enough ? 'Chưa đủ mẫu'

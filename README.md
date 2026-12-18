@@ -7,7 +7,7 @@ English 900 Study Lab là website tự học TOEIC Listening & Reading bằng ti
 | Nội dung công khai | Quy mô hiện tại |
 | --- | --- |
 | Giáo trình | 364 bài trong 5 phần, 728 ví dụ song ngữ, dòng thời gian 12 thì, sơ đồ mẫu câu, 211 họ từ và 5 đoạn nghe minh họa. |
-| Luyện tập và tự kiểm tra | 14.524 câu trong 92 bộ học, bao phủ 91/93 chuyên đề nguồn. 48 chuyên đề đủ 200 câu luyện và 100 câu kiểm tra riêng. |
+| Luyện tập và tự kiểm tra | 93/93 chuyên đề, mỗi chuyên đề có 200 câu luyện và 100 câu kiểm tra riêng. Tổng cộng 18.600 câu luyện, 9.300 câu kiểm tra và 10 câu minh họa cấu trúc. |
 | Từ vựng | 2.877 mục từ trong 34 chủ đề, đánh số từ 1. |
 | Thi thử | 20 đề có thể làm, mỗi đề 200 câu Listening & Reading. |
 
@@ -23,9 +23,23 @@ English 900 Study Lab là website tự học TOEIC Listening & Reading bằng ti
 
 ### Trang chủ
 
-Xem lượng nội dung đã mở, tiến độ đọc giáo trình và các mục cần ôn. Nếu còn phiên đang làm, nút **Tiếp tục buổi học** mở lại phiên đó cùng các đáp án đã lưu. Từ đây cũng có thể vào giáo trình hoặc mở bài tự kiểm tra. [Mở Trang chủ](https://tronkishere.github.io/TOEIC-Mastery/)
+[Mở Trang chủ](https://tronkishere.github.io/TOEIC-Mastery/) để bắt đầu buổi luyện hoặc tiếp tục phiên đang làm với các đáp án đã lưu.
 
-![Trang chủ với nút mở giáo trình, chỉ số học tập và tiến độ nội dung](docs/screenshots/trang-chu.png)
+- **Vòng tròn hôm nay** cho biết bạn đã làm được bao nhiêu câu trong mục tiêu 20 câu. Chuỗi ngày học tính các ngày liên tiếp có câu trả lời đã chấm. Bạn có thể tiếp nối chuỗi của hôm qua đến hết hôm nay.
+- **Nhịp học của bạn** cho phép đổi giữa 7 và 14 ngày. Chọn một cột để xem số câu đúng, tổng số câu và tỉ lệ đúng của ngày đó. Màu xanh biểu thị câu đúng, màu cam biểu thị câu sai. Biểu đồ tính các lượt làm chuyên đề có câu trả lời, bỏ qua câu để trống và phiên thi thử.
+- **Ưu tiên ôn lại** đưa bạn đến các câu đã tới hạn ôn trong sổ lỗi. Tỉ lệ đúng lần đầu hiển thị sau khi có ít nhất 20 câu khác nhau.
+- **Tiến độ nội dung** đo số chuyên đề đã đủ 200 câu luyện và 100 câu kiểm tra. Hai thanh bên cạnh tính riêng từng loại câu. Tổng 94 bộ học gồm 93 chuyên đề và một bộ minh họa 10 câu.
+
+Ảnh bên dưới dùng lịch sử học minh họa để bạn dễ xem các biểu đồ. Trang công khai đọc dữ liệu học của bạn từ trình duyệt trên thiết bị.
+
+![Dashboard với mục tiêu 15 trên 20 câu, chuỗi 9 ngày, biểu đồ đúng sai và các chuyên đề cần ôn](docs/screenshots/trang-chu.png)
+
+<details>
+<summary>Trang chủ trên điện thoại</summary>
+
+![Dashboard và các biểu đồ trên màn hình rộng 390 px](docs/screenshots/trang-chu-mobile.png)
+
+</details>
 
 ### Học theo chương
 
@@ -90,7 +104,7 @@ Chọn một trong 34 chủ đề và tìm từ tiếng Anh hoặc nghĩa tiến
 
 ### Luyện nghe
 
-Chọn bộ mẫu Part 2 hoặc Part 3 và số câu, nghe bằng trình phát trong phiên rồi trả lời. Bạn có thể chỉnh tốc độ nghe và đọc lại lời thoại trong lời giải ở các câu có transcript. Bộ **Listening chuyên sâu 40K** nằm trong danh sách chuyên đề ở Luyện tập và Kiểm tra. [Mở Luyện nghe](https://tronkishere.github.io/TOEIC-Mastery/#/skills/listening) · [Mở bộ 40K](https://tronkishere.github.io/TOEIC-Mastery/#/practice?skill=skill-40k&size=all)
+Chọn Part 1–4 và chế độ luyện hoặc kiểm tra. Ở phần luyện, bạn có thể chỉnh tốc độ nghe và xem lời thoại khi đọc lời giải. Khi kiểm tra, mỗi bản ghi được mở một lần cho cả nhóm câu. Part 1 dùng lại 120 ảnh của 20 đề thi thử. Các bài nghe mới sử dụng giọng đọc tổng hợp. [Mở Luyện nghe](https://tronkishere.github.io/TOEIC-Mastery/#/skills/listening) · [Mở bộ 40K](https://tronkishere.github.io/TOEIC-Mastery/#/practice?skill=skill-40k&size=all)
 
 <details>
 <summary>Ảnh chọn bộ Part 3 và trình phát trong phiên nghe</summary>

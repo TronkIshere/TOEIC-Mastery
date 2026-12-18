@@ -77,7 +77,9 @@ def main():
             form["studyPlayable"] = True
     vocab, vocab_count, vocab_files = export_study_vocabulary(root, curriculum, original)
     skills, exercise_files = export_study_exercises(root, nodes, vocab)
+    topic_ids = [bucket["id"] for bucket in read(content / "manifest.json")["buckets"]]
     write(root / "manifest.json", {"version": "study-v1", "status": "study", "skills": skills,
+                                  "topicIds": topic_ids,
                                   "vocabNodes": vocab, "vocabCount": vocab_count, "mocks": mocks})
     write(root / "curriculum.json", nodes)
     for group, lessons in packs.items():

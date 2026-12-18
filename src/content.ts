@@ -16,6 +16,7 @@ const skillSchema = z.object({
 });
 const catalog = z.object({
   version: safeKey, status: z.enum(['draft', 'published', 'study']), skills: z.array(skillSchema),
+  topicIds: z.array(safeKey).optional(),
   mocks: z.array(z.object({
     id: safeKey, number: z.number().int().positive(), ready: z.boolean(), candidateRecords: z.number(),
     previewReady: z.boolean().optional(),
@@ -73,7 +74,7 @@ const mockMedia = z.union([localMedia, z.string().regex(/^study\/mocks\/mock-\d{
 export const stimulusSchema = z.object({
   id: safeKey, kind: z.string(), documents: z.array(document).optional(),
   visual: mockMedia.optional(), visualDescription: z.string().optional(), visualTable: visualTable.optional(),
-  audio: z.union([localMedia, z.string().regex(/^study\/audio\/h[0-9]+\.mp3$/)]).optional(),
+  audio: z.union([localMedia, z.string().regex(/^study\/audio\/(?:h[0-9]+|[a-z0-9-]+\/[0-9]+)\.mp3$/)]).optional(),
 });
 const pack = z.object({ questions: z.array(questionSchema), stimuli: z.record(z.string(), stimulusSchema) });
 export const answerSchema = z.object({

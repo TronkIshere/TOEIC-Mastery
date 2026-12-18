@@ -82,7 +82,7 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
   const [search, setSearch] = useSearchParams();
   const navigate = useNavigate();
   const study = catalog.status === 'study';
-  const modes = availableModes(area).filter(mode => !(study && area === 'listening' && mode === 'part-test'));
+  const modes = availableModes(area);
   const mode = modes.find(m => m === search.get('mode')) ?? (area === 'structure' ? 'structure-practice' : modes[0]);
   const chapterId = search.get('node');
   const chapter = nodes.find(n => n.id === chapterId);
@@ -457,7 +457,8 @@ function Player({ attempt }: { attempt: Attempt }) {
   const timeLabel = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   const guarded = busy || expired;
   const stimulus = q.stimulusId ? attempt.stimuli[q.stimulusId] : undefined;
-  const hideText = (listening || stimulus?.audio) && (q.part ?? 5) < 3;
+  // Study clips contain the dialogue or description only. Mock recordings also read out the options.
+  const hideText = (listening || (q.status !== 'study' && stimulus?.audio)) && (q.part ?? 5) < 3;
   const unanswered = attempt.questions.filter(item => !isAnswered(attempt, item.id)).length;
   if (listening && !media) return <Empty title="Bản ghi thi không còn chạy trong thẻ này">
     <p>Mở lại thẻ đang phát bản ghi. Sau khi tải lại hoặc đóng thẻ, bạn có thể lưu phiên ở trạng thái gián đoạn.</p>

@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { changeAttempt, clearProgress, createAttempt, db, evaluate, exportBackup, mergeBackup, parseBackup, remaining } from './storage';
-import { summarizeLearning } from './learning-stats';
+import { activityWindow, localDay, summarizeLearning } from './learning-stats';
 import { studyVersion } from './content';
 import type { Answer, Question } from './content';
 
@@ -84,6 +84,13 @@ describe('IndexedDB session transactions', () => {
     const draft = { ...independent, id: crypto.randomUUID(), draft: true, createdAt: 1 };
     const stats = summarizeLearning([first, independent, draft], []);
     expect(stats.first).toEqual({ correct: 20, total: 20 });
+    expect([...stats.daily.values()]).toEqual([{ correct: 20, total: 20 }]);
+    const tomorrow = localDay(40, 1);
+    expect(activityWindow(stats.daily, tomorrow, 2)).toEqual({
+      days: [{ day: localDay(40), correct: 20, total: 20 }, { day: tomorrow, correct: 0, total: 0 }],
+      streak: 1,
+    });
+    expect(activityWindow(stats.daily, localDay(40, 2), 7).streak).toBe(0);
     expect(stats.skills[0]).toMatchObject({ id: 'part-5', families: 20, status: 'Khá vững', unseen: { correct: 10, total: 11 } });
     const exposed = { ...first, id: crypto.randomUUID(), questions: holdout.questions.slice(0, 2), results: {} };
     expect(summarizeLearning([first, exposed, independent], []).skills[0])

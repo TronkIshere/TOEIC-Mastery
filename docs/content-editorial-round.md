@@ -222,6 +222,14 @@ Quá khứ đơn và Quá khứ tiếp diễn giữ sáu câu đã xuất bản 
 
 Quá khứ hoàn thành và Quá khứ hoàn thành tiếp diễn giữ bốn câu đã xuất bản ở mỗi nhóm và bổ sung 296 câu mỗi nhóm. Nội dung theo mục 3.7–3.8, tập trung vào thứ tự trước sau, trạng thái chưa hoàn tất tính đến một mốc, thời lượng, hoạt động lặp lại và dấu vết của quá trình trước đó. Các câu thuộc cùng tình huống nằm trọn trong một phần. Mỗi chuyên đề có 200 câu luyện và 100 câu kiểm tra.
 
+## Hoàn tất định mức 93 chuyên đề
+
+Đợt này bổ sung 13.386 câu cho 45 chuyên đề, bắt đầu từ bốn thì tương lai. Ngân hàng chuyên đề có 18.600 câu luyện và 9.300 câu kiểm tra. Bộ minh họa bảy mẫu câu có thêm 7 câu luyện và 3 câu kiểm tra, được thống kê riêng.
+
+Các câu mới dựa trên quy tắc, từ vựng, ví dụ và tình huống trong kho. Một số bài dùng chung mẫu câu với ngữ cảnh thay đổi. Các câu khai thác cùng một đoạn đọc, bản ghi hoặc tình huống trong chuyên đề mới được xếp cùng phần luyện hoặc cùng phần kiểm tra. Part 1 tái sử dụng 120 ảnh từ 20 đề có sẵn. Part 1–4 bổ sung 420 bản ghi tổng hợp bằng Piper và giọng LibriTTS-R. Người học có thể gặp lại ảnh khi làm đề thi thử.
+
+Kiểm tra tự động đối chiếu số lượng theo từng phần, mã câu, câu dẫn, lựa chọn, đáp án, lời giải, dẫn chứng và mã SHA-256. Việc đọc duyệt nội dung và nghe duyệt từng bản ghi vẫn cần thực hiện riêng.
+
 ## Kiểm tra lại
 
 ```sh
