@@ -92,6 +92,7 @@ def export_study_exercises(root, curriculum, vocabulary_nodes):
         counts = Counter(question["pool"] for question in questions)
         if not questions:
             return
+        stimulus_pools = {}
         for question in questions:
             answer = answers[question["id"]]
             choices = {option["id"] for option in question["options"]}
@@ -104,8 +105,19 @@ def export_study_exercises(root, curriculum, vocabulary_nodes):
                     f"Incomplete public answer: {question['id']}")
             require(not question.get("stimulusId") or question["stimulusId"] in stimuli,
                     f"Missing public stimulus: {question['id']}")
+            stimulus_id = question.get("stimulusId")
+            if stimulus_id and stimuli[stimulus_id].get("audio"):
+                pool = question["pool"]
+                require(stimulus_pools.setdefault(stimulus_id, pool) == pool,
+                        f"Listening stimulus is split across study pools: {stimulus_id}")
             prompts.add(prompt)
             families.add(question["family"])
+        for stimulus_id in stimulus_pools:
+            audio = stimuli[stimulus_id]["audio"]
+            path = Path(audio.removeprefix("study/"))
+            require(audio.startswith("study/audio/") and not path.is_absolute() and ".." not in path.parts
+                    and (root / path).is_file(), f"Missing or invalid audio for {stimulus_id}")
+            files.append(path.as_posix())
         skill_id = skill["id"]
         for kind, pack in (
             ("questions", {"questions": questions, "stimuli": stimuli}), ("answers", answers),
@@ -176,10 +188,11 @@ def export_study_exercises(root, curriculum, vocabulary_nodes):
                             for doc, quotes in entry["documentEvidence"].items()),
                         f"Reading evidence does not match its document: {ident}")
                 answers[ident]["documentEvidence"] = entry["documentEvidence"]
+        stimuli = sample.get("stimuli", {})
         if skill["id"] in word_skills:
-            word_supplements[skill["id"]] = questions, answers
+            word_supplements[skill["id"]] = questions, answers, stimuli
         else:
-            publish(skill, questions, answers, sample.get("stimuli", {}))
+            publish(skill, questions, answers, stimuli)
 
     decks = {node: read(root / f"vocab/{node}.json") for node in vocabulary_nodes}
     word_choices = [card for deck in decks.values() for card in deck]
@@ -190,9 +203,9 @@ def export_study_exercises(root, curriculum, vocabulary_nodes):
         title = re.sub(r"^\d+[A-Z]?\.?\s+", "", heading)
         questions, answers = vocabulary_questions(deck, word_choices, word_lemmata, bucket["id"], node,
                                                   Random(bucket["id"]))
-        extra_questions, extra_answers = word_supplements.get(bucket["id"], ([], {}))
+        extra_questions, extra_answers, stimuli = word_supplements.get(bucket["id"], ([], {}, {}))
         publish({"id": bucket["id"], "kind": "vocabulary", "title": f"{number}. {title}",
-                 "nodeIds": [node]}, [*questions, *extra_questions], {**answers, **extra_answers}, {})
+                 "nodeIds": [node]}, [*questions, *extra_questions], {**answers, **extra_answers}, stimuli)
 
     return skills, files
 

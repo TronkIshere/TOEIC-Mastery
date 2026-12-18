@@ -194,6 +194,22 @@ Sáu bộ từ vựng dùng ngữ liệu từ các mục Word liên quan và câ
 
 40J giữ 39 câu Word và bổ sung 261 câu từ 87 cặp đoạn đọc. Mỗi cặp có ba nhận định để đối chiếu về điều kiện, mốc thời gian, quy chiếu, nguyên nhân hoặc thông tin giữa hai tài liệu. Ngữ liệu của 58 cặp thuộc phần luyện và 29 cặp thuộc phần kiểm tra. Cả bảy chuyên đề đạt 200 câu luyện và 100 câu kiểm tra.
 
+## Hoàn thiện 24, 27, 32M, 40K và 29
+
+| Chuyên đề | Câu luyện bổ sung | Câu kiểm tra bổ sung |
+| --- | ---: | ---: |
+| 24. Du lịch và giao thông | 176 | 88 |
+| 27. Công nghệ và dữ liệu | 176 | 89 |
+| 32M. Phân biệt từ vựng theo vai trò, sắc thái và kết hợp từ | 176 | 89 |
+| 40K. Listening chuyên sâu – giải mã câu nói và bẫy thông tin | 177 | 89 |
+| 29. Nhà hàng, bán lẻ và đời sống | 178 | 90 |
+
+24 dùng ngữ liệu về đặt chỗ, phương tiện, hành lý và đổi chuyến. 27 bao quát phần mềm, thiết bị, quyền truy cập, dữ liệu và hỗ trợ công nghệ. 29 tập trung vào thực đơn, gọi và nhận món, quầy thanh toán, đổi trả và dịch vụ hằng ngày. Các bộ dùng mục Word liên quan cùng câu biên tập theo từng chuyên đề.
+
+32M giữ 35 câu Word và bổ sung 265 câu điền theo vai trò, ngữ cảnh và cách kết hợp của 40 nhóm từ trong giáo trình. Các ví dụ thuộc cùng nhóm được đưa vào chung một phần.
+
+40K giữ 34 câu Word và bổ sung 266 câu có âm thanh từ 89 đoạn hội thoại dùng giọng tổng hợp tiếng Anh Mỹ. Phần luyện có 59 đoạn và phần kiểm tra có 30 đoạn. Hai đoạn có câu đối chiếu thêm với bảng. Bản ghi lời thoại xuất hiện cùng đáp án sau khi chấm. Các câu cùng đoạn học chung một phần. Cả năm chuyên đề đạt 200 câu luyện và 100 câu kiểm tra.
+
 ## Kiểm tra lại
 
 ```sh

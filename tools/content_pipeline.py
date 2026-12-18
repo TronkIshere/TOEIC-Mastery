@@ -829,10 +829,23 @@ def audit_dist():
         study_files = {path.relative_to(study_root).as_posix(): sha256(path)
                        for path in files if path.is_relative_to(study_root) and path != study_root / "files.json"}
         expected_study = read(study_root / "files.json")
-        if not mock_files <= study_files.keys() or not isinstance(expected_study, dict) or study_files != expected_study or any(
+        exercise_audio = set()
+        for skill in study_manifest["skills"]:
+            skill_id = skill["id"]
+            question_path = f"questions/{skill_id}.json"
+            if question_path not in study_files:
+                raise ValueError(f"Missing study question pack: {skill_id}")
+            for stimulus in read(study_root / question_path)["stimuli"].values():
+                audio = stimulus.get("audio")
+                if not audio:
+                    continue
+                if not re.fullmatch(rf"study/audio/(?:h[0-9]+|{re.escape(skill_id)}/[0-9]+)\.mp3", audio):
+                    raise ValueError(f"Invalid exercise audio path: {audio}")
+                exercise_audio.add(audio.removeprefix("study/"))
+        if not (mock_files | exercise_audio) <= study_files.keys() or not isinstance(expected_study, dict) or study_files != expected_study or any(
                 not re.fullmatch(r"(manifest|curriculum|lessons/part-[1-5]|(?:questions|answers|vocab)/[a-z0-9-]+)\.json"
                                  r"|audio/h[0-9]+\.mp3", name)
-                for name in study_files.keys() - mock_files):
+                for name in study_files.keys() - mock_files - exercise_audio):
             raise ValueError("Unexpected file or checksum mismatch in the web study material.")
         if "vocabCount" in study_manifest:
             vocab_nodes = study_manifest["vocabNodes"]
