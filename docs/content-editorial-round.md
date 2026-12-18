@@ -163,6 +163,21 @@ Giữ 40 câu Word và thêm 260 câu phân biệt thuật ngữ tuyển dụng 
 
 Giữ 40 câu Word và thêm 260 câu Quản trị và văn phòng. Bộ mới gồm 140 câu điền từ và cụm từ trong ngữ liệu Word và 120 câu phân biệt thuật ngữ. Nội dung bao quát họp, phê duyệt, truyền thông, hồ sơ, lịch và lễ tân, quản lý cơ sở, luồng xử lý và lập kế hoạch. Những ngữ liệu Word đã có bài tập đi theo phần sử dụng tương ứng. Kết quả đạt 200 câu luyện và 100 câu kiểm tra.
 
+## Hoàn thiện các chuyên đề 17, 18, 19, 20, 30 và 32
+
+Mỗi chuyên đề giữ 40 câu đang làm được và bổ sung 173 câu luyện cùng 87 câu kiểm tra. Sáu chuyên đề có đủ 200 câu luyện và 100 câu kiểm tra.
+
+| Chuyên đề | Trọng tâm bổ sung | Câu bổ sung từ mục Word khác | Câu biên tập theo chủ đề |
+| --- | --- | ---: | ---: |
+| 17. Hợp đồng và pháp lý | Hình thành, hiệu lực, bàn giao, xử lý vi phạm, chấm dứt và tranh chấp | 60 | 200 |
+| 18. Kế toán và tài chính | Bút toán, báo cáo, thu chi, tài sản, ngân sách và kiểm toán | 80 | 180 |
+| 19. Mua hàng và cung ứng | Chọn nguồn, hồ sơ mua, nhận hàng, tồn kho, trả hàng và kế hoạch cung ứng | 80 | 180 |
+| 20. Vận chuyển và logistics | Tuyến vận tải, chứng từ, kho, bảo vệ hàng, cước và ngoại lệ giao nhận | 80 | 180 |
+| 30. Trạng từ, tính từ và động từ nâng cao | Độ chắc chắn, cách thức, mức độ, thay đổi và động từ trong công việc | 100 | 160 |
+| 32. Cụm giới từ và diễn đạt công sở | Thời hạn, điều kiện, trao đổi công việc, thẩm quyền, phạm vi và địa điểm | 100 | 160 |
+
+Các mục có cụm khớp với ngữ liệu minh họa được đưa vào bài điền. Các câu còn lại kiểm tra khả năng nhận diện thuật ngữ hoặc cách diễn đạt theo nghĩa và phạm vi sử dụng. Mỗi đích từ vựng bổ sung chỉ xuất hiện một lần trong chuyên đề. Các mục có sẵn trong kho giữ phần sử dụng tương ứng. Câu có cùng đoạn minh họa chỉ dùng đoạn đó ở một phần trong từng bộ.
+
 ## Kiểm tra lại
 
 ```sh
