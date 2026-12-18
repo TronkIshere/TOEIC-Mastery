@@ -129,36 +129,7 @@ def export_study_exercises(root, curriculum, vocabulary_nodes):
                        "studyPractice": counts["practice"], "studyCheck": counts["topic-test"],
                        "families": len(questions)})
 
-    for bucket in library["buckets"]:
-        additions = completed_banks.get(bucket["id"], {})
-        if not additions and not any(ident.startswith(bucket["id"] + "-") for ident in rewrites):
-            continue
-        questions, answers = [], {}
-        for original in rows(Path(bucket["path"])):
-            source_id = original["id"]
-            edit = additions.get(source_id) or rewrites.get(source_id)
-            if not edit:
-                continue
-            require(edit["candidateFamily"] == f"editorial-{source_id}" and not original.get("stimulusId")
-                    and normalized(edit["stem"]) != normalized(original["stem"]) and edit["sourceRefs"],
-                    f"Public practice requires a standalone original rewrite: {source_id}")
-            ident = f"study-{source_id}"
-            questions.append({
-                "id": ident, "revision": edit["revision"], "skill": bucket["id"], "family": edit["candidateFamily"],
-                "nodeIds": bucket["sourceNodeIds"], "status": "study", "type": "mcq",
-                "pool": original["pool"].removesuffix("-draft"), "stem": edit["stem"],
-                "options": [{"id": key, "text": value} for key, value in edit["options"].items()],
-            })
-            answers[ident] = {**edit["explanation"], "answerId": edit["answerId"], "rationale": edit["rationale"]}
-        if additions:
-            counts = Counter(question["pool"] for question in questions)
-            require(counts == {"practice": 200, "topic-test": 100}
-                    and additions.keys() <= {q["id"].removeprefix("study-") for q in questions},
-                    f"Incomplete 200/100 study bank: {bucket['id']}")
-        publish({**{key: bucket[key] for key in ("id", "title", "kind")}, "nodeIds": bucket["sourceNodeIds"]},
-                questions, answers, {})
-
-    for sample in extras["skills"]:
+    def supplement_pack(sample):
         skill = {key: sample[key] for key in ("id", "title", "kind")}
         skill["nodeIds"] = [by_code[code] for code in sample["codes"]]
         questions, answers = [], {}
@@ -188,7 +159,48 @@ def export_study_exercises(root, curriculum, vocabulary_nodes):
                             for doc, quotes in entry["documentEvidence"].items()),
                         f"Reading evidence does not match its document: {ident}")
                 answers[ident]["documentEvidence"] = entry["documentEvidence"]
-        stimuli = sample.get("stimuli", {})
+        return skill, questions, answers, sample.get("stimuli", {})
+
+    supplements = {sample["id"]: supplement_pack(sample) for sample in extras["skills"]}
+    require(len(supplements) == len(extras["skills"]), "Repeated supplementary study topic")
+    for bucket in library["buckets"]:
+        additions = completed_banks.get(bucket["id"], {})
+        if not additions and not any(ident.startswith(bucket["id"] + "-") for ident in rewrites):
+            continue
+        questions, answers = [], {}
+        for original in rows(Path(bucket["path"])):
+            source_id = original["id"]
+            edit = additions.get(source_id) or rewrites.get(source_id)
+            if not edit:
+                continue
+            require(edit["candidateFamily"] == f"editorial-{source_id}" and not original.get("stimulusId")
+                    and normalized(edit["stem"]) != normalized(original["stem"]) and edit["sourceRefs"],
+                    f"Public practice requires a standalone original rewrite: {source_id}")
+            ident = f"study-{source_id}"
+            questions.append({
+                "id": ident, "revision": edit["revision"], "skill": bucket["id"], "family": edit["candidateFamily"],
+                "nodeIds": bucket["sourceNodeIds"], "status": "study", "type": "mcq",
+                "pool": original["pool"].removesuffix("-draft"), "stem": edit["stem"],
+                "options": [{"id": key, "text": value} for key, value in edit["options"].items()],
+            })
+            answers[ident] = {**edit["explanation"], "answerId": edit["answerId"], "rationale": edit["rationale"]}
+        if additions:
+            counts = Counter(question["pool"] for question in questions)
+            require(counts == {"practice": 200, "topic-test": 100}
+                    and additions.keys() <= {q["id"].removeprefix("study-") for q in questions},
+                    f"Incomplete 200/100 study bank: {bucket['id']}")
+        skill = {**{key: bucket[key] for key in ("id", "title", "kind")}, "nodeIds": bucket["sourceNodeIds"]}
+        supplemental = supplements.pop(bucket["id"], None)
+        stimuli = {}
+        if supplemental:
+            extra_skill, extra_questions, extra_answers, stimuli = supplemental
+            require(not (answers.keys() & extra_answers.keys()), f"Repeated study question ID: {bucket['id']}")
+            skill["nodeIds"] = list(dict.fromkeys([*skill["nodeIds"], *extra_skill["nodeIds"]]))
+            questions.extend(extra_questions)
+            answers.update(extra_answers)
+        publish(skill, questions, answers, stimuli)
+
+    for skill, questions, answers, stimuli in supplements.values():
         if skill["id"] in word_skills:
             word_supplements[skill["id"]] = questions, answers, stimuli
         else:

@@ -210,6 +210,12 @@ Sáu bộ từ vựng dùng ngữ liệu từ các mục Word liên quan và câ
 
 40K giữ 34 câu Word và bổ sung 266 câu có âm thanh từ 89 đoạn hội thoại dùng giọng tổng hợp tiếng Anh Mỹ. Phần luyện có 59 đoạn và phần kiểm tra có 30 đoạn. Hai đoạn có câu đối chiếu thêm với bảng. Bản ghi lời thoại xuất hiện cùng đáp án sau khi chấm. Các câu cùng đoạn học chung một phần. Cả năm chuyên đề đạt 200 câu luyện và 100 câu kiểm tra.
 
+## Mệnh đề danh từ, lời nói gián tiếp và ba thì hiện tại
+
+Mệnh đề danh từ và câu gián tiếp giữ 16 câu đã xuất bản và bổ sung 284 câu về trật tự từ trong câu hỏi gián tiếp, từ nối, chức năng của mệnh đề và cách tường thuật câu nói, câu hỏi hoặc yêu cầu. Nội dung bám theo 14B và 14F trong giáo trình.
+
+Hiện tại tiếp diễn, Hiện tại hoàn thành và Hiện tại hoàn thành tiếp diễn giữ sáu câu đã xuất bản ở mỗi nhóm và bổ sung 294 câu mỗi nhóm theo mục 3.2–3.4 và 14H.1. Các tình huống luyện cấu trúc câu, ý nghĩa của thời và thể, cách đặt câu hỏi, cùng các dấu hiệu thời gian. Mọi câu trong cùng tình huống nằm chung ở phần luyện hoặc phần kiểm tra. Cả bốn chuyên đề đạt 200 câu luyện và 100 câu kiểm tra.
+
 ## Kiểm tra lại
 
 ```sh
