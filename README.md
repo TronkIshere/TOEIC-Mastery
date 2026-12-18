@@ -1,52 +1,198 @@
 # TOEIC Mastery
 
-English 900 Study Lab là ứng dụng tự học TOEIC Listening & Reading bằng tiếng Việt. Tiến độ, dấu trang, sổ lỗi và lịch ôn được lưu trên trình duyệt bằng IndexedDB.
+English 900 Study Lab là website tự học TOEIC Listening & Reading bằng tiếng Việt. Bạn có thể đọc giáo trình, làm bài, tra từ và xem lại lỗi ngay trên trình duyệt.
 
-[Mở website](https://tronkishere.github.io/TOEIC-Mastery/) · [Bài 3.5 Quá khứ đơn](https://tronkishere.github.io/TOEIC-Mastery/#/learn/3.5) · [Tiến độ đề thi thử](https://tronkishere.github.io/TOEIC-Mastery/#/mocks)
+[Mở website](https://tronkishere.github.io/TOEIC-Mastery/) · [Mở bài Quá khứ đơn](https://tronkishere.github.io/TOEIC-Mastery/#/learn/3.5) · [Chọn đề thi thử](https://tronkishere.github.io/TOEIC-Mastery/#/mocks)
 
-## Học trên web
-
-| Khu vực | Nội dung khả dụng |
+| Nội dung công khai | Quy mô hiện tại |
 | --- | --- |
-| Học theo chương | 364 bài trong 5 phần, 728 ví dụ song ngữ, dòng thời gian 12 thì, sơ đồ mẫu câu, 211 họ từ và 5 đoạn nghe minh họa. |
-| Luyện tập và tự kiểm tra | 14.524 câu ở 92 bộ học, bao phủ 91/93 chuyên đề nguồn. 48 chuyên đề có đủ 200 câu luyện và 100 câu kiểm tra riêng. Bản công khai cho chọn **Toàn bộ** số câu của từng bộ và làm lại bài tự kiểm tra. |
-| Luyện nghe và đọc | Mẫu nghe Part 2–3 có transcript và mẫu đọc Part 6–7 có dẫn chứng. |
-| Từ vựng | 2.877 mục từ Word trong 34 chủ đề, đánh số từ 1. Có tìm kiếm, đánh dấu và lịch ôn. |
-| Tiến độ | Trang chủ hiển thị phần nội dung đã mở. Thống kê hiển thị kết quả tự học và phiên đã lưu trên thiết bị. |
-| Thi thử | 20 đề luyện có giờ với 200 câu mỗi đề, audio Listening, 75 phút Reading và chấm theo số câu đúng. |
+| Giáo trình | 364 bài trong 5 phần, 728 ví dụ song ngữ, dòng thời gian 12 thì, sơ đồ mẫu câu, 211 họ từ và 5 đoạn nghe minh họa. |
+| Luyện tập và tự kiểm tra | 14.524 câu trong 92 bộ học, bao phủ 91/93 chuyên đề nguồn. 48 chuyên đề đủ 200 câu luyện và 100 câu kiểm tra riêng. |
+| Từ vựng | 2.877 mục từ trong 34 chủ đề, đánh số từ 1. |
+| Thi thử | 20 đề có thể làm, mỗi đề 200 câu Listening & Reading. |
 
-## Ảnh website
+## Các trang trên website
 
-Ảnh chụp trên GitHub Pages ngày 17/12/2026.
+| Mục đích | Các trang |
+| --- | --- |
+| Học và tra cứu | [Trang chủ](#trang-chủ) · [Học theo chương](#học-theo-chương) · [Phân tích cấu trúc](#phân-tích-cấu-trúc) · [Từ vựng](#từ-vựng) |
+| Làm bài | [Luyện tập](#luyện-tập) · [Kiểm tra](#kiểm-tra) · [Luyện nghe](#luyện-nghe) · [Luyện đọc](#luyện-đọc) · [Thi thử](#thi-thử) |
+| Theo dõi và quản lý | [Sổ lỗi](#sổ-lỗi) · [Thống kê](#thống-kê) · [Nguồn](#nguồn) · [Cài đặt](#cài-đặt) |
 
-![Trang chủ với mục Tiến độ nội dung](docs/screenshots/trang-chu.png)
+Ảnh chụp từ bản web công khai chạy cục bộ. Các ảnh có lượt làm bài và điểm số sử dụng một phiên minh họa riêng.
 
-![Bài 3.5 Quá khứ đơn với dòng thời gian và so sánh với hiện tại hoàn thành](docs/screenshots/qua-khu-don.png)
+### Trang chủ
 
-![Chú giải từng thành phần của mẫu SVOA](docs/screenshots/phan-tich-cau.png)
+Xem lượng nội dung đã mở, tiến độ đọc giáo trình và các mục cần ôn. Nếu còn phiên đang làm, nút **Tiếp tục buổi học** mở lại phiên đó cùng các đáp án đã lưu. Từ đây cũng có thể vào giáo trình hoặc mở bài tự kiểm tra. [Mở Trang chủ](https://tronkishere.github.io/TOEIC-Mastery/)
 
-## Chạy dự án
+![Trang chủ với nút mở giáo trình, chỉ số học tập và tiến độ nội dung](docs/screenshots/trang-chu.png)
 
-Sử dụng Node.js 24. Bản web chạy trực tiếp từ dữ liệu đã commit trong `public/study/`.
+### Học theo chương
+
+Duyệt giáo trình theo phần, chương và mã mục từ tài liệu Word. Dùng ô **Tìm bài học** để tra tên hoặc mã, chẳng hạn `3.5`. Trong mỗi bài, đọc mục tiêu, lý thuyết và ví dụ song ngữ. Bạn có thể đánh dấu bài, ghi nhận đã học hoặc mở bộ luyện và kiểm tra tương ứng. [Mở giáo trình](https://tronkishere.github.io/TOEIC-Mastery/#/learn) · [Xem bài 3.5 Quá khứ đơn](https://tronkishere.github.io/TOEIC-Mastery/#/learn/3.5)
+
+<details>
+<summary>Ảnh danh mục giáo trình và bài Quá khứ đơn</summary>
+
+![Cây giáo trình, các phần và số mục đã học](docs/screenshots/hoc-theo-chuong.png)
+
+![Bài Quá khứ đơn với mục tiêu học và dòng thời gian 12 thì](docs/screenshots/qua-khu-don.png)
+
+</details>
+
+### Phân tích cấu trúc
+
+Học cách nhận diện chủ ngữ, động từ, tân ngữ, bổ ngữ và trạng ngữ. Ở **Học cấu trúc**, chọn mẫu mệnh đề như `SVOA` rồi bấm từng cụm để xem vai trò và lời giải thích. Chuyển sang **Luyện cấu trúc** hoặc **Kiểm tra cấu trúc** để làm bài. [Mở Phân tích cấu trúc](https://tronkishere.github.io/TOEIC-Mastery/#/structure?mode=structure-study)
+
+<details>
+<summary>Ảnh mẫu SVOA đã mở chú giải</summary>
+
+![Mẫu SVOA với chú giải của chủ ngữ, động từ, tân ngữ và trạng ngữ](docs/screenshots/phan-tich-cau.png)
+
+</details>
+
+### Luyện tập
+
+Chọn chuyên đề và số câu, hoặc chọn **Toàn bộ** để làm trọn phần luyện của chuyên đề. Trong phiên, chọn đáp án rồi bấm **Kiểm tra** để xem ngay phần giải thích tiếng Việt. Dùng **Câu trước**, **Câu tiếp** hoặc phiếu trả lời để di chuyển. Sau khi nộp, trang kết quả cho xem lại câu sai và câu đã đánh dấu. [Mở Luyện tập](https://tronkishere.github.io/TOEIC-Mastery/#/practice) · [Luyện toàn bộ 200 câu Quá khứ đơn](https://tronkishere.github.io/TOEIC-Mastery/#/practice?skill=tense-past-simple&size=all)
+
+<details>
+<summary>Ảnh chọn bộ, làm câu và xem kết quả</summary>
+
+![Thiết lập Luyện tập với chuyên đề Quá khứ đơn và lựa chọn Toàn bộ 200 câu](docs/screenshots/luyen-tap.png)
+
+![Phiên luyện hiển thị phương án đã chọn và lời giải tiếng Việt](docs/screenshots/phien-luyen.png)
+
+![Kết quả buổi học với số câu đúng và mục xem lại từng câu](docs/screenshots/ket-qua.png)
+
+</details>
+
+### Kiểm tra
+
+Chọn **Kiểm tra chủ đề**, **Kiểm tra hỗn hợp** hoặc **Kiểm tra theo Part**. Kiểm tra chủ đề dùng kho câu riêng với phần luyện. Chọn số câu và thời gian nếu cần, sau đó làm bài và bấm **Nộp bài** để xem kết quả cùng đáp án. Bạn có thể làm lại bài tự kiểm tra và xem kết quả của từng lượt. [Mở Kiểm tra](https://tronkishere.github.io/TOEIC-Mastery/#/tests) · [Làm toàn bộ 100 câu Quá khứ đơn](https://tronkishere.github.io/TOEIC-Mastery/#/tests?skill=tense-past-simple&size=all)
+
+<details>
+<summary>Ảnh chọn toàn bộ bài kiểm tra và thiết lập thời gian</summary>
+
+![Kiểm tra Quá khứ đơn với Toàn bộ 100 câu và tùy chọn giới hạn thời gian](docs/screenshots/kiem-tra.png)
+
+</details>
+
+### Từ vựng
+
+Chọn một trong 34 chủ đề và tìm từ tiếng Anh hoặc nghĩa tiếng Việt trong chủ đề đó. Bấm vào từ để mở thẻ, xem nghĩa, rồi chọn **Cần ôn** hoặc **Đã nhớ** để cập nhật lịch ôn. Bộ lọc **Chỉ hiện thẻ đến hạn** giúp chọn thẻ cần xem lại. Nếu chủ đề có bộ bài, nút **Luyện** và **Kiểm tra** mở trực tiếp bộ tương ứng. [Mở Ngân hàng từ vựng](https://tronkishere.github.io/TOEIC-Mastery/#/vocabulary)
+
+<details>
+<summary>Ảnh chủ đề Tuyển dụng và nhân sự và một thẻ đã mở</summary>
+
+![Ngân hàng từ vựng với bộ lọc chủ đề, ô tìm kiếm và thẻ applicant](docs/screenshots/tu-vung.png)
+
+</details>
+
+### Luyện nghe
+
+Chọn bộ mẫu Part 2 hoặc Part 3 và số câu, nghe bằng trình phát trong phiên rồi trả lời. Bạn có thể chỉnh tốc độ nghe và đọc lại lời thoại trong lời giải ở các câu có transcript. Bộ **Listening chuyên sâu 40K** nằm trong danh sách chuyên đề ở Luyện tập và Kiểm tra. [Mở Luyện nghe](https://tronkishere.github.io/TOEIC-Mastery/#/skills/listening) · [Mở bộ 40K](https://tronkishere.github.io/TOEIC-Mastery/#/practice?skill=skill-40k&size=all)
+
+<details>
+<summary>Ảnh chọn bộ Part 3 và trình phát trong phiên nghe</summary>
+
+![Trang chọn số câu cho bộ nghe Part 3](docs/screenshots/luyen-nghe.png)
+
+![Phiên luyện nghe với trình phát, tốc độ và các phương án trả lời](docs/screenshots/phien-luyen-nghe.png)
+
+</details>
+
+### Luyện đọc
+
+Chọn Part 5, 6 hoặc 7 và chế độ luyện hay kiểm tra. Trong bài có văn bản, tài liệu và câu hỏi xuất hiện trong cùng phiên. Các câu dùng chung văn bản được giữ thành nhóm. Sau khi chấm, xem giải thích và đoạn dẫn chứng nếu bài có đánh dấu. [Mở Luyện đọc](https://tronkishere.github.io/TOEIC-Mastery/#/skills/reading)
+
+<details>
+<summary>Ảnh chọn Part 7 và tài liệu đọc trong phiên</summary>
+
+![Trang chọn bộ đọc Part 7 và số câu](docs/screenshots/luyen-doc.png)
+
+![Văn bản Part 7 bên cạnh câu hỏi và các phương án trả lời](docs/screenshots/phien-luyen-doc.png)
+
+</details>
+
+### Thi thử
+
+Chọn một trong 20 đề rồi bấm **Kiểm tra tài nguyên**, **Phát mẫu âm lượng** và **Bắt đầu thi**. Mỗi đề có 100 câu Listening và 100 câu Reading. Audio Listening chạy liên tục. Nếu rời hoặc tải lại màn hình ở phần này, website đánh dấu phiên bị gián đoạn. Khi chuyển sang Reading, đồng hồ đếm 75 phút. Sau khi nộp, màn hình kết quả hiển thị số câu đúng theo từng phần. [Mở thư viện đề](https://tronkishere.github.io/TOEIC-Mastery/#/mocks) · [Chuẩn bị làm Đề 01](https://tronkishere.github.io/TOEIC-Mastery/#/mocks/mock-01/setup)
+
+<details>
+<summary>Ảnh thư viện đề, bước chuẩn bị và phòng thi</summary>
+
+![Thư viện đề thi thử với các đề luyện có giờ](docs/screenshots/thi-thu.png)
+
+![Bước chuẩn bị Đề 01 với xác minh tệp, mẫu âm lượng và nút bắt đầu](docs/screenshots/chuan-bi-thi.png)
+
+![Phòng thi Listening của Đề 01 với ảnh câu hỏi và tiến độ bản ghi](docs/screenshots/phong-thi.png)
+
+</details>
+
+### Sổ lỗi
+
+Xem các câu từng trả lời sai và lỗi đã ghi nhận. Lọc **Đến hạn** hoặc **Sai từ 2 lần**, đọc lại giải thích, thêm ghi chú và mở bài luyện cùng chủ đề. Các mục ôn được lưu trên thiết bị. [Mở Sổ lỗi](https://tronkishere.github.io/TOEIC-Mastery/#/review)
+
+<details>
+<summary>Ảnh một lỗi đã ghi nhận trong phiên minh họa</summary>
+
+![Sổ lỗi với bộ lọc và thẻ lỗi Quá khứ đơn có giải thích](docs/screenshots/so-loi.png)
+
+</details>
+
+### Thống kê
+
+Xem tỷ lệ đúng, số câu đã trả lời và lịch sử các phiên được lưu trên thiết bị. Chọn **Mở kết quả** bên cạnh một lượt đã nộp để xem lại bài đó. Các chỉ số phản ánh dữ liệu học trên trình duyệt đang dùng. [Mở Thống kê](https://tronkishere.github.io/TOEIC-Mastery/#/progress)
+
+<details>
+<summary>Ảnh chỉ số học tập và lịch sử phiên</summary>
+
+![Thống kê học tập sau khi hoàn thành một phiên luyện minh họa](docs/screenshots/thong-ke.png)
+
+</details>
+
+### Nguồn
+
+Xem tên giáo trình gốc, phạm vi nội dung công khai, hướng dẫn tự học và các tài liệu đối chiếu. Trang này cũng ghi rõ English 900 Study Lab là dự án học tập độc lập với ETS. [Mở Nguồn](https://tronkishere.github.io/TOEIC-Mastery/#/sources)
+
+<details>
+<summary>Ảnh hướng dẫn tự học và tài liệu tham khảo</summary>
+
+![Trang Nguồn với thông tin giáo trình, hướng dẫn tự học và tài liệu đối chiếu](docs/screenshots/nguon.png)
+
+</details>
+
+### Cài đặt
+
+Đổi giao diện sáng hoặc tối, cỡ chữ và kiểu chữ. Dùng **Xuất bản sao lưu** để tải dữ liệu học dưới dạng JSON. Trên trình duyệt khác, chọn tệp rồi bấm **Hợp nhất bản sao lưu**. Trang này cũng có tùy chọn kiểm tra dung lượng, xin lưu trữ lâu dài và xóa dữ liệu sau khi xác nhận. [Mở Cài đặt](https://tronkishere.github.io/TOEIC-Mastery/#/settings)
+
+<details>
+<summary>Ảnh tùy chỉnh hiển thị và quản lý bản sao lưu</summary>
+
+![Cài đặt giao diện, xuất và nhập bản sao lưu, quản lý lưu trữ trên thiết bị](docs/screenshots/cai-dat.png)
+
+</details>
+
+## Cách website hoạt động
+
+1. GitHub Pages phục vụ website tĩnh do React và Vite tạo. Phần sau dấu `#` trong địa chỉ mở đúng trang, bài học hoặc chuyên đề. Người học có thể vào thẳng các liên kết công khai.
+2. Gói `public/study/` chứa danh mục, giáo trình, từ vựng, câu hỏi, đáp án và tài nguyên của các đề. Website tải gói nội dung theo màn hình đang mở. Phần luyện và phần tự kiểm tra dùng hai kho câu riêng. Một số bài nghe và đọc giữ cả nhóm câu cùng bản ghi hoặc văn bản trong một phiên.
+3. Website dùng IndexedDB để lưu lượt làm bài, dấu trang, sổ lỗi, lịch ôn từ và cài đặt trên thiết bị. Lịch sử hoạt động theo từng trình duyệt. Dùng tệp JSON ở **Cài đặt** để chuyển dữ liệu sang thiết bị khác.
+
+Khi màn hình báo lỗi tải, dùng nút **Thử lại**. Ngoài phòng thi, website cũng có thể tự tải lại một lần khi gặp lỗi tải tệp JavaScript.
+
+## Chạy và triển khai dự án
+
+Dùng Node.js 24 như trong workflow triển khai. Bản tự học chạy với dữ liệu đã commit trong `public/study/`.
 
 ```sh
 npm ci
 npm run dev:public
 ```
 
-`npm run build` tạo website trong `dist/`. Khi build cho GitHub Pages, đặt `VITE_BASE_PATH=/TOEIC-Mastery/`. Lệnh `npm run audit:dist` kiểm tra đường dẫn, checksum và các tệp được phép phân phối.
+- `npm run build` tạo website trong `dist/`. Khi build cho GitHub Pages, đặt `VITE_BASE_PATH=/TOEIC-Mastery/`. `npm run audit:dist` kiểm đường dẫn, checksum và các tệp được phép phân phối.
+- `python tools/export_web_study.py` tạo lại gói tự học và checksum khi có kho biên tập cục bộ. Kho này gồm tài liệu Word, ngân hàng câu hỏi nguồn và tư liệu gốc trong `content/` và `question-book/`. Đặc tả và kiểm kê gốc nằm trong `MASTER_PROMPT.md` và `QUESTION_BANK_REPORT.md` cục bộ. `npm run dev` chuẩn bị bản xem trước nội bộ dưới `.authoring/` khi có nguồn cần thiết.
+- `npm run content:validate` kiểm cấu trúc nguồn. `npm run content:publish` dùng hồ sơ `content/release/` để đối chiếu đáp án, nhóm câu, bản thu và quyền. Các báo cáo kiểm nội bộ nằm trong `.content-audit/`.
+- GitHub Pages triển khai từ nhánh `master` qua `deploy.yml`. Chế độ mặc định đưa gói tự học lên web. Input `include_release` dùng khi đã có gói nội dung duyệt trong kho riêng. [Workflow triển khai](.github/workflows/deploy.yml)
 
-Chạy `npm run dev` để làm Đề 03 và 04 trên [web nội bộ](http://localhost:5173/#/mocks) khi kho biên tập có gói bàn giao v1. Mở đề, kiểm tra tài nguyên, phát mẫu âm lượng rồi bắt đầu thi. Kết quả được lưu dưới dạng phiên nội bộ trong trình duyệt.
-
-## Nội dung và triển khai
-
-- **Bản tự học công khai.** `public/study/` chứa giáo trình, bài luyện được chọn, thẻ từ và audio minh họa. Chạy `python tools/export_web_study.py` với kho biên tập để tạo lại gói và checksum. Kết quả này dùng để theo dõi tự học.
-- **Kho biên tập.** Tài liệu Word, ngân hàng câu hỏi nguồn, các đề đang rà soát và tư liệu gốc nằm trong `content/` và `question-book/` cục bộ. Với bộ nguồn đã cấp quyền, `npm run dev` tạo bản xem trước dưới `.authoring/`. Hai tệp đặc tả và kiểm kê gốc là `MASTER_PROMPT.md` và `QUESTION_BANK_REPORT.md`.
-- **Đề thi và bộ nội dung đã duyệt.** `npm run content:validate` kiểm cấu trúc nguồn. `npm run content:publish` dùng bộ hồ sơ `content/release/`, đối chiếu đáp án, nhóm câu, bản thu và quyền. Báo cáo nội bộ nằm trong `.content-audit/`. [Quyết định kỹ thuật](docs/decisions.md)
-- **GitHub Pages.** Workflow `deploy.yml` triển khai từ `master`. Input `include_release` dùng khi đã có gói nội dung duyệt trong kho riêng. Workflow mặc định đưa gói tự học trên web lên Pages. [Workflow triển khai](.github/workflows/deploy.yml)
-
-## Lưu tiến độ và tải lại
-
-Trong **Cài đặt**, dùng tệp sao lưu JSON để chuyển tiến độ sang trình duyệt hoặc thiết bị khác. Khi tệp JavaScript của màn hình gặp lỗi tải, website thử tải lại một lần ngoài phòng thi. Bạn cũng có thể dùng nút **Thử lại** trên thông báo. Tiến độ đã lưu trên thiết bị vẫn có thể mở lại.
-
-[Báo cáo triển khai](IMPLEMENTATION_REPORT.md) · [Ghi chép biên tập](docs/content-editorial-round.md)
+[Quyết định kỹ thuật](docs/decisions.md) · [Báo cáo triển khai](IMPLEMENTATION_REPORT.md) · [Ghi chép biên tập](docs/content-editorial-round.md)
