@@ -109,7 +109,7 @@ Chọn **Kiểm tra chủ đề**, **Kiểm tra hỗn hợp** hoặc **Kiểm tr
 
 - Bấm **loa** trên thẻ để nghe hoặc dừng. Mặc định dùng bản ghi Mỹ được tổng hợp sẵn. Có thể chọn giọng TTS Mỹ hoặc Anh trên thiết bị và chỉnh tốc độ từ 0,75× đến 1,25×. Nếu máy thiếu giọng tương ứng, trang dùng bản ghi Mỹ.
 - IPA Mỹ được tạo tự động để tham khảo. Khi nội dung đọc khác tiêu đề, thẻ hiển thị rõ phần tiếng Anh tương ứng với IPA. Với tiền tố, hậu tố và gốc từ, bạn sẽ nghe một từ minh họa.
-- Bấm vào từ để xem nghĩa, ví dụ và bài gốc. Thẻ có dữ liệu đối chiếu từ Word sẽ hiện họ từ hoặc các cụm liên quan. Chọn một cụm để tra trong toàn kho.
+- Nghĩa tiếng Việt hiện ngay dưới mỗi từ. Bấm vào từ để xem ví dụ và bài gốc. Thẻ có dữ liệu đối chiếu từ Word sẽ hiện họ từ hoặc các cụm liên quan. Chọn một cụm để tra trong toàn kho.
 - Chọn **Cần ôn** hoặc **Đã nhớ** để cập nhật lịch ôn. Lọc **Đến hạn ôn** để xem lại. Bộ lọc **Đã quen** gồm thẻ đạt lịch ôn 14 hoặc 30 ngày. Khi xem từng chủ đề, nút **Luyện** và **Kiểm tra** mở bộ câu hỏi tương ứng nếu có.
 
 <details>

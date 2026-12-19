@@ -81,8 +81,13 @@ test('public vocabulary numbers the Word topics from one', async ({ page }) => {
   await expect(topics.locator('option').first()).toHaveText('1. Tuyển dụng và nhân sự');
   await expect(page.getByText('40 mục trong bộ lọc')).toBeVisible();
   await page.getByLabel('Tìm từ hoặc nghĩa trong chủ đề').fill('ứng viên');
-  await page.locator('summary', { hasText: /^applicant$/ }).click();
+  const entry = page.locator('summary').filter({ has: page.getByText('applicant', { exact: true }) });
+  await expect(entry.getByText('ứng viên', { exact: true })).toBeVisible();
+  await expect(page.getByText('screen applicants', { exact: true })).toBeHidden();
+  await entry.click();
   await expect(page.getByText('screen applicants', { exact: true })).toBeVisible();
+  await entry.click();
+  await expect(entry.getByText('ứng viên', { exact: true })).toBeVisible();
 });
 
 test('public study practice saves an answer and opens its explanation', async ({ page }) => {

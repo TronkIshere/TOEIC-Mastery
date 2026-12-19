@@ -386,7 +386,7 @@ export function Vocabulary({ catalog, nodes }: Props) {
   return <>
     <PageHeader title="Ngân hàng từ vựng" description={catalog.vocabCount
       ? `${catalog.vocabCount.toLocaleString('vi-VN')} mục từ trong ${chapters.length} chủ đề.`
-      : 'Tra theo chủ đề, tự nhớ nghĩa và lên lịch ôn lại.'} />
+      : 'Tra từ theo chủ đề và lên lịch ôn lại.'} />
     {!id ? <Empty title="Các bộ từ vựng đang được rà soát">
       <TextLink to="/sources">Xem hướng dẫn tự học</TextLink>
     </Empty> : <>
@@ -459,8 +459,10 @@ export function Vocabulary({ catalog, nodes }: Props) {
               </button>
               {s.partOfSpeech && <div className="mb-3 mr-12 text-xs font-semibold text-good">{s.partOfSpeech}</div>}
               <details>
-              <summary className="mr-10 min-h-10 cursor-pointer text-lg leading-tight font-bold text-brand"><span lang="en">{term}</span></summary>
-              <p className="mt-2 border-t border-line pt-3 font-semibold">{s.meaningVi}</p>
+              <summary className="mr-12 min-h-10 cursor-pointer text-lg leading-tight font-bold text-brand">
+                <span lang="en">{term}</span>
+                <span className="mt-1 block text-base font-medium text-ink" lang="vi">{s.meaningVi}</span>
+              </summary>
               {s.example && <div className="my-3 rounded-lg bg-canvas p-3 text-sm leading-relaxed">
                 <p className="mb-1 text-xs font-semibold text-muted">{s.exampleSource === 'supplement' ? 'Ví dụ bổ sung' : 'Ví dụ và cách dùng'}</p>
                 <p>{s.example}</p>
