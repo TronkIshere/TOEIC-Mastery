@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, ClipboardCheck, Crosshair, Flame, Repeat2, Target } from 'lucide-react';
 import type { Catalog, Node } from './content';
 import { authoring } from './content';
-import { activityWindow, loadLearningHistory } from './learning-stats';
+import { ActivityChart } from './activity-chart';
+import { activityWindow, dailyGoal, loadLearningHistory } from './learning-stats';
 import { db } from './storage';
 import { card, TextLink } from './ui';
 
@@ -80,16 +81,11 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
       { to: '/sources', title: 'Tự học với bài mẫu', detail: 'Xem tài liệu TOEIC và cách ghi lại lỗi để ôn tập.', Icon: BookOpen },
     ]),
   ];
-const [period, setPeriod] = useState(7);
-  const [selectedDay, setSelectedDay] = useState<number>();
+  const [period, setPeriod] = useState(7);
   const { days, streak } = activityWindow(history?.daily ?? new Map(), Date.now(), period);
   const today = days[days.length - 1];
-  const selected = days.find(d => d.day === selectedDay) ?? today;
-  const goal = 20;
+  const goal = dailyGoal;
   const progress = Math.min(1, today.total / goal);
-  const peak = Math.max(goal, ...days.map(d => d.total));
-  const total = days.reduce((sum, d) => sum + d.total, 0);
-  const correct = days.reduce((sum, d) => sum + d.correct, 0);
   const due = reviews.filter(r => authoring || !r.draft);
   const weak = [...new Set(due.map(r => r.skill))].slice(0, 4);
   const metrics = [
@@ -145,43 +141,7 @@ const [period, setPeriod] = useState(7);
       </Link>)}
     </div>
     <div className="mt-4 grid gap-4 xl:grid-cols-[1.8fr_1fr]">
-      <section className={`${card} min-w-0 p-5`} aria-labelledby="activity">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="activity" className="text-lg font-bold">Nhịp học của bạn</h2>
-          <div className="flex rounded-lg bg-canvas p-1">
-            {[7,14].map(n => <button key={n} aria-pressed={period === n} onClick={() => { setPeriod(n); setSelectedDay(undefined); }}
-              className={`min-h-9 rounded-md px-3 text-sm font-semibold ${period === n ? 'bg-brand-solid text-white' : 'text-muted'}`}>{n} ngày</button>)}
-          </div>
-        </div>
-        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
-          <span><strong className="text-xl text-ink">{total}</strong> câu đã làm</span>
-          <span className="flex items-center gap-1.5"><i className="size-2.5 rounded-sm bg-brand" />{correct} đúng</span>
-          <span className="flex items-center gap-1.5"><i className="size-2.5 rounded-sm bg-orange-400" />{total - correct} sai</span>
-        </div>
-        <div className="relative mt-4 flex gap-0.5">
-          <div aria-hidden="true" className="absolute inset-x-0 top-0 flex h-32 flex-col justify-between">
-            {[0,1,2,3].map(i => <div key={i} className="border-t border-dashed border-line" />)}
-          </div>
-          {days.map(({day, correct, total}) => {
-            const date = new Date(day);
-            const label = period === 7 ? ['CN','T2','T3','T4','T5','T6','T7'][date.getDay()] : date.getDate();
-            return <button key={day} onClick={() => setSelectedDay(day)} aria-pressed={day === selected.day}
-              aria-label={`${date.toLocaleDateString('vi-VN')}, đúng ${correct} trên ${total} câu`}
-              className="relative flex min-w-0 flex-1 flex-col items-center gap-2 rounded-md hover:bg-tint">
-              <span className="flex h-32 w-3/5 max-w-10 flex-col justify-end">
-                <span style={{ height: `${100 * total / peak}%` }} className="flex min-h-1 flex-col justify-end overflow-hidden rounded-t-md bg-line">
-                  <span style={{ height: `${100 * (total - correct) / (total || 1)}%` }} className="bg-orange-400" />
-                  <span style={{ height: `${100 * correct / (total || 1)}%` }} className="bg-brand" />
-                </span>
-              </span>
-              <span className={`text-xs ${day === selected.day ? 'font-bold text-brand underline underline-offset-4' : 'text-muted'}`}>{label}</span>
-            </button>;
-          })}
-        </div>
-        <p aria-live="polite" className="mt-4 text-sm text-muted">{selected.day === today.day ? 'Hôm nay' : new Date(selected.day).toLocaleDateString('vi-VN')} · {selected.total
-          ? `${selected.correct}/${selected.total} câu đúng · ${Math.round(100 * selected.correct / selected.total)}%`
-          : 'Chưa có câu đã chấm'}</p>
-      </section>
+      <ActivityChart days={days} onPeriodChange={setPeriod} />
       <section className={`${card} flex flex-col gap-3 p-5`}>
         <h2 className="flex items-center gap-2 text-lg font-bold"><Repeat2 size={19} aria-hidden="true" /> Ưu tiên ôn lại</h2>
         {weak.length ? <ul className="grow divide-y divide-line">{weak.map(id => <li key={id}>

@@ -163,12 +163,25 @@ Xem các câu từng trả lời sai và lỗi đã ghi nhận. Lọc **Đến h
 
 ### Thống kê
 
-Xem tỷ lệ đúng, số câu đã trả lời và lịch sử các phiên được lưu trên thiết bị. Chọn **Mở kết quả** bên cạnh một lượt đã nộp để xem lại bài đó. Các chỉ số phản ánh dữ liệu học trên trình duyệt đang dùng. [Mở Thống kê](https://tronkishere.github.io/TOEIC-Mastery/#/progress)
+[Mở Thống kê học tập](https://tronkishere.github.io/TOEIC-Mastery/#/progress) và chọn **7 ngày** hoặc **14 ngày** để xem tiến độ gần đây.
+
+- **Biểu đồ tròn** cho biết tỷ lệ đúng trong khoảng đã chọn. Bên cạnh là số câu đúng, số câu sai, số ngày có học và chuỗi ngày học liên tiếp.
+- **Biểu đồ cột** trong mục **Số câu** cho biết khối lượng luyện tập mỗi ngày. Chuyển sang **Tỷ lệ đúng** để xem biểu đồ đường. Chọn một cột hoặc một điểm để xem kết quả ngày đó. Ngày chưa học được để trống trên đường biểu diễn.
+- **Mục tiêu hôm nay** hiển thị tiến độ đến 20 câu. Bạn có thể luyện tiếp hoặc mở Sổ lỗi khi đã đạt mục tiêu.
+- **Thanh ngang theo kỹ năng** thể hiện tỷ lệ đúng lần đầu trên toàn bộ lịch sử. Chọn tên kỹ năng để luyện lại hoặc chọn **Mở kết quả** trong lịch sử để xem lời giải của một phiên đã nộp.
+
+Biểu đồ theo ngày tính lần chấm đầu của từng câu trong mỗi phiên chuyên đề, bỏ qua câu trống và đề thi thử. Một câu làm lại trong phiên khác được tính thêm một lượt. Chỉ số **Độ chính xác lần đầu** chỉ tính lần trả lời đầu tiên của mỗi câu và hiển thị từ 20 câu trở lên.
+
+Ảnh dưới đây dùng lịch sử minh họa. Khi mở web, bạn sẽ thấy dữ liệu của mình trên trình duyệt đang dùng.
+
+![Vòng tỷ lệ đúng, mục tiêu 15 trên 20 câu, biểu đồ cột 7 ngày và thanh tiến độ từng kỹ năng](docs/screenshots/thong-ke.png)
 
 <details>
-<summary>Ảnh chỉ số học tập và lịch sử phiên</summary>
+<summary>Biểu đồ đường 14 ngày và giao diện điện thoại</summary>
 
-![Thống kê học tập sau khi hoàn thành một phiên luyện minh họa](docs/screenshots/thong-ke.png)
+![Xu hướng tỷ lệ đúng theo ngày với kết quả ngày được chọn](docs/screenshots/thong-ke-xu-huong.png)
+
+![Thống kê trên màn hình điện thoại rộng 390 px](docs/screenshots/thong-ke-mobile.png)
 
 </details>
 

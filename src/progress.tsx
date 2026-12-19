@@ -3,12 +3,18 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { authoring } from './content';
 import type { Catalog } from './content';
-import { loadLearningHistory } from './learning-stats';
+import { ArrowRight, Flame, Target } from 'lucide-react';
+import { ActivityChart } from './activity-chart';
+import { activityWindow, dailyGoal, loadLearningHistory } from './learning-stats';
 import { clearProgress, db, exportBackup, mergeBackup, parseBackup } from './storage';
 import type { Backup, Review as ReviewRow, Settings } from './storage';
 import { card, Confirm, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary } from './ui';
 
 const Explanation = lazy(() => import('./practice').then(m => ({ default: m.Explanation })));
+
+function practiceUrl(skill: string) {
+  return `/${skill.startsWith('structure-') ? 'structure' : 'practice'}?skill=${encodeURIComponent(skill)}`;
+}
 
 function ReviewItem({ row }: { row: ReviewRow }) {
   const [notes, setNotes] = useState(row.notes);
@@ -36,7 +42,7 @@ function ReviewItem({ row }: { row: ReviewRow }) {
     <p className="text-sm text-muted">{row.wrongCount} lần sai · Ôn từ {new Date(row.dueAt).toLocaleDateString('vi-VN')}{row.draft ? ' · Nháp' : ''}</p>
     <div className="flex flex-wrap gap-2">
       <button className={secondary} aria-expanded={reviewing} onClick={() => setReviewing(v => !v)}>{reviewing ? 'Ẩn lời giải' : 'Xem lời giải'}</button>
-      <Link className={secondary} to={`/${row.skill.startsWith('structure-') ? 'structure' : 'practice'}?skill=${row.skill}`}>Luyện cùng chủ đề</Link>
+      <Link className={secondary} to={practiceUrl(row.skill)}>Luyện cùng chủ đề</Link>
     </div>
     {reviewing && (snapshot === null ? <p className="text-sm text-muted">Không tìm thấy bản ghi lời giải.</p>
       : snapshot ? <Suspense fallback={<p role="status">Đang mở lời giải…</p>}>
@@ -73,6 +79,63 @@ export function Review() {
   </>;
 }
 
+function LearningCharts({ daily }: { daily: Awaited<ReturnType<typeof loadLearningHistory>>['daily'] }) {
+  const [period, setPeriod] = useState(7);
+  const { days, streak } = activityWindow(daily, Date.now(), period);
+  const today = days[days.length - 1].total;
+  const total = days.reduce((sum, day) => sum + day.total, 0);
+  const correct = days.reduce((sum, day) => sum + day.correct, 0);
+  const percent = total ? 100 * correct / total : 0;
+  const activeDays = days.filter(day => day.total > 0).length;
+  return <div className="mb-5">
+    <div className="grid gap-4 lg:grid-cols-[minmax(19rem,2fr)_3fr]">
+      <section aria-labelledby="accuracy" className="flex flex-col justify-between gap-4 rounded-xl bg-linear-to-br from-[#102c52] to-[#164b63] p-5 text-white">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="accuracy" className="text-lg font-bold">{period} ngày qua</h2>
+          <span className="flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-sm font-semibold">
+            <Flame size={17} className="text-orange-300" aria-hidden="true" />{streak ? `${streak} ngày liên tiếp` : 'Bắt đầu chuỗi học'}
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center justify-evenly gap-4">
+          <div className="relative grid size-32 place-content-center text-center sm:size-36">
+            <svg viewBox="0 0 100 100" aria-hidden="true" className="absolute inset-0 size-full -rotate-90" fill="none" strokeWidth="9">
+              <circle cx="50" cy="50" r="44" stroke={total ? '#fdba74' : '#ffffff26'} />
+              {correct > 0 && <circle cx="50" cy="50" r="44" pathLength={100} strokeDasharray={`${percent} 100`} stroke="#5eead4" />}
+            </svg>
+            <strong className="text-3xl tabular-nums">{total ? `${Math.round(percent)}%` : '—'}</strong>
+            <span className="text-xs text-blue-100">Tỷ lệ đúng</span>
+          </div>
+          <dl className="space-y-2 text-sm tabular-nums">
+            {[
+              ['Đúng', correct, 'bg-teal-300'], ['Sai', total - correct, 'bg-orange-300'],
+              ['Ngày học', `${activeDays}/${period}`, 'bg-blue-300'],
+            ].map(([label, value, color]) => <div key={label} className="flex items-center justify-between gap-3">
+              <dt className="flex items-center gap-2"><span className={`size-2 rounded-full ${color}`} />{label}</dt>
+              <dd className="font-bold">{value}</dd>
+            </div>)}
+          </dl>
+        </div>
+        <div className="border-t border-white/20 pt-4">
+          <div className="flex items-center justify-between gap-2 text-sm font-semibold">
+            <span className="flex items-center gap-2"><Target size={17} aria-hidden="true" />Mục tiêu hôm nay</span>
+            <span>{today}/{dailyGoal} câu</span>
+          </div>
+          <div className="my-2 h-2 overflow-hidden rounded-full bg-white/20">
+            <div className="h-full rounded-full bg-teal-300" style={{ width: `${Math.min(100, 100 * today / dailyGoal)}%` }} />
+          </div>
+          <Link className="flex min-h-10 items-center justify-between gap-2 text-sm font-semibold text-teal-200 hover:underline"
+            to={today >= dailyGoal ? '/review' : '/practice'}>
+            {today >= dailyGoal ? 'Đạt mục tiêu! Mở Sổ lỗi' : today ? `Còn ${dailyGoal - today} câu nữa. Luyện tiếp` : 'Bắt đầu luyện tập'}
+            <ArrowRight size={17} aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
+      <ActivityChart days={days} onPeriodChange={setPeriod} showTrend />
+    </div>
+    <p className="mt-2 text-sm text-muted">Biểu đồ tính lần chấm đầu của mỗi câu trong từng phiên chuyên đề, bỏ qua câu trống và đề thi thử. Chọn một ngày để xem chi tiết.</p>
+  </div>;
+}
+
 export function Progress({ catalog }: { catalog: Catalog }) {
   const study = catalog.status === 'study';
   const history = useLiveQuery(() => loadLearningHistory(study ? 'study' : 'published'), [study]);
@@ -83,6 +146,7 @@ export function Progress({ catalog }: { catalog: Catalog }) {
   const skillTitles = new Map(catalog.skills.map(skill => [skill.id, skill.title]));
   return <>
     <PageHeader title="Thống kê học tập" description="Tiến độ dựa trên các phiên được lưu trên thiết bị này." />
+    {history && <LearningCharts daily={history.daily} />}
     <div className="mb-5 grid gap-3 sm:grid-cols-3">
       {[
         ['Bài đã đánh dấu học xong', String(lessons?.filter(l => l.completed).length ?? 0)],
@@ -98,8 +162,22 @@ export function Progress({ catalog }: { catalog: Catalog }) {
         <thead className="bg-tint"><tr>{['Kỹ năng', 'Đúng lần đầu', 'Đúng trên câu độc lập', 'Nhóm câu đã làm', 'Đánh giá']
           .map(label => <th key={label} scope="col" className="p-3">{label}</th>)}</tr></thead>
         <tbody className="divide-y divide-line">{history.skills.map(skill => <tr key={skill.id}>
-          <th scope="row" className="p-3 font-medium">{skillTitles.get(skill.id) ?? skill.id}</th>
-          <td className="p-3">{skill.first.correct}/{skill.first.total}</td>
+          <th scope="row" className="p-3 font-medium">
+            <Link className="text-brand underline underline-offset-4" to={practiceUrl(skill.id)}>
+              {skillTitles.get(skill.id) ?? skill.id}
+            </Link>
+          </th>
+          <td className="min-w-36 p-3">
+            {skill.first.total ? <>
+              <div className="flex justify-between gap-2 tabular-nums">
+                <span>{skill.first.correct}/{skill.first.total}</span>
+                <strong>{Math.round(100 * skill.first.correct / skill.first.total)}%</strong>
+              </div>
+              <div className="mt-1 h-2 overflow-hidden rounded-full bg-line">
+                <div className="h-full rounded-full bg-brand" style={{ width: `${100 * skill.first.correct / skill.first.total}%` }} />
+              </div>
+            </> : 'Chưa có mẫu'}
+          </td>
           <td className="p-3">{skill.unseen.total ? `${skill.unseen.correct}/${skill.unseen.total}` : 'Chưa có mẫu'}</td>
           <td className="p-3">{skill.families}</td>
           <td className="p-3">{skill.status}</td>

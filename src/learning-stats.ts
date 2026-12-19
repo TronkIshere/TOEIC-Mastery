@@ -2,6 +2,7 @@ import { db, hasResponse, isTest } from './storage';
 import type { AnswerEvent, Attempt } from './storage';
 
 type Tally = { correct: number; total: number };
+export const dailyGoal = 20;
 
 const tally = (): Tally => ({ correct: 0, total: 0 });
 export function localDay(at: number, offset = 0) {
