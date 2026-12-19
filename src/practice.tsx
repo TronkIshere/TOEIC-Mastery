@@ -247,10 +247,20 @@ export function Explanation({ q, grade }: { q: Question; grade: Grade }) {
         role.id === grade.judgedRubric?.[span.id])?.text} · {grade.spanResults?.[span.id] ? 'Đúng' : 'Cần ôn'}</li>
     )}</ul> : selected && !grade.correct && <p>Bạn chọn {selected.id}. {answer.rationale[selected.id]}</p>}
     <p>{answer.correctReasonVi}</p>
-    {answer.sentenceTranslationVi && <p><strong>Bản dịch</strong> {answer.sentenceTranslationVi}</p>}
+    {answer.errorCode && <p className="text-sm">{grade.correct ? 'Mã phân loại' : 'Mã lỗi'}{' '}
+      <code className="break-all rounded bg-canvas px-2 py-1 font-semibold text-brand">{answer.errorCode}</code>
+    </p>}
+    {answer.sentenceTranslationVi && <div className="rounded-lg bg-canvas p-3">
+      <h3 className="font-semibold">{answer.explanationSource === 'assisted' ? 'Bản dịch tham khảo' : 'Bản dịch'}</h3>
+      <p className="mt-1 whitespace-pre-line">{answer.sentenceTranslationVi}</p>
+    </div>}
     {answer.documentEvidence ? <ul className="space-y-1">{Object.entries(answer.documentEvidence).map(([id, excerpts]) =>
       <li key={id}><strong>Dẫn chứng · Tài liệu {id}</strong> <span lang="en">{excerpts.join(' … ')}</span></li>)}</ul>
       : answer.evidence && <p><strong>Dẫn chứng</strong> <span lang="en">{answer.evidence}</span></p>}
+    <div className="space-y-2 border-l-2 border-brand pl-3">
+      <p><strong>Mẹo nhận biết</strong> {answer.recognitionTipVi}</p>
+      {answer.contrastVi && <p><strong>Ví dụ đối chiếu</strong> {answer.contrastVi}</p>}
+    </div>
     {!!answer.transcript?.length && <details><summary className="min-h-10 py-2 font-semibold text-brand">Kịch bản nghe</summary>
       <ul lang="en" className="space-y-1">{answer.transcript.map((line, i) => <li key={i}>{line.speaker}. {line.text}</li>)}</ul>
     </details>}
@@ -258,8 +268,7 @@ export function Explanation({ q, grade }: { q: Question; grade: Grade }) {
       <ul className="space-y-2 text-sm">{q.options.map(o => <li key={o.id}><strong>{o.id}.</strong> {answer.rationale[o.id]}</li>)}</ul>
     </details>}
     <details><summary className="min-h-10 py-2 font-semibold text-brand">Quy tắc và cách nhận biết</summary>
-      <p>{answer.ruleVi}</p><p className="mt-2">{answer.recognitionTipVi}</p>
-      {answer.contrastVi && <p className="mt-2">{answer.contrastVi}</p>}
+      <p>{answer.ruleVi}</p>
       <div className="mt-2 flex flex-wrap gap-3">{q.nodeIds.map((id, i) => <Link key={id} className="text-brand underline" to={`/learn/${id}`}>Mở mục lý thuyết {i + 1}</Link>)}</div>
     </details>
   </section>;

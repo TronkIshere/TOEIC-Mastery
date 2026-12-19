@@ -1,0 +1,55 @@
+# Skill | category | tip | example
+vocab-15|LEX_HR|Xác định đang nói về người, vị trí hay quy trình tuyển dụng. Chú ý giai đoạn trước và sau khi được tuyển.|an applicant (người ứng tuyển) ↔ an employee (người đã được tuyển)
+vocab-16|LEX_OFFICE|Phân biệt người phụ trách, loại văn bản và mục đích gửi. Chú ý việc xảy ra trước hay sau cuộc họp.|prepare an agenda (lập chương trình họp) ↔ write the minutes (ghi biên bản)
+vocab-17|LEX_CONTRACT|Tìm quyền, nghĩa vụ, điều kiện và thời điểm áp dụng. Phân biệt hành động với tên điều khoản.|renew a lease (gia hạn) ↔ terminate a lease (chấm dứt)
+vocab-18|LEX_FINANCE|Xác định dòng tiền vào hay ra, đã thanh toán hay còn nợ, chứng từ được lập ở bước nào.|issue an invoice (lập hóa đơn) ↔ issue a receipt (cấp biên nhận)
+vocab-19|LEX_PURCHASING|Xác định bên mua và bên bán. Phân biệt báo giá, đặt hàng và xử lý sau khi nhận hàng.|request a quotation (xin báo giá) ↔ place an order (đặt hàng)
+vocab-20|LEX_LOGISTICS|Lần theo hành trình của kiện hàng từ người gửi qua đơn vị vận chuyển đến người nhận.|dispatch a shipment (gửi hàng đi) ↔ receive a shipment (nhận hàng)
+vocab-21|LEX_MARKETING|Xác định hoạt động nhằm thu hút người mới, giữ khách cũ hay đo hiệu quả quảng bá.|customer acquisition (thu hút khách mới) ↔ customer retention (giữ khách)
+vocab-22|LEX_CUSTOMER_SERVICE|Tìm nhu cầu khách hàng và kết quả xử lý. Phân biệt tiếp nhận với giải quyết xong.|acknowledge a complaint (xác nhận đã nhận) ↔ resolve a complaint (giải quyết)
+vocab-23|LEX_PRODUCTION|Xác định công đoạn sản xuất và đối tượng được kiểm tra. Tách nguyên nhân, lỗi và biện pháp khắc phục.|inspect a batch (kiểm tra một lô) ↔ recall a batch (thu hồi một lô)
+vocab-24|LEX_TRAVEL|Xác định điểm đi, điểm đến và chặng trung chuyển trước khi chọn thuật ngữ.|a departure gate (cửa khởi hành) ↔ an arrival hall (sảnh đến)
+vocab-25|LEX_EVENTS|Xem mô tả chỉ loại sự kiện, vai trò người tham dự, địa điểm hay một phần chương trình.|a keynote address (bài phát biểu chính) ↔ a panel discussion (thảo luận nhóm chuyên gia)
+vocab-26|LEX_FACILITIES|Tách bộ phận công trình, người sử dụng và công việc sửa chữa hoặc quản lý.|lease an office (thuê văn phòng) ↔ refurbish an office (tân trang văn phòng)
+vocab-27|LEX_TECH|Phân biệt thiết bị, phần mềm, quyền truy cập và thao tác cụ thể đối với dữ liệu.|back up a file (sao lưu) ↔ restore a file (khôi phục)
+vocab-28|LEX_SAFETY|Xem tình huống nói về nguy cơ, biện pháp phòng ngừa, chăm sóc sức khỏe hay quyền lợi bảo hiểm.|prevent an injury (phòng tránh chấn thương) ↔ treat an injury (điều trị)
+vocab-29|LEX_RETAIL|Xác định sản phẩm, nơi phục vụ và bước giao dịch mà người mua đang thực hiện.|a price reduction (giảm giá) ↔ a refund (hoàn tiền)
+vocab-30|LEX_DEGREE|Xác định từ cần mô tả đặc điểm hay bổ nghĩa cho mức độ, cách thức hoặc thời điểm của hành động.|a substantial rise (mức tăng đáng kể) ↔ rise substantially (tăng đáng kể)
+vocab-31|LEX_PHRASAL_VERB|Đọc động từ cùng tiểu từ, sau đó kiểm tra vị trí tân ngữ. Đổi tiểu từ có thể đổi hẳn nghĩa.|put off the meeting (hoãn) ↔ call off the meeting (hủy)
+vocab-32|LEX_FIXED_PHRASE|Đọc trọn cụm và xem phần sau nêu thời gian, điều kiện, người được đại diện hay mục đích.|in advance (trước) ↔ in response to the request (để phản hồi yêu cầu)
+vocab-32b|LEX_BUSINESS_SENSE|Nhìn từ loại ghi trong ngoặc và cụm đi kèm để loại nghĩa không cùng vai trò trong công việc.|a vacancy (vị trí trống) ↔ a candidate (ứng viên)
+vocab-32c|LEX_PARAPHRASE|Đối chiếu hành động, đối tượng và kết quả. Hai cách diễn đạt tương đương phải giữ nguyên cả chiều thay đổi.|bring the date forward (dời sớm) ↔ push the date back (dời muộn)
+vocab-32i|LEX_IDIOM|Đọc cả tình huống để xác định hàm ý, thay vì ghép nghĩa đen của từng từ.|We are on the same page. (Hiểu thống nhất) ↔ Read the next page. (Trang giấy thực)
+vocab-32j|LEX_MORPHEME|Tách tiền tố, gốc và hậu tố. Dùng ngữ cảnh để kiểm tra nghĩa dự đoán và chức năng của từ.|reopen (mở lại) ↔ opening (việc mở hoặc vị trí trống)
+vocab-32k|LEX_FORMAL_REGISTER|Xác định chức năng của lời nhắn và kiểm tra độ trang trọng, đối tượng nhận và hành động được yêu cầu.|for your information (để biết) ↔ for your approval (để xin phê duyệt)
+vocab-32l|LEX_WORKPLACE_PAIR|Tìm từ trung tâm rồi kiểm tra động từ và danh từ nào thường đi cùng nó trong quy trình này.|submit a proposal (nộp đề xuất) ↔ approve a proposal (phê duyệt đề xuất)
+vocab-32m|LEX_NEAR_SYNONYM|Kiểm tra tân ngữ, giới từ và vai trò của người thực hiện để phân biệt từ gần nghĩa.|borrow a laptop from Lan (mượn của Lan) ↔ lend a laptop to Lan (cho Lan mượn)
+vocab-32n|LEX_DOMAIN|Dựa vào địa điểm và hoạt động chính để chọn nghĩa chuyên ngành phù hợp.|a rehearsal (buổi tập) ↔ a premiere (buổi công diễn đầu tiên)
+vocab-32f|LEX_USAGE|Thử ghép từng lựa chọn với danh từ hoặc giới từ kế bên. Từ gần nghĩa có thể yêu cầu cấu trúc khác nhau.|assure a client (trấn an khách) ↔ ensure delivery (bảo đảm giao hàng)
+vocab-32h|LEX_DERIVATION|Xác định từ loại trước, sau đó kiểm tra đuôi từ có làm đổi nghĩa dù cùng gốc hay không.|an economic policy (chính sách kinh tế) ↔ an economical car (xe tiết kiệm)
+collocations|LEX_COLLOCATION|Tìm danh từ trung tâm và kiểm tra động từ thường kết hợp với danh từ đó trong tình huống cụ thể.|meet a deadline (kịp hạn) ↔ miss a deadline (trễ hạn)
+polysemy|LEX_POLYSEMY|Xác định từ loại và đọc cả cụm đi kèm để chọn đúng nghĩa của từ đa nghĩa.|book a room (đặt phòng) ↔ a reference book (sách tham khảo)
+irregular-verbs|VERB_IRREGULAR_FORM|Phân biệt V1, V2 và V3. Sau did dùng V1, sau have/has/had trong thì hoàn thành dùng V3.|She wrote yesterday. ↔ She has written twice. ↔ Did she write? Ba dạng của write.
+word-family|POS_WORD_FAMILY|Xác định cột từ loại mà câu hỏi yêu cầu, sau đó đối chiếu các dạng cùng gốc. Không chọn chỉ vì giống chính tả.|apply for a job (động từ) ↔ a job application (danh từ) ↔ applicable rules (tính từ)
+paraphrase|PARAPHRASE_SCOPE|So sánh chủ thể, thời điểm, mức độ và điều kiện. Hai câu gần từ vựng vẫn có thể khác thông điệp.|The fee is optional. = You do not have to pay it. ↔ You must not pay it. (Cấm trả)
+sound-contrast|LEX_SOUND_CONFUSION|Đọc các từ đứng cạnh chỗ trống để xác định nghĩa và từ loại. Hai từ đồng âm có thể viết khác nhau.|a quiet room (phòng yên tĩnh) ↔ quite expensive (khá đắt)
+skill-40g|DISCOURSE_INTENT|Đọc câu ngay trước và sau cụm chuyển ý. Kiểm tra người nói bổ sung, đính chính, đối lập hay chuyển chủ đề.|By the way… (chuyển sang ý bên lề) ↔ In other words… (diễn đạt lại)
+skill-40h|READ_SCOPE|Đánh dấu từ chỉ mức độ chắc chắn, số lượng và ngoại lệ rồi so với nhận định.|We may open in June. (Có thể) ↔ We will open in June. (Khẳng định kế hoạch)
+skill-40j|READ_LINK|Dùng cùng tên, mã đơn hoặc thời điểm để nối thông tin ở hai văn bản. Kiểm tra bản cập nhật có thay thế dữ liệu cũ không.|The draft lists Room A. The update says Room B. Phòng A là thông tin cũ, phòng B mới có hiệu lực.
+skill-40k|LISTEN_INFERENCE|Xác định đúng người nói, mốc thời gian và lời sửa thông tin. Tách điều đã nghe khỏi suy đoán thêm.|Tuesday, sorry, Thursday. Ngày được xác nhận là thứ Năm, còn thứ Ba đã được đính chính.
+part-1|LISTEN_PHOTO|Quan sát người, đồ vật và vị trí rồi đối chiếu đúng từ trong bản ghi. Phân biệt trạng thái với hành động đang diễn ra.|The door is open. (Đang mở sẵn) ↔ The door is being opened. (Đang được mở)
+part-2|LISTEN_INDIRECT_REPLY|Xác định người nói đang hỏi thông tin hay nhờ giúp. Câu trả lời gián tiếp có thể gợi ý người khác thay vì nói yes hoặc no.|Can you help? — Ask Kim. (Gợi ý người khác) ↔ I’ll do it now. (Nhận lời)
+part-3|LISTEN_CONVERSATION|Theo dõi lượt nói để phân biệt đề xuất ban đầu và phương án cuối cùng được chấp nhận.|We planned to meet Monday. Can we meet Friday instead? — Yes. Lịch chốt là thứ Sáu.
+part-4|LISTEN_TALK|Xác định đối tượng nghe, mục đích thông báo và hành động người nghe cần thực hiện.|Bring your pass. (Vật cần mang) ↔ Call the coordinator. (Người cần liên hệ)
+part-5|PART5_SENTENCE|Đọc khung ngữ pháp hai bên chỗ trống để xác định từ loại, sau đó kiểm tra nghĩa toàn câu.|a recent change (tính từ) ↔ changed recently (trạng từ)
+part-6|PART6_COHESION|Đọc câu chứa chỗ trống cùng câu trước hoặc sau. Tìm quan hệ nguyên nhân, kết quả, đối lập hoặc bổ sung.|It was late. However, we continued. (Đối lập) ↔ It was late. Therefore, we stopped. (Kết quả)
+part-7|PART7_EVIDENCE|Xác định từ khóa của câu hỏi rồi đối chiếu đúng dòng chứa tên, nhiệm vụ và điều kiện áp dụng.|All guests need a pass. Only staff need a key. Thẻ áp dụng cho mọi khách, chìa khóa chỉ dành cho nhân viên.
+who|DETAIL_PERSON|Tìm người gắn với đúng nhiệm vụ. Đừng nhầm người gửi thông báo hoặc người được hỏi với người thực sự phụ trách.|Kim asked Bao to call Linh. Kim giao việc, Bảo gọi và Linh nhận cuộc gọi.
+time|DETAIL_TIME|Phân biệt giờ, thứ hoặc ngày ban đầu với mốc đã chốt. Xem người nói đang nêu ngày trở lại hay ngày thực hiện.|I’m away until Monday. I can meet Tuesday. Thứ Hai là mốc trở lại, thứ Ba là lịch gặp.
+place|DETAIL_LOCATION|Đánh dấu địa điểm đi cùng meet hoặc gather. Cụm instead of chỉ phương án đã được thay thế.|Meet at the lobby instead of the gate. Sảnh là điểm hẹn mới, cổng là điểm cũ.
+reason|DETAIL_CAUSE|Xác định sự việc khiến kế hoạch thay đổi. Tách nguyên nhân khỏi giải pháp được đề xuất.|A power cut delayed the meeting. We moved it online. Mất điện là nguyên nhân, họp trực tuyến là giải pháp.
+channel|DETAIL_CHANNEL|Xác định cách liên hệ được yêu cầu. Đừng chọn tên người hoặc địa điểm thay cho phương thức.|Tell Mai by phone. Mai là người nhận, điện thoại là phương thức liên hệ.
+bring|DETAIL_REQUIRED_ITEM|Nghe hoặc tìm danh từ đi với bring, need hoặc require và kiểm tra đối tượng phải mang theo.|Bring your badge. A map will be provided. Phải mang thẻ, còn bản đồ sẽ được phát.
+supported|SUPPORTED|Tìm chi tiết diễn đạt lại đúng nhận định. Kiểm tra cả điều kiện và mức độ chắc chắn trước khi xác nhận.|The room rate includes breakfast. ↔ Guests do not pay extra for breakfast. Hai cách diễn đạt cùng một quyền lợi.
+contradicted|CONTRADICTED|Tìm chi tiết không thể đồng thời đúng với nhận định. Thiếu dữ kiện chưa đủ để kết luận mâu thuẫn.|The fee is $10. ↔ The fee is $15. Hai mức phí cho cùng một dịch vụ và thời điểm mâu thuẫn nhau.
+unknown|NOT_STATED|Nêu chính xác dữ kiện còn thiếu. Không suy diễn từ kiến thức bên ngoài văn bản hoặc bản ghi.|Parking is available. Câu này cho biết có chỗ đỗ xe, chưa cho biết đỗ xe có miễn phí hay không.

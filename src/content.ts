@@ -88,6 +88,7 @@ export const answerSchema = z.object({
   correctReasonVi: z.string(), ruleVi: z.string(), recognitionTipVi: z.string(), evidence: z.string(),
   documentEvidence: z.record(z.string(), z.array(z.string().min(1)).min(1)).optional(),
   sentenceTranslationVi: z.string().optional(), errorCode: z.string().optional(),
+  explanationSource: z.literal('assisted').optional(),
   contrastVi: z.string().optional(), transcript: z.array(z.object({ speaker: z.string(), text: z.string() })).optional(),
   spanRubrics: z.array(z.record(z.string(), z.string())).min(1).optional(),
 });

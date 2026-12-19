@@ -67,6 +67,8 @@ Học cách nhận diện chủ ngữ, động từ, tân ngữ, bổ ngữ và 
 
 ### Luyện tập
 
+Mỗi câu trong 93 chuyên đề đều có bản dịch hoặc nghĩa của cụm từ, mẹo nhận biết và ví dụ đối chiếu. Khi trả lời sai, bạn có thể dùng **Mã lỗi** để tìm lại dạng cần ôn trong Sổ lỗi. Các bản dịch có hỗ trợ dịch máy được ghi **Bản dịch tham khảo**. Trong bài kiểm tra chuyên đề, lời giải chỉ hiện sau khi nộp bài.
+
 Chọn chuyên đề và số câu, hoặc chọn **Toàn bộ** để làm trọn phần luyện của chuyên đề. Trong phiên, chọn đáp án rồi bấm **Kiểm tra** để xem ngay phần giải thích tiếng Việt. Dùng **Câu trước**, **Câu tiếp** hoặc phiếu trả lời để di chuyển. Sau khi nộp, trang kết quả cho xem lại câu sai và câu đã đánh dấu. [Mở Luyện tập](https://tronkishere.github.io/TOEIC-Mastery/#/practice) · [Luyện toàn bộ 200 câu Quá khứ đơn](https://tronkishere.github.io/TOEIC-Mastery/#/practice?skill=tense-past-simple&size=all)
 
 <details>

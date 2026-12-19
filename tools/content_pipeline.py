@@ -835,7 +835,15 @@ def audit_dist():
             question_path = f"questions/{skill_id}.json"
             if question_path not in study_files:
                 raise ValueError(f"Missing study question pack: {skill_id}")
-            for stimulus in read(study_root / question_path)["stimuli"].values():
+            question_pack = read(study_root / question_path)
+            if skill_id in study_manifest.get("topicIds", []):
+                answers = read(study_root / f"answers/{skill_id}.json")
+                ids = {q["id"] for q in question_pack["questions"]}
+                fields = ("sentenceTranslationVi", "errorCode", "recognitionTipVi", "contrastVi")
+                if (len(ids) != 300 or ids != answers.keys() or
+                        any(not a.get(field, "").strip() for a in answers.values() for field in fields)):
+                    raise ValueError(f"Incomplete study explanations: {skill_id}")
+            for stimulus in question_pack["stimuli"].values():
                 audio = stimulus.get("audio")
                 if not audio:
                     continue

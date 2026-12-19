@@ -242,6 +242,14 @@ Tệp trong `public/study/audio/vocab/` dùng giọng Mỹ LibriTTS-R của Pipe
 2. Chạy `python tools/export_vocabulary.py` để đối chiếu nguồn, bổ sung IPA, ví dụ và ghi lại danh mục checksum. Nếu thay đổi thứ tự nguồn, đối chiếu các ánh xạ theo dòng, nhất là 32D và 32E.
 3. Chạy `npm run build` và `npm run audit:dist` cùng giá trị `VITE_BASE_PATH`. Kiểm tra các tệp âm thanh dư hoặc thiếu trước khi triển khai.
 
+## Lời giải cho 93 chuyên đề
+
+Mỗi chuyên đề có 200 câu luyện và 100 câu kiểm tra. Các gói trong `public/study/answers` giữ riêng phần chữa bài. Mỗi đáp án có `sentenceTranslationVi`, `errorCode`, `recognitionTipVi` và `contrastVi`. Mã lỗi dùng để nhóm các câu cần ôn. Các câu cùng quy tắc có thể dùng chung một ví dụ đối chiếu. Với câu hỏi từ vựng, bản dịch có thể là nghĩa của mục từ hoặc cụm cần phân biệt. Phần đọc và nghe dùng các đoạn dẫn chứng hoặc lượt thoại liên quan.
+
+Giữ nguyên bản dịch đã có và ưu tiên dữ liệu trích từ Word. Các cụm công việc trong `tools/study_phrases.json` kết hợp với mẫu dịch trong `tools/study_templates.txt`. Phần tiếng Anh còn lại dùng mô hình Argos Anh–Việt 1.9 chạy trên máy biên tập. Nhãn `explanationSource=assisted` đánh dấu bản dịch tham khảo. Chưa có bước duyệt thủ công từng câu.
+
+Khi bổ sung nội dung, chạy bộ xuất chuyên đề trước. Bộ xuất giữ lời giải khi đề, đáp án và dẫn chứng vẫn khớp. Với câu mới, cài `ctranslate2` và `sentencepiece` vào môi trường Python, đặt thư mục `model` và `sentencepiece.model` của gói Argos trong `.editorial-cache/translate-en_vi-1_9/`. Chạy `python tools/study_translations.py` rồi `python tools/study_explanations.py` từ thư mục dự án. Bước đầu chỉ dịch những đoạn còn thiếu trong bộ nhớ đệm. Bước sau dùng hai bảng `study_rules.txt` và `study_lexical_rules.txt` để tạo hướng dẫn và cập nhật mã băm. Trang web chỉ đọc JSON đã xuất. Quy trình kiểm tra bản build kiểm tra cả bốn trường và tập mã câu của mỗi chuyên đề.
+
 ## Kiểm tra lại
 
 ```sh

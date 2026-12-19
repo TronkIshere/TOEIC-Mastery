@@ -8,6 +8,7 @@ from pathlib import Path
 from random import Random
 
 from content_pipeline import editorial, normalized, read, rows, verify_curriculum, write
+from study_explanations import preserve_guides
 from verify_release import require
 from vocabulary_enrichment import enrich
 
@@ -120,6 +121,7 @@ def export_study_exercises(root, curriculum, vocabulary_nodes):
                     and (root / path).is_file(), f"Missing or invalid audio for {stimulus_id}")
             files.append(path.as_posix())
         skill_id = skill["id"]
+        preserve_guides(root, skill_id, questions, answers)
         for kind, pack in (
             ("questions", {"questions": questions, "stimuli": stimuli}), ("answers", answers),
         ):
