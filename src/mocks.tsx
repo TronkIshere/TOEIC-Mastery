@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ClipboardList, LockKeyhole } from 'lucide-react';
-import { authoring, loadExam } from './content';
+import { authoring, canTakeMock, catalogTotals, loadExam } from './content';
 import type { Catalog, ExamPack } from './content';
 import { listeningSessions, loadListening } from './listening';
 import type { ListeningMedia } from './listening';
@@ -15,13 +15,8 @@ const mockCheckpoints = [
   ['Kiểm định nội dung', 'Câu hỏi, lời giải và nhóm câu độc lập giữa các đề.'],
 ];
 
-function canTakeMock(mock: Catalog['mocks'][number], status: Catalog['status']) {
-  if (authoring) return mock.previewReady;
-  return status === 'study' ? mock.studyPlayable : mock.ready;
-}
-
 export function Mocks({ catalog }: { catalog: Catalog }) {
-  const ready = catalog.mocks.filter(m => canTakeMock(m, catalog.status)).length;
+  const { mocks: ready } = catalogTotals(catalog);
   return <>
     <PageHeader title="Thư viện đề thi thử" description={ready ? `${ready} đề có thể làm bài${authoring ? ' nội bộ' : ''}.`
       : catalog.status === 'study' ? 'Xem các đề đã biên soạn và trạng thái mở thi.' : undefined} />

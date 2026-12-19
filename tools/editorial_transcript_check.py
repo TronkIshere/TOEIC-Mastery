@@ -6,7 +6,6 @@ import re
 import subprocess
 import sys
 from importlib.metadata import version
-from pathlib import Path
 
 from assemble_editorial_listening import REVIEW as ASSEMBLED_REVIEW
 from editorial_part2 import MEDIA as PART2_MEDIA

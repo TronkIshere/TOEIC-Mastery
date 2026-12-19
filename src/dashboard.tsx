@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, ClipboardCheck, Crosshair, Flame, Repeat2, Target } from 'lucide-react';
 import type { Catalog, Node } from './content';
-import { authoring } from './content';
+import { authoring, catalogTotals } from './content';
 import { ActivityChart } from './activity-chart';
 import { activityWindow, dailyGoal, loadLearningHistory } from './learning-stats';
 import { db } from './storage';
@@ -62,6 +62,7 @@ function TopicProgress({ catalog }: { catalog: Catalog }) {
 export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] }) {
   const lessons = useLiveQuery(() => db.lessons.toArray().catch(() => [])) ?? [];
   const study = catalog.status === 'study';
+  const totals = catalogTotals(catalog);
   const history = useLiveQuery(() => loadLearningHistory(study ? 'study' : 'published').catch(() => undefined), [study]);
   const reviews = useLiveQuery(() => db.reviews.where('dueAt').belowOrEqual(Date.now()).toArray().catch(() => [])) ?? [];
   const eligible = (history?.attempts ?? []).filter(a => authoring || !a.draft);
@@ -71,15 +72,17 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
 
   const start = lessons.length ? Math.min(...lessons.map(l => l.visitedAt)) : undefined;
   const day = start === undefined ? 1 : Math.min(30, Math.max(1, 1 + Math.floor((Date.now() - start) / 86_400_000)));
-  const steps = [
-    ...(nodes.length ? [
-      { to: '/learn', title: 'Ôn quy tắc', detail: 'Tìm công thức và ví dụ theo mã mục trong Word.', Icon: BookOpen },
-      { to: '/structure', title: 'Phân tích câu', detail: 'Nhận diện vai trò của cụm từ và mẫu mệnh đề.', Icon: Target },
-      { to: '/practice', title: 'Luyện vận dụng', detail: 'Kiểm tra từng lựa chọn và đọc lời giải.', Icon: ClipboardCheck },
-    ] : [
-      { to: '/structure?mode=structure-study', title: 'Phân tích câu', detail: 'Nhận diện vai trò của cụm từ và mẫu mệnh đề.', Icon: Target },
-      { to: '/sources', title: 'Tự học với bài mẫu', detail: 'Xem tài liệu TOEIC và cách ghi lại lỗi để ôn tập.', Icon: BookOpen },
-    ]),
+  const structureStep = {
+    to: nodes.length ? '/structure' : '/structure?mode=structure-study',
+    title: 'Phân tích câu', detail: 'Nhận diện vai trò của cụm từ và mẫu mệnh đề.', Icon: Target,
+  };
+  const steps = nodes.length ? [
+    { to: '/learn', title: 'Ôn quy tắc', detail: 'Tìm công thức và ví dụ theo mã mục trong Word.', Icon: BookOpen },
+    structureStep,
+    { to: '/practice', title: 'Luyện vận dụng', detail: 'Kiểm tra từng lựa chọn và đọc lời giải.', Icon: ClipboardCheck },
+  ] : [
+    structureStep,
+    { to: '/sources', title: 'Tự học với bài mẫu', detail: 'Xem tài liệu TOEIC và cách ghi lại lỗi để ôn tập.', Icon: BookOpen },
   ];
   const [period, setPeriod] = useState(7);
   const { days, streak } = activityWindow(history?.daily ?? new Map(), Date.now(), period);
@@ -93,7 +96,7 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
       Icon: Crosshair, color: 'bg-teal-100 text-teal-800', to: '/progress' },
     { label: 'Bài đã học xong', value: lessons.filter(l => l.completed).length, Icon: BookOpen, color: 'bg-indigo-100 text-indigo-800', to: '/learn' },
     { label: 'Lỗi đến hạn ôn', value: due.length, Icon: Repeat2, color: 'bg-orange-100 text-orange-800', to: '/review' },
-    { label: study ? 'Đề luyện có giờ' : 'Đề thi sẵn sàng', value: catalog.mocks.filter(m => study ? m.studyPlayable : m.ready).length,
+    { label: study ? 'Đề luyện có giờ' : 'Đề thi sẵn sàng', value: totals.mocks,
       Icon: ClipboardCheck, color: 'bg-sky-100 text-sky-800', to: '/mocks' },
   ];
   return <>
@@ -163,12 +166,11 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
           <TextLink to="/learn/3.5">Xem bài 3.5 Quá khứ đơn</TextLink>
         </div>
         <div><dt className="font-semibold">Tất cả bộ học</dt>
-          <dd>{catalog.skills.length} bộ · {catalog.skills.reduce((sum, skill) =>
-            sum + (skill.studyPractice ?? 0) + (skill.studyCheck ?? 0), 0).toLocaleString('vi-VN')} câu</dd>
+          <dd>{catalog.skills.length} bộ · {totals.questions.toLocaleString('vi-VN')} câu</dd>
           <TextLink to="/practice">Mở luyện tập</TextLink>
         </div>
         <div><dt className="font-semibold">Đề thi thử</dt>
-          <dd>{catalog.mocks.filter(mock => mock.studyPlayable).length} đề luyện có giờ · {catalog.mocks.length} đề đã biên soạn</dd>
+          <dd>{totals.mocks} đề luyện có giờ · {catalog.mocks.length} đề đã biên soạn</dd>
           <TextLink to="/mocks">Xem tiến độ từng đề</TextLink>
         </div>
       </dl>

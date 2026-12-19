@@ -139,8 +139,6 @@ export type Skill = z.infer<typeof skillSchema>;
 export type Node = z.infer<typeof node>;
 export type Block = z.infer<typeof theoryBlock>;
 export type LessonGuide = z.infer<typeof guide>;
-export type Sense = z.infer<typeof sense>;
-export type Pool = z.infer<typeof pool>;
 export type Question = z.infer<typeof questionSchema>;
 export type Stimulus = z.infer<typeof stimulusSchema>;
 export type Answer = z.infer<typeof answerSchema>;
@@ -154,7 +152,20 @@ export function chapterScope(nodes: Node[], rootId: string) {
   return ids;
 }
 
-export const emptyCatalog: Catalog = {
+export function canTakeMock(mock: Catalog['mocks'][number], status: Catalog['status']) {
+  return status === 'draft' ? mock.previewReady : status === 'study' ? mock.studyPlayable : mock.ready;
+}
+
+export function catalogTotals(catalog: Catalog) {
+  const questions = catalog.skills.reduce((sum, skill) => {
+    if (catalog.status === 'study') return sum + (skill.studyPractice ?? 0) + (skill.studyCheck ?? 0);
+    if (catalog.status === 'draft') return sum + skill.draftPractice + skill.draftTest;
+    return sum + skill.approved;
+  }, 0);
+  return { questions, mocks: catalog.mocks.filter(mock => canTakeMock(mock, catalog.status)).length };
+}
+
+const emptyCatalog: Catalog = {
   version: 'unreleased', status: 'published', skills: [], mocks: [], vocabNodes: [],
 };
 

@@ -16,7 +16,7 @@ test('public checkout opens without any authoring corpus', async ({ page }) => {
   await page.route('**/study/manifest.json', route => route.fulfill({ status: 404 }));
   await page.goto('./#/');
   await expect(page.getByRole('heading', { name: 'Buổi học hôm nay' })).toBeVisible();
-  await page.getByRole('link', { name: 'Phân tích một câu' }).click();
+  await page.getByRole('region', { name: 'Lộ trình hôm nay' }).getByRole('link', { name: /Phân tích câu/ }).click();
   await expect(page.getByRole('heading', { name: 'Từ loại và vai trò cú pháp' })).toBeVisible();
   const patterns = page.getByLabel('Mẫu mệnh đề');
   await expect(patterns.locator('option')).toHaveText(['SV', 'SVO', 'SVC', 'SVA', 'SVOO', 'SVOC', 'SVOA']);
@@ -50,10 +50,28 @@ test('public study library shows the lesson, audio and mock progress', async ({ 
   await page.goto('./#/mocks');
   await expect(page.getByText('Đã biên soạn 200 câu')).toHaveCount(20);
   await expect(page.getByRole('link', { name: 'Chuẩn bị thi' })).toHaveCount(20);
-  for (const form of ['mock-03', 'mock-04']) {
+  for (const form of ['mock-01', 'mock-03', 'mock-05', 'mock-20']) {
     await page.goto(`./#/mocks/${form}/setup`);
     await expect(page.getByRole('button', { name: 'Kiểm tra tài nguyên' })).toBeVisible();
   }
+  await page.goto('./#/sources');
+  await expect(page.getByText(/28\.510 câu luyện và kiểm tra · 20 đề có thể làm bài/)).toBeVisible();
+});
+
+test('public lesson completion survives reload independently of bookmarks', async ({ page }) => {
+  await page.goto('./#/learn/3.1');
+  await page.getByRole('button', { name: 'Lưu dấu trang' }).click();
+  await expect(page.getByRole('button', { name: 'Đã lưu dấu trang' })).toBeVisible();
+  await page.getByRole('button', { name: 'Đánh dấu đã học' }).click();
+  await expect(page.getByRole('button', { name: 'Đã học xong' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('navigation', { name: 'Cây giáo trình' }).locator('[aria-current=page]')).toContainText('Đã học');
+  await page.goto('./#/progress');
+  await expect(page.getByText('Bài đã đánh dấu học xong').locator('..')).toContainText('1');
+  await page.goto('./#/learn/3.1');
+  await page.getByRole('button', { name: 'Đã học xong' }).click();
+  await expect(page.getByRole('button', { name: 'Đánh dấu đã học' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Đã lưu dấu trang' })).toBeVisible();
 });
 
 test('public vocabulary numbers the Word topics from one', async ({ page }) => {
@@ -107,29 +125,33 @@ test('opens complete Present Simple practice and a separate test', async ({ page
 
 test('opens practice and a separate check from the first Word vocabulary topic', async ({ page }) => {
   await page.goto('./#/vocabulary?node=h1416');
-  await page.getByRole('link', { name: 'Luyện 27 câu' }).click();
+  await page.getByRole('link', { name: 'Luyện 200 câu' }).click();
   await expect(page.getByLabel('Chuyên đề')).toHaveValue('vocab-15');
-  await expect(page.getByText('27 câu khả dụng.')).toBeVisible();
-  await page.getByLabel('Số câu').selectOption('27');
+  await expect(page.getByText('200 câu khả dụng.')).toBeVisible();
+  await expect(page.getByLabel('Số câu')).toHaveValue('200');
   await page.getByRole('button', { name: 'Bắt đầu', exact: true }).click();
-  await expect(page.getByText('Câu 1 / 27', { exact: true })).toBeVisible();
+  await expect(page.getByText('Câu 1 / 200', { exact: true })).toBeVisible();
   await page.getByRole('radio').first().click();
   await page.getByRole('button', { name: 'Kiểm tra', exact: true }).click();
   await expect(page.getByText(/Đúng · Đáp án|Chưa đúng · Đáp án/)).toBeVisible();
 
   await page.goto('./#/vocabulary?node=h1416');
-  await page.getByRole('link', { name: 'Kiểm tra 13 câu' }).click();
+  await page.getByRole('link', { name: 'Kiểm tra 100 câu' }).click();
   await expect(page.getByLabel('Chuyên đề')).toHaveValue('vocab-15');
-  await expect(page.getByText(/13 câu khả dụng/)).toBeVisible();
+  await expect(page.getByText(/100 câu khả dụng/)).toBeVisible();
+  await expect(page.getByLabel('Số câu')).toHaveValue('100');
 });
 
 test('offers each of the seven core sentence patterns for independent checks', async ({ page }) => {
   await page.goto('./#/structure?mode=structure-test&skill=structure-svoc');
   await expect(page.getByLabel('Chuyên đề')).toHaveValue('structure-svoc');
-  await expect(page.getByLabel('Chuyên đề').locator('option[value^="structure-"]')).toHaveCount(8);
-  await expect(page.getByText(/1 câu khả dụng/)).toBeVisible();
+  for (const id of ['sv', 'svo', 'svc', 'sva', 'svoo', 'svoc', 'svoa', 'lab', 'patterns']) {
+    await expect(page.getByLabel('Chuyên đề').locator(`option[value="structure-${id}"]`)).toHaveCount(1);
+  }
+  await expect(page.getByText(/100 câu khả dụng/)).toBeVisible();
+  await page.getByLabel('Số câu').selectOption('100');
   await page.getByRole('button', { name: 'Bắt đầu', exact: true }).click();
-  await expect(page.getByText('Câu 1 / 1', { exact: true })).toBeVisible();
+  await expect(page.getByText('Câu 1 / 100', { exact: true })).toBeVisible();
 });
 
 test('shows 200 practice and 100 separate check items in the seven completed Word topics', async ({ page }) => {

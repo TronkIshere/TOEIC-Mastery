@@ -85,7 +85,7 @@ export type Grade = z.infer<typeof grade>;
 export type AnswerEvent = z.infer<typeof eventSchema>;
 export type Review = z.infer<typeof reviewSchema>;
 export type LessonState = z.infer<typeof lessonSchema>;
-export type LexemeState = z.infer<typeof lexemeSchema>;
+type LexemeState = z.infer<typeof lexemeSchema>;
 export type Settings = z.infer<typeof settingsSchema>;
 export type Backup = z.infer<typeof backupSchema>;
 export const hasResponse = (grade: Grade) => grade.selected !== null || Object.keys(grade.spanResponses ?? {}).length > 0;

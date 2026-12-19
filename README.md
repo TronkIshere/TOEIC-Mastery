@@ -7,9 +7,11 @@ English 900 Study Lab là website tự học TOEIC Listening & Reading bằng ti
 | Nội dung công khai | Quy mô hiện tại |
 | --- | --- |
 | Giáo trình | 364 bài trong 5 phần, 728 ví dụ song ngữ, dòng thời gian 12 thì, sơ đồ mẫu câu, 211 họ từ và 5 đoạn nghe minh họa. |
-| Luyện tập và tự kiểm tra | 93/93 chuyên đề, mỗi chuyên đề có 200 câu luyện và 100 câu kiểm tra riêng. Tổng cộng 18.600 câu luyện, 9.300 câu kiểm tra trong 93 chuyên đề. Ngoài ra có 300 bài cấu trúc tương tác, 300 bài nghe hình độc lập và 10 câu minh họa. |
+| Luyện tập và tự kiểm tra | 93/93 chuyên đề, mỗi chuyên đề có 200 câu luyện và 100 câu kiểm tra riêng. Tổng cộng 18.600 câu luyện và 9.300 câu kiểm tra. Ngoài ra có 300 bài cấu trúc tương tác, 300 bài nghe hình độc lập và 10 câu minh họa. |
 | Từ vựng | 2.877 thẻ trong 34 chủ đề, có IPA Mỹ, phát âm, từ loại hoặc nhóm kiến thức, ví dụ và lịch ôn. |
 | Thi thử | 20 đề có thể làm, mỗi đề 200 câu Listening & Reading. |
+
+[Xem các phần còn thiếu và tiêu chí hoàn thành](IMPLEMENTATION_REPORT.md#việc-còn-thiếu-theo-thứ-tự-đề-xuất)
 
 ## Các trang trên website
 
@@ -229,7 +231,7 @@ Khi màn hình báo lỗi tải, dùng nút **Thử lại**. Ngoài phòng thi, 
 
 ## Chạy và triển khai dự án
 
-Dùng Node.js 24 như trong workflow triển khai. Bản tự học chạy với dữ liệu đã commit trong `public/study/`.
+Dùng Node.js 24 như trong workflow triển khai. Các lệnh kiểm tra dữ liệu cần Python 3. Bản tự học chạy với dữ liệu đã commit trong `public/study/`.
 
 ```sh
 npm ci

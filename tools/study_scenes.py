@@ -1,7 +1,6 @@
 """Independent listening diagrams. Render speech once on the editorial machine."""
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
-from pathlib import Path
 from random import Random
 import subprocess
 import sys

@@ -4,7 +4,6 @@ import argparse
 import json
 import re
 import subprocess
-from pathlib import Path
 
 from editorial_part2 import EDITORIAL, MODEL_SHA, VOICE_SOURCE, load_voice, synthesize_mp3
 from verify_release import existing, guide_body_valid, nonblank, read, require, sha256, table_valid

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { authoring, loadQuestions, loadAnswers, studyVersion } from './content';
+import { authoring, catalogTotals, loadQuestions, loadAnswers, studyVersion } from './content';
 import type { Catalog } from './content';
 import { ArrowRight, Flame, Target } from 'lucide-react';
 import { ActivityChart } from './activity-chart';
@@ -234,6 +234,7 @@ export function Progress({ catalog }: { catalog: Catalog }) {
 }
 
 export function Sources({ catalog }: { catalog: Catalog }) {
+  const totals = catalogTotals(catalog);
   const resources = [
     ['IIBC · Định dạng Listening & Reading', 'https://www.iibc-global.org/english/toeic/test/lr/about/format.html'],
     ['ETS · Tài nguyên luyện thi', 'https://www.ets.org/toeic/test-takers/prepare.html'],
@@ -245,7 +246,10 @@ export function Sources({ catalog }: { catalog: Catalog }) {
     <section className={`${card} mb-4 space-y-3 p-5`}>
       <h2 className="text-xl font-bold">Giáo trình gốc</h2>
       <p>Tài liệu Word cung cấp mã chương, lý thuyết và ví dụ. Các ghi chú biên tập được lưu riêng để đối chiếu với bản gốc.</p>
-      {(catalog.skills.length > 0 || catalog.mocks.length > 0) && <p className="text-sm text-muted">Phiên bản nội dung {catalog.version} · {catalog.skills.reduce((sum, s) => sum + s.approved, 0)} câu đã duyệt · {catalog.mocks.filter(e => e.ready).length} đề sẵn sàng</p>}
+      {(catalog.skills.length > 0 || catalog.mocks.length > 0) && <p className="text-sm text-muted">
+        {catalog.status === 'study' ? 'Bản tự học' : catalog.status === 'draft' ? 'Bản biên tập' : 'Bản đã duyệt'} · {catalog.version}
+        {' · '}{totals.questions.toLocaleString('vi-VN')} câu luyện và kiểm tra · {totals.mocks} đề có thể làm bài
+      </p>}
     </section>
     <section className={`${card} mb-4 space-y-3 p-5`}>
       <h2 className="text-xl font-bold">Cách tự học với bài mẫu</h2>
