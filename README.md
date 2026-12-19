@@ -242,6 +242,6 @@ npm run dev:public
 - [Quy trình dựng kho từ vựng và audio](docs/content-editorial-round.md#thẻ-từ-vựng-và-phát-âm) dùng nguồn Word và công cụ cục bộ. Bản web sử dụng các tệp đã dựng sẵn.
 - `python tools/export_web_study.py` tạo lại gói tự học và checksum khi có kho biên tập cục bộ. Kho này gồm tài liệu Word, ngân hàng câu hỏi nguồn và tư liệu gốc trong `content/` và `question-book/`. Đặc tả và kiểm kê gốc nằm trong `MASTER_PROMPT.md` và `QUESTION_BANK_REPORT.md` cục bộ. `npm run dev` chuẩn bị bản xem trước nội bộ dưới `.authoring/` khi có nguồn cần thiết.
 - `npm run content:validate` kiểm cấu trúc nguồn. `npm run content:publish` dùng hồ sơ `content/release/` để đối chiếu đáp án, nhóm câu, bản thu và quyền. Các báo cáo kiểm nội bộ nằm trong `.content-audit/`.
-- GitHub Pages triển khai từ nhánh `master` qua `deploy.yml`. Chế độ mặc định đưa gói tự học lên web. Input `include_release` dùng khi đã có gói nội dung duyệt trong kho riêng. [Workflow triển khai](.github/workflows/deploy.yml)
+- Mỗi lần push lên `master`, [deploy.yml](.github/workflows/deploy.yml) tự động kiểm tra mã, chạy kiểm thử, build và kiểm tra gói tự học trước khi triển khai lên GitHub Pages. [Xem trạng thái triển khai](https://github.com/TronkIshere/TOEIC-Mastery/actions/workflows/deploy.yml). Vẫn có thể chạy thủ công bằng **Run workflow**. Chỉ bật `include_release` khi muốn đưa thêm gói nội dung đã duyệt từ kho riêng lên web.
 
 [Quyết định kỹ thuật](docs/decisions.md) · [Báo cáo triển khai](IMPLEMENTATION_REPORT.md) · [Ghi chép biên tập](docs/content-editorial-round.md)
