@@ -53,6 +53,12 @@ const theoryBlock = z.discriminatedUnion('kind', [
 const sense = z.object({
   id: safeKey, term: z.string(), meaningVi: z.string(), example: z.string(),
   sourceNodeId: safeKey, chapterCodes: z.array(z.string()),
+  partOfSpeech: z.string().optional(), ipa: z.string().optional(), spokenText: z.string().optional(),
+  audio: z.string().regex(/^study\/audio\/vocab\/[a-f0-9]{20}\.mp3$/).optional(),
+  exampleSource: z.literal('supplement').optional(),
+  wordFamily: z.record(z.string(), z.string()).optional(),
+  familyHead: z.string().optional(),
+  collocations: z.array(z.string()).optional(),
 });
 const option = z.object({ id: z.string().min(1), text: z.string().min(1) });
 export const questionSchema = z.object({

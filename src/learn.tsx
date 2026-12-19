@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { Bookmark, Check, ChevronRight, Search } from 'lucide-react';
+import { Bookmark, Check, ChevronRight, Search, Square, Volume2 } from 'lucide-react';
+import { useVocabularyTts, type VoiceMode } from './vocabulary-tts';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { chapterScope, fold, loadLesson, loadVocab } from './content';
 import type { Block, Catalog, Node } from './content';
@@ -324,17 +325,35 @@ export function Vocabulary({ catalog, nodes }: Props) {
   const chapters = nodes.filter(n => catalog.vocabNodes.includes(n.id));
   const id = chapters.find(n => n.id === params.get('node'))?.id ?? chapters[0]?.id;
   const exercise = catalog.skills.find(skill => skill.kind === 'vocabulary' && id && skill.nodeIds.includes(id));
-  const list = useResource(id ?? '', () => id ? loadVocab(catalog.version, id) : Promise.resolve([]));
+  const [all, setAll] = useState(false);
+  const [pos, setPos] = useState('');
+  const [mastery, setMastery] = useState('');
+  const scope = all ? 'all' : id;
+  const list = useResource(`${catalog.version}/${scope}`, async () =>
+    all ? (await Promise.all(chapters.map(n => loadVocab(catalog.version, n.id)))).flat()
+      : id ? loadVocab(catalog.version, id) : []);
   const states = useLiveQuery(() => db.lexemes.toArray().catch(() => [])) ?? [];
   const reviewById = new Map(states.map(state => [state.id, state]));
   const now = Date.now();
   const [query, setQuery] = useState('');
-  const [dueOnly, setDueOnly] = useState(false);
   const [limit, setLimit] = useState(24);
   const [error, setError] = useState<unknown>();
   const needle = fold(query);
-  const found = (list.value ?? []).filter(s => (!dueOnly || (reviewById.get(s.id)?.dueAt ?? Infinity) <= now)
-    && fold(`${s.term} ${s.meaningVi} ${s.example}`).includes(needle));
+  const tts = useVocabularyTts(JSON.stringify([scope, query, pos, mastery]));
+  const labels = [...new Set(list.value?.flatMap(s => s.partOfSpeech?.split(' / ') ?? []))].sort((a, b) => a.localeCompare(b, 'vi'));
+  const found = (list.value ?? []).filter(s => {
+    const review = reviewById.get(s.id);
+    if (pos && !s.partOfSpeech?.split(' / ').includes(pos)) return false;
+    if (mastery === 'new' && review) return false;
+    if (mastery === 'due' && (!review || review.dueAt > now)) return false;
+    if (mastery === 'learning' && (!review || review.step >= 3)) return false;
+    if (mastery === 'familiar' && (!review || review.step < 3)) return false;
+    return !needle || fold(`${s.term} ${s.meaningVi} ${s.example} ${s.spokenText ?? ''}`).includes(needle);
+  });
+  const showRelated = (text: string) => {
+    setAll(true); setQuery(text); setPos(''); setMastery(''); setLimit(24);
+    document.getElementById('vocabulary-search')?.focus();
+  };
   return <>
     <PageHeader title="Ngân hàng từ vựng" description={catalog.vocabCount
       ? `${catalog.vocabCount.toLocaleString('vi-VN')} mục từ trong ${chapters.length} chủ đề.`
@@ -342,21 +361,49 @@ export function Vocabulary({ catalog, nodes }: Props) {
     {!id ? <Empty title="Các bộ từ vựng đang được rà soát">
       <TextLink to="/sources">Xem hướng dẫn tự học</TextLink>
     </Empty> : <>
-      <div className={`${card} mb-5 grid items-end gap-4 p-4 md:grid-cols-2`}>
-        <label className="text-sm font-semibold">Chủ đề
-          <select className={`${inputStyle} mt-1`} value={id} onChange={e => { setParams({ node: e.target.value }); setLimit(24); }}>
+      <div className={`${card} mb-4 grid items-end gap-4 p-4 md:grid-cols-2 xl:grid-cols-4`}>
+        <label className="min-w-0 text-sm font-semibold xl:col-span-2">Chủ đề
+          <select className={`${inputStyle} mt-1`} disabled={all} value={id} onChange={e => {
+            setParams({ node: e.target.value }); setLimit(24); setPos(''); setQuery('');
+          }}>
             {chapters.map((n, i) => {
               const prefix = `${n.code}. `;
               const title = n.code && n.title.startsWith(prefix) ? n.title.slice(prefix.length) : n.title;
               return <option key={n.id} value={n.id}>{i + 1}. {title}</option>;
             })}
           </select></label>
-        <label className="text-sm font-semibold">Tìm từ hoặc nghĩa trong chủ đề
-          <input className={`${inputStyle} mt-1`} value={query} onChange={e => { setQuery(e.target.value); setLimit(24); }} />
+        <label className="min-w-0 text-sm font-semibold xl:col-span-2">{all ? 'Tìm từ hoặc nghĩa trong toàn kho' : 'Tìm từ hoặc nghĩa trong chủ đề'}
+          <input id="vocabulary-search" type="search" placeholder="applicant, ứng viên…" className={`${inputStyle} mt-1`} value={query} onChange={e => { setQuery(e.target.value); setLimit(24); }} />
         </label>
-        <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={dueOnly} onChange={e => setDueOnly(e.target.checked)} /> Chỉ hiện thẻ đến hạn</label>
+        <label className="min-w-0 text-sm font-semibold">Từ loại và nhóm
+          <select className={`${inputStyle} mt-1`} value={pos} onChange={e => { setPos(e.target.value); setLimit(24); }}>
+            <option value="">Tất cả</option>
+            {labels.map(label => <option key={label}>{label}</option>)}
+          </select>
+        </label>
+        <label className="min-w-0 text-sm font-semibold">Mức độ ghi nhớ
+          <select className={`${inputStyle} mt-1`} value={mastery} onChange={e => { setMastery(e.target.value); setLimit(24); }}>
+            <option value="">Tất cả thẻ</option>
+            <option value="new">Chưa học</option><option value="learning">Đang học</option>
+            <option value="familiar">Đã quen</option><option value="due">Đến hạn ôn</option>
+          </select>
+        </label>
+        <label className="min-w-0 text-sm font-semibold">Giọng đọc
+          <select className={`${inputStyle} mt-1`} value={tts.voice} onChange={e => tts.setVoice(e.target.value as VoiceMode)}>
+            <option value="recording">Bản ghi Mỹ</option>
+            <option value="en-US">TTS Mỹ · thiết bị</option><option value="en-GB">TTS Anh · thiết bị</option>
+          </select>
+        </label>
+        <label className="min-w-0 text-sm font-semibold">Tốc độ đọc
+          <select className={`${inputStyle} mt-1`} value={tts.rate} onChange={e => tts.setRate(Number(e.target.value))}>
+            {[0.75, 0.9, 1, 1.25].map(rate => <option key={rate} value={rate}>{rate.toLocaleString('vi-VN')}×</option>)}
+          </select>
+        </label>
+        <label className="flex min-h-10 items-center gap-2 text-sm font-semibold md:col-span-2"><input type="checkbox" className="size-4 accent-brand-solid" checked={all}
+          onChange={e => { setAll(e.target.checked); setPos(''); setLimit(24); }} /> Tìm trong toàn kho</label>
+        <p className="text-xs leading-relaxed text-muted md:col-span-2">IPA Mỹ tham khảo, tạo tự động. Với tiền tố và hậu tố, bấm loa để nghe từ minh họa.</p>
       </div>
-      {exercise && <div className="mb-4 flex flex-wrap gap-2">
+      {exercise && !all && <div className="mb-4 flex flex-wrap gap-2">
         {Boolean(exercise.studyPractice) && <Link className={secondary} to={`/practice?skill=${exercise.id}&node=${id}&size=all`}>
           Luyện {exercise.studyPractice} câu
         </Link>}
@@ -369,17 +416,46 @@ export function Vocabulary({ catalog, nodes }: Props) {
         ? <p role="status">Đang tải từ vựng…</p>
         : !found.length ? <Empty title="Không có thẻ phù hợp" /> : <>
           <p className="mb-3 text-sm text-muted" aria-live="polite">{found.length} mục trong bộ lọc</p>
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{found.slice(0, limit).map(s => {
+          {tts.notice && <p className="mb-3 text-sm text-warn" role="status">{tts.notice}</p>}
+          <div className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">{found.slice(0, limit).map(s => {
             const review = reviewById.get(s.id);
-            return <details key={s.id} className={`${card} p-4`}>
-              <summary className="min-h-11 font-bold text-brand"><span lang="en">{s.term}</span></summary>
-              <p className="font-semibold">{s.meaningVi}</p>{s.example && <p className="mt-1 text-sm text-muted">{s.example}</p>}
+            const playing = tts.playing === s.id;
+            const spoken = s.spokenText ?? s.term;
+            const term = s.partOfSpeech ? s.term.replace(/\s*\((?:n|v|adv|adj)(?:\/(?:n|v|adj|adv|V3))?\)$/, '') : s.term;
+            return <article key={s.id} className={`${card} relative min-w-0 p-4 [overflow-wrap:anywhere] ${playing ? 'border-brand ring-1 ring-brand' : ''}`}>
+              <button type="button" aria-label={`${playing ? 'Dừng đọc' : 'Nghe'} ${spoken}`} aria-pressed={playing}
+                title={playing ? 'Dừng đọc' : 'Nghe phát âm'} onClick={() => tts.toggle({ id: s.id, text: spoken, audio: s.audio })}
+                className={`absolute top-3 right-3 grid size-11 place-items-center rounded-full ${playing ? 'bg-brand-solid text-white' : 'bg-tint text-brand hover:ring-1'}`}>
+                {playing ? <Square size={17} fill="currentColor" aria-hidden="true" /> : <Volume2 size={21} aria-hidden="true" />}
+              </button>
+              {s.partOfSpeech && <div className="mb-3 mr-12 text-xs font-semibold text-good">{s.partOfSpeech}</div>}
+              <details>
+              <summary className="mr-10 min-h-10 cursor-pointer text-lg leading-tight font-bold text-brand"><span lang="en">{term}</span></summary>
+              <p className="mt-2 border-t border-line pt-3 font-semibold">{s.meaningVi}</p>
+              {s.example && <div className="my-3 rounded-lg bg-canvas p-3 text-sm leading-relaxed">
+                <p className="mb-1 text-xs font-semibold text-muted">{s.exampleSource === 'supplement' ? 'Ví dụ bổ sung' : 'Ví dụ và cách dùng'}</p>
+                <p>{s.example}</p>
+              </div>}
+              {s.wordFamily && <div className="mb-3 text-sm">
+                <p className="mb-1 font-semibold">Họ từ{s.familyHead && <span lang="en"> · {s.familyHead}</span>}</p>
+                <dl>{Object.entries(s.wordFamily).map(([label, value]) => <div key={label} className="flex flex-wrap justify-between gap-x-2 py-0.5">
+                  <dt className="text-muted">{label}</dt><dd lang="en" className="font-medium">{value.replaceAll('/', ' / ')}</dd>
+                </div>)}</dl>
+              </div>}
+              {s.collocations && <div className="mb-2 text-sm"><p className="font-semibold">Cụm từ liên quan</p>
+                {s.collocations.map(phrase => <button key={phrase} lang="en" onClick={() => showRelated(phrase)}
+                  className="block min-h-9 text-left font-medium text-brand hover:underline">{phrase} →</button>)}</div>}
+              <Link className="text-sm text-brand underline" to={`/learn/${s.sourceNodeId}`}>Xem bài gốc</Link>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button className={secondary} onClick={() => recordLexeme(s.id, false).catch(setError)}>Cần ôn</button>
                 <button className={primary} onClick={() => recordLexeme(s.id, true).catch(setError)}>Đã nhớ</button>
               </div>
               {review && <p className="mt-2 text-xs text-muted">Ôn tiếp {new Date(review.dueAt).toLocaleDateString('vi-VN')}</p>}
-            </details>;
+              </details>
+              {s.ipa && <div className="mt-2 text-sm text-muted" lang="en-US">
+                {spoken !== term && <span className="mr-2 font-medium text-ink">{spoken}</span>}{s.ipa}
+              </div>}
+            </article>;
           })}</div>
           {found.length > limit && <button className={`${secondary} mt-4`} onClick={() => setLimit(n => n + 24)}>Hiện thêm</button>}
         </>}

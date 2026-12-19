@@ -230,6 +230,18 @@ Các câu mới dựa trên quy tắc, từ vựng, ví dụ và tình huống t
 
 Kiểm tra tự động đối chiếu số lượng theo từng phần, mã câu, câu dẫn, lựa chọn, đáp án, lời giải, dẫn chứng và mã SHA-256. Việc đọc duyệt nội dung và nghe duyệt từng bản ghi vẫn cần thực hiện riêng.
 
+## Thẻ từ vựng và phát âm
+
+Kho có 2.877 thẻ với mã và thứ tự gốc trong 34 chủ đề. Phần bổ sung giữ ví dụ hoặc cụm dùng từ Word và thêm 266 câu cho mục 32D. Các thẻ 32F đặt phần so sánh nghĩa tiếng Việt và ví dụ tiếng Anh vào đúng trường. Nhãn từ loại lấy từ ghi chú có sẵn hoặc quy tắc theo ngữ cảnh. Thẻ về cấu tạo từ và chiến lược đọc, nghe dùng nhãn loại kiến thức. Bảng 32A cung cấp họ từ cho 558 thẻ. Có thêm 354 thẻ liên kết tới các cụm liên quan tìm được trong kho.
+
+Tệp trong `public/study/audio/vocab/` dùng giọng Mỹ LibriTTS-R của Piper, người đọc 20. 2.567 tệp phục vụ 2.877 thẻ vì các thẻ cùng cách đọc dùng chung tệp. IPA dựa trên eSpeak NG với một số điều chỉnh từ đa nghĩa. IPA và bản ghi tổng hợp cần đối chiếu thêm nếu dùng cho đánh giá phát âm. Đổi giọng TTS trên thiết bị giữ nguyên phần IPA Mỹ.
+
+Để dựng lại từ bản tự học hiện có, cần nguồn `content/source/`, kho biên tập và bộ đệm Piper như khi tạo bài nghe. Các thư viện nằm trong `.editorial-cache/python` gồm piper-tts, onnxruntime, numpy và imageio-ffmpeg. Dùng đúng mô hình và cấu hình đã ghi mã kiểm tra trong `tools/editorial_part2.py`.
+
+1. Chạy `python tools/vocabulary_audio.py` để tạo các bản ghi còn thiếu. Thêm `--force` để dựng lại toàn bộ.
+2. Chạy `python tools/export_vocabulary.py` để đối chiếu nguồn, bổ sung IPA, ví dụ và ghi lại danh mục checksum. Nếu thay đổi thứ tự nguồn, đối chiếu các ánh xạ theo dòng, nhất là 32D và 32E.
+3. Chạy `npm run build` và `npm run audit:dist` cùng giá trị `VITE_BASE_PATH`. Kiểm tra các tệp âm thanh dư hoặc thiếu trước khi triển khai.
+
 ## Kiểm tra lại
 
 ```sh

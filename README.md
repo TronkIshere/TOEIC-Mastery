@@ -8,7 +8,7 @@ English 900 Study Lab là website tự học TOEIC Listening & Reading bằng ti
 | --- | --- |
 | Giáo trình | 364 bài trong 5 phần, 728 ví dụ song ngữ, dòng thời gian 12 thì, sơ đồ mẫu câu, 211 họ từ và 5 đoạn nghe minh họa. |
 | Luyện tập và tự kiểm tra | 93/93 chuyên đề, mỗi chuyên đề có 200 câu luyện và 100 câu kiểm tra riêng. Tổng cộng 18.600 câu luyện, 9.300 câu kiểm tra và 10 câu minh họa cấu trúc. |
-| Từ vựng | 2.877 mục từ trong 34 chủ đề, đánh số từ 1. |
+| Từ vựng | 2.877 thẻ trong 34 chủ đề, có IPA Mỹ, phát âm, từ loại hoặc nhóm kiến thức, ví dụ và lịch ôn. |
 | Thi thử | 20 đề có thể làm, mỗi đề 200 câu Listening & Reading. |
 
 ## Các trang trên website
@@ -93,12 +93,17 @@ Chọn **Kiểm tra chủ đề**, **Kiểm tra hỗn hợp** hoặc **Kiểm tr
 
 ### Từ vựng
 
-Chọn một trong 34 chủ đề và tìm từ tiếng Anh hoặc nghĩa tiếng Việt trong chủ đề đó. Bấm vào từ để mở thẻ, xem nghĩa, rồi chọn **Cần ôn** hoặc **Đã nhớ** để cập nhật lịch ôn. Bộ lọc **Chỉ hiện thẻ đến hạn** giúp chọn thẻ cần xem lại. Nếu chủ đề có bộ bài, nút **Luyện** và **Kiểm tra** mở trực tiếp bộ tương ứng. [Mở Ngân hàng từ vựng](https://tronkishere.github.io/TOEIC-Mastery/#/vocabulary)
+[Mở Ngân hàng từ vựng](https://tronkishere.github.io/TOEIC-Mastery/#/vocabulary) để tra từ trong một chủ đề hoặc bật **Tìm trong toàn kho**. Có thể tìm theo từ, nghĩa tiếng Việt có hoặc không dấu và ví dụ. Dùng bộ lọc từ loại và mức độ ghi nhớ để thu hẹp danh sách.
+
+- Bấm **loa** trên thẻ để nghe hoặc dừng. Mặc định dùng bản ghi Mỹ được tổng hợp sẵn. Có thể chọn giọng TTS Mỹ hoặc Anh trên thiết bị và chỉnh tốc độ từ 0,75× đến 1,25×. Nếu máy thiếu giọng tương ứng, trang dùng bản ghi Mỹ.
+- IPA Mỹ được tạo tự động để tham khảo. Khi nội dung đọc khác tiêu đề, thẻ hiển thị rõ phần tiếng Anh tương ứng với IPA. Với tiền tố, hậu tố và gốc từ, bạn sẽ nghe một từ minh họa.
+- Bấm vào từ để xem nghĩa, ví dụ và bài gốc. Thẻ có dữ liệu đối chiếu từ Word sẽ hiện họ từ hoặc các cụm liên quan. Chọn một cụm để tra trong toàn kho.
+- Chọn **Cần ôn** hoặc **Đã nhớ** để cập nhật lịch ôn. Lọc **Đến hạn ôn** để xem lại. Bộ lọc **Đã quen** gồm thẻ đạt lịch ôn 14 hoặc 30 ngày. Khi xem từng chủ đề, nút **Luyện** và **Kiểm tra** mở bộ câu hỏi tương ứng nếu có.
 
 <details>
 <summary>Ảnh chủ đề Tuyển dụng và nhân sự và một thẻ đã mở</summary>
 
-![Ngân hàng từ vựng với bộ lọc chủ đề, ô tìm kiếm và thẻ applicant](docs/screenshots/tu-vung.png)
+![Thẻ applicant với nút nghe, IPA, cụm từ liên quan, họ từ và bộ lọc](docs/screenshots/tu-vung.png)
 
 </details>
 
@@ -205,6 +210,7 @@ npm run dev:public
 ```
 
 - `npm run build` tạo website trong `dist/`. Khi build cho GitHub Pages, đặt `VITE_BASE_PATH=/TOEIC-Mastery/`. `npm run audit:dist` kiểm đường dẫn, checksum và các tệp được phép phân phối.
+- [Quy trình dựng kho từ vựng và audio](docs/content-editorial-round.md#thẻ-từ-vựng-và-phát-âm) dùng nguồn Word và công cụ cục bộ. Bản web sử dụng các tệp đã dựng sẵn.
 - `python tools/export_web_study.py` tạo lại gói tự học và checksum khi có kho biên tập cục bộ. Kho này gồm tài liệu Word, ngân hàng câu hỏi nguồn và tư liệu gốc trong `content/` và `question-book/`. Đặc tả và kiểm kê gốc nằm trong `MASTER_PROMPT.md` và `QUESTION_BANK_REPORT.md` cục bộ. `npm run dev` chuẩn bị bản xem trước nội bộ dưới `.authoring/` khi có nguồn cần thiết.
 - `npm run content:validate` kiểm cấu trúc nguồn. `npm run content:publish` dùng hồ sơ `content/release/` để đối chiếu đáp án, nhóm câu, bản thu và quyền. Các báo cáo kiểm nội bộ nằm trong `.content-audit/`.
 - GitHub Pages triển khai từ nhánh `master` qua `deploy.yml`. Chế độ mặc định đưa gói tự học lên web. Input `include_release` dùng khi đã có gói nội dung duyệt trong kho riêng. [Workflow triển khai](.github/workflows/deploy.yml)

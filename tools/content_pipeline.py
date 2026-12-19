@@ -842,10 +842,11 @@ def audit_dist():
                 if not re.fullmatch(rf"study/audio/(?:h[0-9]+|{re.escape(skill_id)}/[0-9]+)\.mp3", audio):
                     raise ValueError(f"Invalid exercise audio path: {audio}")
                 exercise_audio.add(audio.removeprefix("study/"))
+        pronunciation = {name for name in study_files if re.fullmatch(r"audio/vocab/[0-9a-f]{20}\.mp3", name)}
         if not (mock_files | exercise_audio) <= study_files.keys() or not isinstance(expected_study, dict) or study_files != expected_study or any(
                 not re.fullmatch(r"(manifest|curriculum|lessons/part-[1-5]|(?:questions|answers|vocab)/[a-z0-9-]+)\.json"
                                  r"|audio/h[0-9]+\.mp3", name)
-                for name in study_files.keys() - mock_files - exercise_audio):
+                for name in study_files.keys() - mock_files - exercise_audio - pronunciation):
             raise ValueError("Unexpected file or checksum mismatch in the web study material.")
         if "vocabCount" in study_manifest:
             vocab_nodes = study_manifest["vocabNodes"]
@@ -856,6 +857,10 @@ def audit_dist():
                     or not set(vocab_nodes) <= curriculum_nodes):
                 raise ValueError("Study vocabulary topic files do not match the catalog.")
             cards = [card for name in vocab_paths for card in read(study_root / name)]
+            if ({card.get("audio") for card in cards} != {"study/" + p for p in pronunciation}
+                    or any(not all(card.get(k, "").strip() for k in ("example", "ipa", "spokenText", "partOfSpeech"))
+                           for card in cards)):
+                raise ValueError("Missing or unreferenced pronunciation clips or incomplete vocabulary cards.")
             if (len({card["id"] for card in cards}) != len(cards) or len(cards) != study_manifest["vocabCount"]
                     or any(not card["term"].strip() or not card["meaningVi"].strip()
                            or card["sourceNodeId"] not in curriculum_nodes for card in cards)):

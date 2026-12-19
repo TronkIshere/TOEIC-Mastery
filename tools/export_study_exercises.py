@@ -9,6 +9,7 @@ from random import Random
 
 from content_pipeline import editorial, normalized, read, rows, verify_curriculum, write
 from verify_release import require
+from vocabulary_enrichment import enrich
 
 
 def word_family(term):
@@ -266,7 +267,9 @@ def export_study_vocabulary(root, curriculum, blocks):
 
     topics = [node for node in curriculum["headings"] if node["code"] in groups]
     require(len(topics) == len(groups), "Every vocabulary topic needs a unique Word heading")
-    files = []
+    enrich(groups, blocks)
+    files = sorted({card["audio"].removeprefix("study/") for group in groups.values() for card in group})
+    require(all((root / name).is_file() for name in files), "Run python tools/vocabulary_audio.py first")
     for node in topics:
         path = f"vocab/{node['id']}.json"
         write(root / path, groups[node["code"]])
