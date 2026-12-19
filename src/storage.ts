@@ -25,6 +25,7 @@ const attemptSchema = z.object({
   spanSelections: z.record(z.string(), choices).default({}),
   flags: z.array(z.string()), results: z.record(z.string(), grade),
   playedStimuli: z.array(z.string()).default([]),
+  reviewId: z.string().optional(),
   exam: z.object({ id: z.string(), section: z.enum(['listening', 'reading']), sectionStartedAt: timestamp }).optional(),
 }).superRefine((a, ctx) => {
   const questions = new Map(a.questions.map(q => [q.id, q]));
@@ -60,6 +61,7 @@ const reviewSchema = z.object({
   id: z.string(), attemptId: z.uuid(), questionId: z.string(), skill: z.string(),
   errorCode: z.string().optional(), draft: z.boolean(), updatedAt: timestamp, dueAt: timestamp,
   wrongCount: z.number().int().positive(), notes: z.string().max(4000),
+  step: z.number().int().min(0).max(4).optional(),
 });
 const lessonSchema = z.object({
   id: z.string(), visitedAt: timestamp, completed: z.boolean(), bookmarked: z.boolean(),
@@ -129,7 +131,7 @@ const intervals = [1, 3, 7, 14, 30];
 
 export async function createAttempt(input: {
   version: string; draft: boolean; mode: Mode; questions: Question[];
-  stimuli: Record<string, Stimulus>; minutes: number; examId?: string;
+  stimuli: Record<string, Stimulus>; minutes: number; examId?: string; reviewId?: string;
 }) {
   const createdAt = Date.now();
   const attempt = attemptSchema.parse({
@@ -209,11 +211,19 @@ export async function changeAttempt(id: string, sequence: number, change: Change
       if (first) a.results[q.id] = result;
       await db.events.add({ id: crypto.randomUUID(), attemptId: id, questionId: q.id,
         event: first ? event : 'retry', at: now, selected, correct, first });
+      const key = `${a.draft ? 'draft' : 'published'}:${q.id}`;
+      if (first && hasResponse(result)) {
+        const source = a.mode === 'review' && a.reviewId ? a.reviewId : key;
+        const row = await db.reviews.get(source);
+        if (row && row.draft === a.draft && row.skill === q.skill && (correct || source !== key)) {
+          const step = correct ? Math.min((row.step ?? 0) + 1, intervals.length - 1) : 0;
+          await db.reviews.update(source, { step, updatedAt: now, dueAt: now + intervals[step] * day });
+        }
+      }
       if (first && hasResponse(result) && !correct) {
-        const key = `${a.draft ? 'draft' : 'published'}:${q.id}`;
         const old = await db.reviews.get(key);
         await db.reviews.put({ id: key, attemptId: id, questionId: q.id, skill: q.skill,
-          errorCode: answer.errorCode, draft: a.draft, updatedAt: now,
+          errorCode: answer.errorCode, draft: a.draft, updatedAt: now, step: 0,
           dueAt: now + day, wrongCount: (old?.wrongCount ?? 0) + 1, notes: old?.notes ?? '' });
       }
     }
@@ -233,7 +243,13 @@ export async function changeAttempt(id: string, sequence: number, change: Change
         if (!q.roleTask?.spans.some(s => s.id === change.spanId) || !q.roleTask.roles.some(r => r.id === change.role)) {
           throw new Error('Cụm từ hoặc nhãn không hợp lệ.');
         }
-        attempt.spanSelections[q.id] = { ...attempt.spanSelections[q.id], [change.spanId]: change.role };
+        const mapping = { ...attempt.spanSelections[q.id] };
+        if (q.task === 'order') {
+          const occupied = Object.keys(mapping).find(id => mapping[id] === change.role && id !== change.spanId);
+          if (occupied && mapping[change.spanId]) mapping[occupied] = mapping[change.spanId];
+          else if (occupied) delete mapping[occupied];
+        }
+        attempt.spanSelections[q.id] = { ...mapping, [change.spanId]: change.role };
         await db.events.add({ id: crypto.randomUUID(), attemptId: id, questionId: q.id,
           event: 'select', at: now, selected: `${change.spanId}:${change.role}`, first: false });
       } else if (change.type === 'flag') {
@@ -256,6 +272,16 @@ export async function changeAttempt(id: string, sequence: number, change: Change
     attempt.sequence++;
     await db.attempts.put(attempt);
     return attempt;
+  });
+}
+
+export async function setLessonCompletion(ids: string[], completed: boolean) {
+  const visitedAt = Date.now();
+  await db.transaction('rw', db.lessons, async () => {
+    const existing = await db.lessons.bulkGet(ids);
+    await db.lessons.bulkPut(ids.map((id, i) => ({
+      id, bookmarked: false, ...existing[i], completed, visitedAt,
+    })));
   });
 }
 

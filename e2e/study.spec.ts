@@ -21,7 +21,7 @@ test('finds theory passages and resumes a bookmarked lesson', async ({ page }) =
   await query.fill('zz-no-lesson-word');
   await expect(body.getByRole('status')).toHaveText('Không tìm thấy trong bài.');
   await query.clear();
-  const bookmark = page.getByRole('button', { name: 'Đánh dấu', exact: true });
+  const bookmark = page.getByRole('button', { name: /[Ll]ưu dấu trang/ });
   await bookmark.click();
   await expect(bookmark).toHaveAttribute('aria-pressed', 'true');
   await page.goto('./#/learn');
@@ -158,6 +158,9 @@ test('exports a backup and restores lesson progress into a new browser context',
   await page.goto('./#/learn/3.5');
   await page.getByRole('button', { name: 'Đánh dấu đã học' }).click();
   await expect(page.getByRole('button', { name: 'Đã học xong' })).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Đã học xong' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('navigation', { name: 'Cây giáo trình' }).locator('[aria-current=page]')).toContainText('Đã học');
   await page.getByRole('link', { name: 'Cài đặt', exact: true }).click();
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Xuất bản sao lưu' }).click();

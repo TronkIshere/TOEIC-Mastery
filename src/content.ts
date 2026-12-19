@@ -68,6 +68,7 @@ export const questionSchema = z.object({
     'form-recall', 'semantic-classification', 'sound-study-text']),
   stem: z.string().min(1), options: z.array(option).min(2).max(4),
   part: z.number().int().min(1).max(7).optional(), stimulusId: safeKey.optional(),
+  task: z.enum(['roles', 'order', 'repair']).optional(),
   sentence: z.string().optional(), targetSpan: z.string().optional(),
   roleTask: z.object({ spans: z.array(option).min(2), roles: z.array(option).min(2) }).optional(),
 }).refine(q => new Set(q.options.map(o => o.id)).size === q.options.length
@@ -78,6 +79,7 @@ const document = z.object({ id: z.string(), title: z.string(), text: z.string() 
 const localMedia = z.string().regex(/^media\/[a-z0-9][a-z0-9/_-]*\.(mp3|webp|jpg|png)$/);
 const mockMedia = z.union([localMedia, z.string().regex(/^study\/mocks\/mock-\d{2}\/media\/[a-z0-9-]+\.(mp3|webp|png)$/)]);
 export const stimulusSchema = z.object({
+  objects: z.array(safeKey).length(6).optional(),
   id: safeKey, kind: z.string(), documents: z.array(document).optional(),
   visual: mockMedia.optional(), visualDescription: z.string().optional(), visualTable: visualTable.optional(),
   audio: z.union([localMedia, z.string().regex(/^study\/audio\/(?:h[0-9]+|[a-z0-9-]+\/[0-9]+)\.mp3$/)]).optional(),

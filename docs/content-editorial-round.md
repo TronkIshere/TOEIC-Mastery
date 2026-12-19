@@ -250,6 +250,16 @@ Giữ nguyên bản dịch đã có và ưu tiên dữ liệu trích từ Word. 
 
 Khi bổ sung nội dung, chạy bộ xuất chuyên đề trước. Bộ xuất giữ lời giải khi đề, đáp án và dẫn chứng vẫn khớp. Với câu mới, cài `ctranslate2` và `sentencepiece` vào môi trường Python, đặt thư mục `model` và `sentencepiece.model` của gói Argos trong `.editorial-cache/translate-en_vi-1_9/`. Chạy `python tools/study_translations.py` rồi `python tools/study_explanations.py` từ thư mục dự án. Bước đầu chỉ dịch những đoạn còn thiếu trong bộ nhớ đệm. Bước sau dùng hai bảng `study_rules.txt` và `study_lexical_rules.txt` để tạo hướng dẫn và cập nhật mã băm. Trang web chỉ đọc JSON đã xuất. Quy trình kiểm tra bản build kiểm tra cả bốn trường và tập mã câu của mỗi chuyên đề.
 
+## Bổ sung cấu trúc, luyện nghe và lời giải thi thử
+
+Gói công khai có 28.510 vị trí câu hỏi ngoài đề thi thử. Trong đó có 27.900 câu thuộc 93 chuyên đề, 10 câu minh họa và hai bộ bổ sung, mỗi bộ 200 câu luyện và 100 câu kiểm tra. Tổng cộng với 4.000 câu thi thử là 32.510 vị trí. Một số bài sử dụng chung ngữ liệu.
+
+- `tools/study_lab.py` khai thác nhãn cụm từ trong bảy mẫu câu, giữ phần luyện và kiểm tra theo nguồn. Bài xếp cụm và gán vai trò có đáp án riêng cho từng cụm. Bài sửa trật tự dùng câu kể và các phương án đảo vị trí.
+- `tools/study_scenes.py` tạo 300 sơ đồ sáu đồ vật khác nhau và bản ghi bốn lựa chọn bằng Piper. Chạy công cụ này trước khi xuất lại nếu chưa có MP3. Sơ đồ rèn nghe vị trí, không mô phỏng ảnh chụp. 120 ảnh thi thử vẫn được dùng trong bộ ôn theo ảnh đề.
+- `tools/mock_explanations.py` dùng câu hỏi, lựa chọn, dẫn chứng và bảng quy tắc để bổ sung mã, mẹo và ví dụ cho cả 20 đề. Các đáp án đúng được giữ nguyên. Bảng quy tắc cho phép nhiều câu cùng dạng dùng chung ví dụ. Chạy lại công cụ sau khi thay đổi dữ liệu đề.
+- Đợt rà soát đã sửa 91 bản dịch chuyên đề và điều chỉnh cách ghi IPA trên 13 thẻ. `python tools/check_study_audio.py` dùng PyAV và NumPy để giải mã 3.421 tệp, kiểm tín hiệu và đối chiếu thời lượng 20 bản nghe. Kiểm tra kỹ thuật không xác nhận ngữ nghĩa, độ tự nhiên hay quyền phân phối. Việc rà từng câu, từng âm và hồ sơ ký duyệt vẫn cần người phụ trách.
+- Bộ lọc ước lượng độ khó dựa trên độ dài, số tài liệu và thao tác. Chế độ câu mới loại các nhóm đã có trong lịch sử. Sổ lỗi lấy câu luyện cùng chuyên đề, ưu tiên cùng mã lỗi. Lần chấm đầu tiên quyết định lịch ôn sau 1, 3, 7, 14 hoặc 30 ngày. Một lần thử lại trong cùng phiên không tăng bậc ôn.
+
 ## Kiểm tra lại
 
 ```sh

@@ -1,0 +1,28 @@
+photo_action|PHOTO_ACTION|Xem tay người trong ảnh đang chạm vào vật gì. Phân biệt hành động đang diễn ra với kết quả đã hoàn tất.|A worker is stacking boxes. ↔ Boxes are stacked. Câu đầu cần thấy người đang xếp.
+photo_position|PHOTO_POSITION|Tìm vật làm mốc rồi kiểm tra vị trí và số lượng của vật được nhắc đến.|The sign is above the door. ↔ The sign is beside the door. Phía trên và bên cạnh là hai vị trí khác nhau.
+photo_state|PHOTO_STATE|Đối chiếu trạng thái của vật. Chỉ chọn chi tiết nhìn thấy được trong hình.|The door is open. ↔ Someone is opening the door. Cửa mở sẵn chưa đủ chứng minh có người đang mở.
+frequency|FREQUENCY|How often hỏi tần suất. Tách số lần khỏi thời lượng mỗi lần.|Twice a week là tần suất. ↔ For two hours là thời lượng.
+duration|DURATION|Tìm khoảng thời gian kéo dài. Tách thời lượng khỏi giờ bắt đầu.|The class starts at nine. ↔ It lasts two hours. Lớp bắt đầu lúc chín giờ và kéo dài hai tiếng.
+amount|QUANTITY|Kiểm tra đơn vị đi kèm số liệu, nhất là giá theo người, số suất và tổng tiền.|Three tickets at $5 each. ↔ The total is $15. Giá một vé khác tổng tiền.
+reason|CAUSE|Xác định điều dẫn tới sự việc. Tránh nhầm nguyên nhân với hành động để xử lý vấn đề.|The truck broke down, so we hired a van. Xe hỏng là nguyên nhân, thuê xe là cách xử lý.
+time|TIME|Xác định mốc thời gian gắn với đúng sự kiện. Chú ý đổi lịch và hạn cuối.|We moved the call from Tuesday to Friday. Thứ Ba là lịch cũ, thứ Sáu là lịch mới.
+person|PERSON|Tìm người thực hiện đúng hành động được hỏi. Phân biệt người giao việc và người nhận việc.|Mai asked Ben to call Kim. Mai giao việc, Ben gọi, Kim nhận cuộc gọi.
+place|LOCATION|Ghép địa điểm với hành động được hỏi. Chú ý phân biệt nơi xuất phát và đích đến.|The bus leaves the hotel for the airport. Khởi hành tại khách sạn, đến sân bay.
+choice|ALTERNATIVE|Nghe đủ hai phương án. Người đáp có thể chọn một, cả hai hoặc đưa ra phương án khác.|Tea or coffee? → Either is fine. ↔ Neither, thanks. Either nhận một trong hai, neither từ chối cả hai.
+request|REQUEST|Phân biệt lời nhờ giúp với câu hỏi về khả năng. Câu trả lời có thể nêu lý do từ chối.|Could you cover my shift? → I have a meeting. ↔ Of course. Câu đầu ngầm báo bận.
+offer|OFFER|Xác định ai đề nghị làm việc gì. Kiểm tra người kia nhận hay từ chối đề nghị.|Shall I carry that? → Thanks, please do. ↔ No, I can manage. Hai câu thể hiện nhận và từ chối.
+purpose|PURPOSE|Xác định mục tiêu chung từ phần mở đầu và việc người nhận được yêu cầu thực hiện.|Please submit your forms by Friday. ↔ The forms arrived on Friday. Một bên yêu cầu hành động, bên kia xác nhận sự việc.
+next|NEXT_STEP|Tìm việc được yêu cầu hoặc đã cam kết. Loại hành động đã hoàn tất hay mới chỉ được đề xuất.|I’ve sent the quote. I’ll call tomorrow. Gửi báo giá đã xong, cuộc gọi mới là bước tiếp theo.
+intention|INTENTION|Đọc hoặc nghe cả lời trước và sau câu trích. Chọn chức năng giao tiếp phù hợp với phản ứng của người nhận.|It’s cold in here. ↔ Could you close the window? Trong ngữ cảnh phù hợp, nhận xét có thể là lời nhờ gián tiếp.
+problem|PROBLEM|Tìm trở ngại khiến kế hoạch thay đổi. Tách vấn đề khỏi cách giải quyết.|The printer is jammed. Use the copier upstairs. Kẹt giấy là vấn đề, đổi máy là giải pháp.
+graphic|GRAPHIC|Tìm thông tin dùng để chọn hàng trong bảng rồi đọc đúng cột cần trả lời.|The talk is in Room B. Room B → Level 2. Phòng là dữ kiện tra cứu, tầng là kết quả.
+inference|INFERENCE|Chỉ suy ra điều được dữ kiện hỗ trợ. Tránh tự thêm nguyên nhân hoặc điều kiện chưa được nêu.|All seats are booked. ↔ The show was cancelled. Hết chỗ không có nghĩa là buổi diễn bị hủy.
+exception|EXCEPTION|Khoanh từ NOT hoặc EXCEPT. Gạch từng phương án có căn cứ trước khi chọn ngoại lệ.|Breakfast and lunch are included. ↔ Dinner is included. Thông báo chỉ xác nhận hai bữa đầu.
+meaning|WORD_IN_CONTEXT|Thay từng từ vào câu gốc. Kiểm tra nghĩa và sắc thái của toàn cụm.|A light package là kiện hàng nhẹ. ↔ A light room là phòng sáng.
+insertion|INSERTION|Kiểm tra cả hai phía vị trí chèn. Từ thay thế cần có đối tượng đã được giới thiệu.|We received a proposal. It looks promising. It phải đứng sau thông tin giới thiệu đề xuất.
+cross|CROSS_DOCUMENT|Nối tên người, mã đơn hàng hoặc ngày giữa hai tài liệu rồi kiểm tra thay đổi mới nhất.|The order lists ten chairs. The update adds two. Số mới là mười hai ghế.
+detail|DETAIL|Tìm dòng chứa đúng đối tượng và điều kiện. So khớp nghĩa của cả cụm dù cách diễn đạt thay đổi.|Shipping is included. ↔ There is no extra delivery fee. Hai cụm diễn đạt cùng quyền lợi.
+reply|REPLY|Xác định ý định của người nói. Xét xem lời đáp có tiếp nối được cuộc hội thoại hay chỉ lặp lại từ khóa.|Is the report ready? → I’m still editing it. ↔ I read a report yesterday. Chỉ câu đầu cho biết tiến độ.
+connector|CONNECTOR|Tìm mối liên hệ giữa hai ý. Phân biệt nguyên nhân, kết quả và tương phản.|Sales fell, so we cut costs. ↔ Sales fell, but hiring continued. So nêu kết quả, but nêu tương phản.
+word|WORD_CHOICE|Thử đặt cả cụm vào câu rồi kiểm tra nghĩa và cách kết hợp với từ bên cạnh.|Meet a deadline là kịp hạn. ↔ Extend a deadline là gia hạn.
+verb|VERB_FORM|Xác định chủ ngữ và trợ động từ. Dùng mốc thời gian để kiểm tra dạng động từ.|She checks the stock daily. ↔ She checked it yesterday. Thói quen và việc đã xong dùng hai dạng khác nhau.

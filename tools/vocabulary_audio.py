@@ -22,6 +22,13 @@ PHONES = {
     "permit": "pˈɜːmɪt", "recall": "ɹˈiːkɔːl",
 }
 
+# Display stress before the syllable onset. Keep the editorial speech engine input separate.
+IPA_DISPLAY = {
+    'recruitment': 'ɹɪˈkɹuːtmənt', 'qualification': 'ˌkwɑːlɪfɪˈkeɪʃən', 'credential': 'kɹɪˈdɛnʃəl',
+    'receipt': 'ɹɪˈsiːt', 'supplier': 'səˈplaɪɚ', 'guarantee': 'ˌɡɛɹənˈtiː',
+    'advertisement': 'ˌædvɚˈtaɪzmənt', 'reservation': 'ˌɹɛzɚˈveɪʃən', 'application': 'ˌæplɪˈkeɪʃən',
+}
+
 # Play examples for bound morphemes, rather than guessing a standalone pronunciation.
 READ_AS = {
     "Điều kiện đủ và cần": "necessary and sufficient conditions",
@@ -89,6 +96,8 @@ def filename(text):
 
 
 def transcribe(phonemizer, text):
+    if text in IPA_DISPLAY:
+        return '/' + IPA_DISPLAY[text] + '/'
     phones = phonemizer.phonemize("en-us", text)
     ipa = unicodedata.normalize("NFC", " ".join("".join(row) for row in phones)).strip(" .")
     ipa = ipa.replace("ᵻ", "ɪ").replace("ɐ", "ə").replace("ɜːɹ", "ɝ").replace("ɜː", "ɝ")

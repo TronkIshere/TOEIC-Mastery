@@ -7,13 +7,13 @@
 | Phần | Trạng thái |
 | --- | --- |
 | Giáo trình | 364 bài lý thuyết, 19 mục điều hướng, 728 ví dụ song ngữ, 211 họ từ và 5 đoạn nghe minh họa. |
-| Tự học | 74 câu trong 12 nhóm. Bộ web tái sử dụng 52 câu đã được viết lại toàn bộ, kèm 22 mẫu cấu trúc, nghe và đọc. |
-| Thẻ từ | 2.877 thẻ thuộc 34 chủ đề, đối chiếu với đoạn hoặc hàng bảng trong Word. 2.611 thẻ có ví dụ hoặc ghi chú sử dụng từ nguồn. |
-| Đề 01 và 02 | Mỗi đề đã biên soạn 200 câu, có bản nghe ghép, ảnh và đồ họa. Đã chọn làm bộ mẫu nghiệm thu nội bộ. Website hiển thị trạng thái chờ duyệt. |
-| Đề 03 và 04 | Web công khai mở dưới dạng đề luyện có giờ. Mỗi đề có 200 câu, bản nghe ghép, 6 ảnh, 4 đồ họa, chấm điểm thô và lời giải. Bản bàn giao nội bộ v1 lưu kèm phiếu trả lời. |
-| Đề 05–20 | Có dữ liệu nguồn để tiếp tục biên tập. Cần hoàn thiện câu hỏi, tính độc lập và tư liệu từng đề. |
+| Tự học | 93 chuyên đề, 18.600 câu luyện và 9.300 câu kiểm tra. Câu cùng ngữ liệu được giữ chung khi chọn bộ. |
+| Bài bổ sung | 300 bài gán vai trò, xếp cụm và sửa trật tự, 300 bài nghe hình minh họa độc lập, 10 câu mẫu. Tổng 28.510 lượt câu trong 96 bộ, có dùng lại ngữ liệu cấu trúc. |
+| Thẻ từ | 2.877 thẻ, 34 chủ đề, IPA, từ loại, ví dụ, 2.567 tệp giọng đọc và TTS trên thiết bị. |
+| Đề 01–20 | Mở đầy đủ 20 đề luyện có giờ trên GitHub Pages. Mỗi đề có 100 câu nghe, 100 câu đọc. Mỗi lời giải có bản dịch, lý do, mẹo, mã lỗi và ví dụ đối chiếu. |
+| Tiến độ | Trạng thái đã học và dấu trang độc lập. Trang Thống kê có biểu đồ tròn, cột, đường và thanh theo kỹ năng. Sổ lỗi cho ôn bằng câu mới, có lịch giãn cách. |
 
-Bản tự học gồm các bộ luyện và bộ tự kiểm tra riêng. Thống kê dùng số câu đúng của phiên. Các đề thi đầy đủ cần cổng duyệt riêng trước khi mở làm bài theo giờ.
+Bản tự học công khai dùng `studyPlayable`. Trạng thái `ready` và số `approved` dành cho hồ sơ phát hành đã qua thẩm định riêng. Ảnh chụp và liên kết trực tiếp nằm trong [README](README.md).
 
 Đường dẫn tới bản nghe, cue, ảnh, đồ họa và dữ liệu biên tập của hai đề nằm trong [hồ sơ bộ mẫu nghiệm thu nội bộ](docs/content-editorial-round.md#bộ-mẫu-nghiệm-thu-nội-bộ-đề-01-và-02).
 

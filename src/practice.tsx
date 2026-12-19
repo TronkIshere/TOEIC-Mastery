@@ -9,6 +9,8 @@ import { changeAttempt, createAttempt, db, evaluate, exposedFamilies, hasRespons
 import type { Attempt, Grade, Mode } from './storage';
 import { listeningSessions } from './listening';
 import { StructureStudy } from './structure-study';
+import { challenge, questionType, types } from './study-filters';
+import { Shelf } from './study-shelf';
 import { card, Confirm, DataTable, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary, TextLink, useResource } from './ui';
 
 type Area = 'practice' | 'tests' | 'structure' | 'reading' | 'listening';
@@ -33,9 +35,9 @@ function availableModes(area: Area): (Mode | 'structure-study')[] {
 
 function permitted(area: Area, mode: Mode | 'structure-study', skill: Skill) {
   if (area === 'structure') return skill.id.startsWith('structure-');
-  if (area === 'listening') return /^part-[1-4]$/.test(skill.id);
+  if (area === 'listening') return /^part-[1-4]$/.test(skill.id) || skill.id === 'part-1-scenes';
   if (area === 'reading') return /^part-[5-7]$/.test(skill.id);
-  if (mode === 'part-test') return /^part-[1-7]$/.test(skill.id);
+  if (mode === 'part-test') return /^part-[1-7]$/.test(skill.id) || skill.id === 'part-1-scenes';
   return !skill.id.startsWith('structure-');
 }
 
@@ -88,7 +90,16 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
   const chapter = nodes.find(n => n.id === chapterId);
   const scope = chapterId ? chapterScope(nodes, chapterId) : undefined;
   const test = mode !== 'structure-study' && isTest(mode);
-  const freshOnly = test && !study;
+  const freshOnly = (test && !study) || search.get('fresh') === 'yes';
+  const level = search.get('level') ?? '';
+  const format = search.get('format') ?? '';
+  function filter(name: string, value: string) {
+    const next = new URLSearchParams(search);
+    if (value) next.set(name, value);
+    else next.delete(name);
+    if (name === 'skill' || name === 'mode') next.delete('format');
+    setSearch(next);
+  }
   const matching = catalog.skills.filter(s => permitted(area, mode, s)
     && (!study || (test ? s.studyCheck : s.studyPractice))
     && (!scope || s.nodeIds.some(id => scope.has(id))));
@@ -108,10 +119,17 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
       && q.status === (study ? 'study' : authoring ? 'draft' : 'published')));
     return { questions: bySkill.flat(), stimuli: Object.assign({}, ...sets.map(s => s.stimuli)) as Record<string, Stimulus> };
   });
-  const history = useLiveQuery(() => freshOnly ? db.attempts.toArray().catch(() => []) : [], [freshOnly]);
+  const history = useLiveQuery(() => freshOnly ? db.attempts.toArray() : [], [freshOnly]);
   const used = exposedFamilies(history ?? [], authoring);
-  const eligible = questionGroups(pack.value?.questions ?? [])
-    .filter(group => !freshOnly || group.every(q => !used.has(q.family)));
+  const groups = questionGroups(pack.value?.questions ?? []);
+  const stimulusFor = (q: Question) => q.stimulusId ? pack.value?.stimuli[q.stimulusId] : undefined;
+  const formats = new Set(groups.map(([q]) => questionType(q, stimulusFor(q))));
+  const eligible = groups.filter(group => {
+    const stimulus = stimulusFor(group[0]);
+    return (!level || level === challenge(group, stimulus))
+      && (!format || format === questionType(group[0], stimulus))
+      && (!freshOnly || group.every(q => !used.has(q.family)));
+  });
   const eligibleCount = eligible.reduce((count, group) => count + group.length, 0);
   const shortSizes = study ? [1, 2, 3, 4] : [1];
   const fullSize = mode !== 'mixed-test' ? eligibleCount : Math.min(50, eligibleCount);
@@ -148,7 +166,7 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
     {chapter && <p className="mb-4 text-sm"><Link className="font-medium text-brand hover:underline" to={`/learn/${chapter.id}`}>{chapter.title}</Link></p>}
     <div className="mb-4 flex flex-wrap gap-2" aria-label="Chế độ học">
       {modes.map(m => <button key={m} className={m === mode ? primary : secondary} aria-pressed={m === mode}
-        onClick={() => setSearch({ ...Object.fromEntries(search), mode: m })}>{modeLabels[m]}</button>)}
+        onClick={() => filter('mode', m)}>{modeLabels[m]}</button>)}
     </div>
     {area === 'listening' && (authoring || !matching.length) ? <Empty title="Các bài nghe đang được đối chiếu với kịch bản">
       <TextLink to={listeningGuide ? `/learn/${listeningGuide.id}` : '/sources'}>Xem hướng dẫn luyện nghe</TextLink>
@@ -159,7 +177,7 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
     </Empty> :
       <form onSubmit={begin} className={`${card} grid max-w-3xl gap-4 p-5 sm:p-6`}>
         {mode !== 'mixed-test' && <label className="text-sm font-semibold">Chuyên đề
-          <select className={`${inputStyle} mt-1`} value={chosen?.id ?? ''} onChange={e => setSearch({ ...Object.fromEntries(search), mode, skill: e.target.value })}>
+          <select className={`${inputStyle} mt-1`} value={chosen?.id ?? ''} onChange={e => filter('skill', e.target.value)}>
             {[...new Set(matching.map(s => s.kind))].map(kind =>
               <optgroup key={kind} label={skillLabels[kind] ?? kind}>
                 {matching.filter(s => s.kind === kind).map(s => <option value={s.id} key={s.id}>{s.title}</option>)}
@@ -186,10 +204,30 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
               <option value={0}>Không giới hạn</option><option value={5}>5 phút</option><option value={10}>10 phút</option><option value={20}>20 phút</option>
             </select></label>}
         </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="text-sm font-semibold">Độ khó ước tính
+            <select className={`${inputStyle} mt-1`} value={level} onChange={e => filter('level', e.target.value)}>
+              <option value="">Mọi mức</option>
+              {Object.entries({ basic: 'Cơ bản', standard: 'Tiêu chuẩn', advanced: 'Nâng cao' }).map(([id, label]) =>
+                <option key={id} value={id} disabled={!groups.some(g => challenge(g, stimulusFor(g[0])) === id)}>{label}</option>)}
+            </select>
+          </label>
+          <label className="text-sm font-semibold">Dạng câu
+            <select className={`${inputStyle} mt-1`} value={format} onChange={e => filter('format', e.target.value)}>
+              <option value="">Tất cả dạng</option>
+              {[...formats].map(id => <option key={id} value={id}>{types[id]}</option>)}
+            </select>
+          </label>
+        </div>
+        {(!test || study) && <label className="flex min-h-10 items-center gap-2 text-sm font-semibold">
+          <input type="checkbox" checked={freshOnly} onChange={e => filter('fresh', e.target.checked ? 'yes' : '')} />
+          Chỉ lấy câu chưa gặp
+        </label>}
         {pack.error ? <ErrorNotice error={pack.error} retry={pack.retry} /> : <p className="text-sm text-muted" aria-live="polite">
           {pack.value ? `${eligibleCount} câu khả dụng${authoring ? ' trong bản nháp' : ''}.${freshOnly ? ' Đã loại các nhóm câu từng đưa vào phiên.' : ''}` : 'Đang kiểm tra số câu…'}
         </p>}
-        {pack.value && questions.length !== selectedQuantity && <p className="text-sm text-warn">Chọn số câu khác. Câu dùng chung văn bản được giữ trong cùng một nhóm.</p>}
+        {pack.value && !eligibleCount ? <p className="text-sm text-warn">Không có câu phù hợp. Hãy đổi bộ lọc hoặc chọn chuyên đề khác.</p>
+          : pack.value && questions.length !== selectedQuantity && <p className="text-sm text-warn">Chọn số câu khác. Câu dùng chung văn bản được giữ trong cùng một nhóm.</p>}
         {error ? <ErrorNotice error={error} /> : null}
         <button disabled={busy || questions.length !== selectedQuantity || (freshOnly && history === undefined)} className={`${primary} w-fit`}>{busy ? 'Đang lưu phiên…' : 'Bắt đầu'}</button>
       </form>}
@@ -225,6 +263,7 @@ function Passage({ stimulus, answer }: { stimulus?: Stimulus; answer?: Answer })
 }
 
 function QuestionVisual({ stimulus, source, photoLabel }: { stimulus?: Stimulus; source?: string; photoLabel?: string }) {
+  if (stimulus?.objects) return <Shelf objects={stimulus.objects} />;
   if (stimulus?.visualTable && !photoLabel) {
     const { title, headers, rows } = stimulus.visualTable;
     return <div className="mb-4"><DataTable caption={title} headers={headers} rows={rows} showCaption lang="en" /></div>;
@@ -244,7 +283,8 @@ export function Explanation({ q, grade }: { q: Question; grade: Grade }) {
     </h2>
     {q.roleTask ? <ul className="space-y-1">{q.roleTask.spans.map(span =>
       <li key={span.id}><span lang="en" className="font-semibold">{span.text}</span> · {q.roleTask!.roles.find(role =>
-        role.id === grade.judgedRubric?.[span.id])?.text} · {grade.spanResults?.[span.id] ? 'Đúng' : 'Cần ôn'}</li>
+        role.id === grade.judgedRubric?.[span.id])?.text} · {grade.spanResults?.[span.id] ? 'Đúng' :
+          `Bạn chọn ${q.roleTask!.roles.find(role => role.id === grade.spanResponses?.[span.id])?.text ?? 'bỏ trống'}`}</li>
     )}</ul> : selected && !grade.correct && <p>Bạn chọn {selected.id}. {answer.rationale[selected.id]}</p>}
     <p>{answer.correctReasonVi}</p>
     {answer.errorCode && <p className="text-sm">{grade.correct ? 'Mã phân loại' : 'Mã lỗi'}{' '}
@@ -296,7 +336,7 @@ function ListeningClip({ stimulus, test, used, onPlay }: {
       void audio.play().then(async () => {
         if (!await onPlay()) audio.pause();
       }, cause => { setError(cause); setPlayed(false); });
-    }}>{used || played ? 'Đã mở bản ghi' : 'Nghe một lần'}</button> : <label className="flex max-w-56 items-center gap-2 text-sm">Tốc độ
+    }}>{used || played ? 'Đã mở bản ghi' : 'Nghe một lần'}</button> : <label className="flex max-w-56 items-center gap-2 whitespace-nowrap text-sm">Tốc độ
       <select className={inputStyle} value={speed} onChange={e => {
         const rate = Number(e.target.value);
         setSpeed(rate);
@@ -467,7 +507,7 @@ function Player({ attempt }: { attempt: Attempt }) {
   const guarded = busy || expired;
   const stimulus = q.stimulusId ? attempt.stimuli[q.stimulusId] : undefined;
   // Study clips contain the dialogue or description only. Mock recordings also read out the options.
-  const hideText = (listening || (q.status !== 'study' && stimulus?.audio)) && (q.part ?? 5) < 3;
+  const hideText = Boolean(listening || stimulus?.objects || (q.status !== 'study' && stimulus?.audio)) && (q.part ?? 5) < 3;
   const unanswered = attempt.questions.filter(item => !isAnswered(attempt, item.id)).length;
   if (listening && !media) return <Empty title="Bản ghi thi không còn chạy trong thẻ này">
     <p>Mở lại thẻ đang phát bản ghi. Sau khi tải lại hoặc đóng thẻ, bạn có thể lưu phiên ở trạng thái gián đoạn.</p>
@@ -506,12 +546,15 @@ function Player({ attempt }: { attempt: Attempt }) {
               {hideText ? `Câu ${attempt.index + 1}` : q.stem}
             </legend>
             {!q.roleTask && q.targetSpan && <p className="mb-4 w-fit rounded-md bg-tint px-2 py-1 font-semibold" lang="en">{q.targetSpan}</p>}
+            {q.task === 'order' && q.roleTask && <p className="mb-3 rounded-md bg-canvas p-3" lang="en" aria-live="polite">
+              {q.roleTask.roles.map(role => q.roleTask!.spans.find(s => attempt.spanSelections[q.id]?.[s.id] === role.id)?.text ?? '…').join(' ')}
+            </p>}
             {q.roleTask ? <div className="grid gap-3 sm:grid-cols-2">{q.roleTask.spans.map(span => <label key={span.id}
               className="rounded-lg bg-tint p-3 text-sm font-semibold"><span lang="en">{span.text}</span>
               <select className={`${inputStyle} mt-1`}
                 value={attempt.spanSelections[q.id]?.[span.id] ?? ''}
                 onChange={event => void act({ type: 'select-span', questionId: q.id, spanId: span.id, role: event.target.value })}>
-                <option disabled value="">Chọn vai trò</option>
+                <option disabled value="">{q.task === 'order' ? 'Chọn vị trí' : 'Chọn vai trò'}</option>
                 {q.roleTask!.roles.map(role => <option value={role.id} key={role.id}>{role.text}</option>)}
               </select>
             </label>)}</div> : <div className="grid gap-2">

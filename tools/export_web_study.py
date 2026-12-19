@@ -7,6 +7,8 @@ from pathlib import Path
 from content_pipeline import lesson_blocks, read, rows, stage_lesson_revisions, study_mock_files, write
 from export_study_exercises import export_study_exercises, export_study_vocabulary
 from lesson_guides import load_guides
+from study_lab import export_extra
+from mock_explanations import export_mock_guides
 from verify_release import require, sha256
 
 
@@ -77,6 +79,8 @@ def main():
             form["studyPlayable"] = True
     vocab, vocab_count, vocab_files = export_study_vocabulary(root, curriculum, original)
     skills, exercise_files = export_study_exercises(root, nodes, vocab)
+    exercise_files.extend(export_extra(root, skills))
+    export_mock_guides(root, mocks)
     topic_ids = [bucket["id"] for bucket in read(content / "manifest.json")["buckets"]]
     write(root / "manifest.json", {"version": "study-v1", "status": "study", "skills": skills,
                                   "topicIds": topic_ids,

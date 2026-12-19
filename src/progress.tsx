@@ -1,12 +1,12 @@
 import { lazy, Suspense, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { authoring } from './content';
+import { authoring, loadQuestions, loadAnswers, studyVersion } from './content';
 import type { Catalog } from './content';
 import { ArrowRight, Flame, Target } from 'lucide-react';
 import { ActivityChart } from './activity-chart';
 import { activityWindow, dailyGoal, loadLearningHistory } from './learning-stats';
-import { clearProgress, db, exportBackup, mergeBackup, parseBackup } from './storage';
+import { clearProgress, createAttempt, db, exposedFamilies, exportBackup, mergeBackup, parseBackup } from './storage';
 import type { Backup, Review as ReviewRow, Settings } from './storage';
 import { card, Confirm, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary } from './ui';
 
@@ -17,6 +17,8 @@ function practiceUrl(skill: string) {
 }
 
 function ReviewItem({ row }: { row: ReviewRow }) {
+  const navigate = useNavigate();
+  const [starting, setStarting] = useState(false);
   const [notes, setNotes] = useState(row.notes);
   const [status, setStatus] = useState('');
   const [error, setError] = useState<unknown>();
@@ -28,6 +30,34 @@ function ReviewItem({ row }: { row: ReviewRow }) {
     const grade = attempt?.results[row.questionId];
     return question && grade ? { question, grade } : null;
   }, [reviewing, row.attemptId, row.questionId]);
+  async function startVariant() {
+    setStarting(true);
+    setError(undefined);
+    setStatus('');
+    try {
+      const original = await db.attempts.get(row.attemptId);
+      if (!original) throw new Error('Không tìm thấy phiên gốc.');
+      const [pack, answers, history] = await Promise.all([
+        loadQuestions(original.version, row.skill), loadAnswers(original.version, row.skill), db.attempts.toArray(),
+      ]);
+      const seen = exposedFamilies(history, row.draft);
+      const source = original.questions.find(q => q.id === row.questionId);
+      const available = pack.questions.filter(q => q.pool === 'practice' && !seen.has(q.family)
+        && q.status === (row.draft ? 'draft' : original.version === studyVersion ? 'study' : 'published')
+        && (!q.stimulusId || q.stimulusId !== source?.stimulusId));
+      const matched = available.find(q => row.errorCode && answers[q.id]?.errorCode === row.errorCode);
+      const next = matched ?? available.find(q => q.task === source?.task) ?? available[0];
+      if (!next) {
+        setStatus('Đã dùng hết câu luyện mới của chủ đề. Bạn vẫn có thể luyện lại.');
+        return;
+      }
+      const stimulus = next.stimulusId && pack.stimuli[next.stimulusId];
+      const attempt = await createAttempt({ version: original.version, draft: row.draft, mode: 'review',
+        reviewId: row.id, questions: [next], minutes: 0, stimuli: stimulus ? { [stimulus.id]: stimulus } : {} });
+      navigate(`/session/${attempt.id}`);
+    } catch (cause) { setError(cause); }
+    finally { setStarting(false); }
+  }
   async function update() {
     try {
       setError(undefined);
@@ -41,6 +71,7 @@ function ReviewItem({ row }: { row: ReviewRow }) {
     <h2 className="font-bold">{row.errorCode ?? row.skill}</h2>
     <p className="text-sm text-muted">{row.wrongCount} lần sai · Ôn từ {new Date(row.dueAt).toLocaleDateString('vi-VN')}{row.draft ? ' · Nháp' : ''}</p>
     <div className="flex flex-wrap gap-2">
+      <button className={primary} disabled={starting} onClick={() => void startVariant()}>{starting ? 'Đang chọn câu…' : 'Ôn bằng câu mới'}</button>
       <button className={secondary} aria-expanded={reviewing} onClick={() => setReviewing(v => !v)}>{reviewing ? 'Ẩn lời giải' : 'Xem lời giải'}</button>
       <Link className={secondary} to={practiceUrl(row.skill)}>Luyện cùng chủ đề</Link>
     </div>
@@ -149,7 +180,7 @@ export function Progress({ catalog }: { catalog: Catalog }) {
     {history && <LearningCharts daily={history.daily} />}
     <div className="mb-5 grid gap-3 sm:grid-cols-3">
       {[
-        ['Bài đã đánh dấu học xong', String(lessons?.filter(l => l.completed).length ?? 0)],
+        ['Bài đã đánh dấu học xong', lessons ? String(lessons.filter(l => l.completed).length) : '…'],
         ['Độ chính xác lần đầu', accuracy], ['Phiên đã nộp', String(finished.length)],
       ].map(([label, value]) => <div className={`${card} p-4`} key={label}>
         <p className="text-sm text-muted">{label}</p><p className="mt-2 text-xl font-bold">{value}</p></div>)}

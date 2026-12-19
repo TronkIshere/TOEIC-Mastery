@@ -5,9 +5,9 @@ import { useVocabularyTts, type VoiceMode } from './vocabulary-tts';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { chapterScope, fold, loadLesson, loadVocab } from './content';
 import type { Block, Catalog, Node } from './content';
-import { db, recordLesson, recordLexeme } from './storage';
+import { db, recordLesson, recordLexeme, setLessonCompletion } from './storage';
 import type { LessonState } from './storage';
-import { card, DataTable, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary, TextLink, useResource } from './ui';
+import { card, Confirm, DataTable, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary, TextLink, useResource } from './ui';
 import { focusLessonSection, StudyContents, StudyExamples } from './lesson-guide';
 import { StructureStudy } from './structure-study';
 
@@ -143,13 +143,15 @@ function LessonText({ blocks, title, wordFamily, query, setQuery }: {
   </>;
 }
 
-function CurriculumTree({ nodes, current, query }: { nodes: Node[]; current?: Node; query: string }) {
+function CurriculumTree({ nodes, current, query, progress }: { nodes: Node[]; current?: Node; query: string; progress: Map<string, LessonState> }) {
   const search = fold(query);
   const matches = search ? nodes.filter(n => fold(n.title).includes(search)) : [];
   const selectedChapter = current?.level === 3 ? current.parentId : current?.id;
   const selectedPart = nodes.find(n => n.id === selectedChapter)?.parentId ?? current?.id;
   const nodeLink = (n: Node) => <Link to={`/learn/${n.id}`} aria-current={current?.id === n.id ? 'page' : undefined}
-    className={`block min-h-10 rounded px-2 py-2 text-sm hover:bg-tint ${current?.id === n.id ? 'font-semibold text-brand' : ''}`}>{n.title}</Link>;
+    className={`block min-h-10 rounded px-2 py-2 text-sm hover:bg-tint ${current?.id === n.id ? 'font-semibold text-brand' : ''}`}>
+    {n.title}{progress.get(n.id)?.completed && <span className="ml-1 inline-flex items-center text-xs font-semibold text-good"><Check size={14} />Đã học</span>}
+  </Link>;
   return <nav className={`${card} p-3`} aria-label="Cây giáo trình">
     {search ? matches.length ? <ul className="max-h-112 overflow-auto">{matches.map(n => <li key={n.id}>{nodeLink(n)}</li>)}</ul>
       : <p className="p-2 text-sm text-muted">Không tìm thấy mục phù hợp.</p>
@@ -158,7 +160,7 @@ function CurriculumTree({ nodes, current, query }: { nodes: Node[]; current?: No
         <ul className="ml-3 border-l border-line pl-2">{nodes.filter(n => n.parentId === part.id).map(chapter => {
           const children = nodes.filter(n => n.parentId === chapter.id);
           return <li key={chapter.id}>{children.length ? <details open={selectedChapter === chapter.id}>
-            <summary className="rounded px-2 py-2.5 text-sm hover:bg-canvas">{chapter.title}</summary>
+            <summary className="rounded px-2 py-2.5 text-sm hover:bg-canvas">{chapter.title}{progress.get(chapter.id)?.completed && <span className="ml-1 text-xs font-semibold text-good">✓ Đã học</span>}</summary>
             <ul className="ml-2 border-l border-line pl-2"><li><Link className="block min-h-10 px-2 py-2 text-sm text-brand" to={`/learn/${chapter.id}`}>Mở chương</Link></li>
               {children.map(n => <li key={n.id}>{nodeLink(n)}</li>)}
             </ul>
@@ -186,6 +188,26 @@ function Lesson({ catalog, nodes, node, progress }: Props & { node: Node; progre
   const completedChildren = childLessons.filter(n => progress.get(n.id)?.completed).length;
   const tenses = nodes.filter(n => /^3\.(?:[1-9]|1[0-2])$/.test(n.code ?? ''));
   const scope = chapterScope(nodes, node.id);
+  const [saving, setSaving] = useState(false);
+  const [confirmBatch, setConfirmBatch] = useState(false);
+  const targets = node.hasLesson ? [node.id] : nodes.filter(n => n.hasLesson && scope.has(n.id)).map(n => n.id);
+  const done = targets.filter(id => progress.get(id)?.completed).length;
+  const completed = done === targets.length;
+  async function toggleCompletion() {
+    setError(undefined);
+    setConfirmBatch(false);
+    setSaving(true);
+    try { await setLessonCompletion(targets, !completed); }
+    catch (cause) { setError(cause); }
+    finally { setSaving(false); }
+  }
+  const completion = targets.length > 0 && <button type="button" disabled={saving} aria-pressed={completed}
+    className={completed ? 'inline-flex min-h-11 items-center gap-2 rounded-lg bg-good px-4 py-2 font-semibold text-panel' : primary}
+    onClick={() => node.hasLesson ? void toggleCompletion() : setConfirmBatch(true)}>
+    <Check size={16} aria-hidden="true" />
+    {node.hasLesson ? completed ? 'Đã học xong' : 'Đánh dấu đã học'
+      : completed ? `Bỏ đánh dấu ${done} bài` : `Hoàn thành cả mục (${done}/${targets.length})`}
+  </button>;
   const groups = catalog.skills.filter(skill => skill.nodeIds.some(id => scope.has(id)));
   const structure = groups.some(skill => skill.id.startsWith('structure-'));
   const listening = groups.some(skill => /^part-[1-4]$/.test(skill.id));
@@ -201,10 +223,16 @@ function Lesson({ catalog, nodes, node, progress }: Props & { node: Node; progre
       {parent && <><ChevronRight size={14} aria-hidden="true" /><Link className="text-brand hover:underline" to={`/learn/${parent.id}`}>{parent.title}</Link></>}
     </div>
     <PageHeader title={node.title}>
-      {node.hasLesson && <button className={secondary} aria-pressed={state?.bookmarked ?? false} onClick={() => recordLesson(node.id, { bookmarked: !state?.bookmarked }).catch(setError)}>
-        <Bookmark size={16} aria-hidden="true" /> Đánh dấu
-      </button>}
+      <div className="flex flex-wrap gap-2">{completion}
+        {node.hasLesson && <button type="button" className={secondary} aria-pressed={state?.bookmarked ?? false} onClick={() => recordLesson(node.id, { bookmarked: !state?.bookmarked }).catch(setError)}>
+          <Bookmark size={16} fill={state?.bookmarked ? 'currentColor' : 'none'} aria-hidden="true" /> {state?.bookmarked ? 'Đã lưu dấu trang' : 'Lưu dấu trang'}
+        </button>}
+      </div>
     </PageHeader>
+    {confirmBatch && <Confirm title={completed ? 'Bỏ đánh dấu cả mục?' : 'Hoàn thành cả mục?'} confirm="Xác nhận"
+      onClose={() => setConfirmBatch(false)} onConfirm={() => void toggleCompletion()}>
+      {completed ? `Bỏ trạng thái đã học của ${done} bài trong mục này.` : `Đánh dấu đã học cho ${targets.length - done} bài còn lại trong mục này.`}
+    </Confirm>}
     {error ? <ErrorNotice error={error} /> : null}
     {(node.code === '3' || tenses.some(n => n.id === node.id)) && <TenseTimeline tenses={tenses} selected={node.id} />}
     {node.hasLesson && <div className={guide ? 'grid min-w-0 items-start gap-4 2xl:grid-cols-[minmax(0,1fr)_13rem]' : undefined}>
@@ -245,8 +273,8 @@ function Lesson({ catalog, nodes, node, progress }: Props & { node: Node; progre
         ]} />
     </div>}
     <div className="mt-4 flex flex-wrap gap-2">
-      {node.hasLesson && <button className={secondary} aria-pressed={state?.completed ?? false} onClick={() => recordLesson(node.id, { completed: !state?.completed }).catch(setError)}>
-        <Check size={16} aria-hidden="true" /> {state?.completed ? 'Đã học xong' : 'Đánh dấu đã học'}
+      {node.hasLesson && <button type="button" disabled={saving} className={secondary} aria-pressed={completed} onClick={() => void toggleCompletion()}>
+        <Check size={16} aria-hidden="true" />{completed ? 'Bỏ trạng thái đã học' : 'Hoàn thành bài học'}
       </button>}
       {applied && <><Link className={primary} to={`/practice?${exerciseScope}`}>{children.length ? 'Luyện theo chương' : 'Luyện áp dụng'}</Link>
         <Link className={secondary} to={`/tests?${exerciseScope}`}>Kiểm tra vận dụng</Link></>}
@@ -277,7 +305,8 @@ export function Learn(props: Props) {
   const { nodeId } = useParams();
   const [params, setParams] = useSearchParams();
   const node = props.nodes.find(n => n.id === nodeId || n.code === nodeId);
-  const saved = useLiveQuery(() => db.lessons.orderBy('visitedAt').reverse().toArray().catch(() => [])) ?? [];
+  const saved = useLiveQuery(() => db.lessons.orderBy('visitedAt').reverse().toArray());
+  if (!saved) return <p role="status">Đang mở tiến độ học…</p>;
   const progress = new Map(saved.map(item => [item.id, item]));
   const lessonLinks = new Map(props.nodes.filter(n => n.hasLesson).map(n => [n.id, n]));
   const recent = saved.find(item => !item.completed && lessonLinks.has(item.id));
@@ -293,7 +322,7 @@ export function Learn(props: Props) {
         <Search className="absolute top-3.5 left-3 text-muted" size={16} aria-hidden="true" />
         <input className={`${inputStyle} pl-9 text-sm`} type="search" value={q} onChange={e => setParams(e.target.value ? { q: e.target.value } : {}, { replace: true })} placeholder="Mã hoặc tên chương" />
       </label>
-      <CurriculumTree key={node?.id ?? 'root'} nodes={props.nodes} current={node} query={q} />
+      <CurriculumTree key={node?.id ?? 'root'} nodes={props.nodes} current={node} query={q} progress={progress} />
     </div>
     {node ? <Lesson key={node.id} {...props} node={node} progress={progress} /> : nodeId
       ? <Empty title="Không tìm thấy mục này"><Link className={secondary} to="/learn">Về giáo trình</Link></Empty>

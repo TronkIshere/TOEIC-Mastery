@@ -7,7 +7,7 @@ English 900 Study Lab là website tự học TOEIC Listening & Reading bằng ti
 | Nội dung công khai | Quy mô hiện tại |
 | --- | --- |
 | Giáo trình | 364 bài trong 5 phần, 728 ví dụ song ngữ, dòng thời gian 12 thì, sơ đồ mẫu câu, 211 họ từ và 5 đoạn nghe minh họa. |
-| Luyện tập và tự kiểm tra | 93/93 chuyên đề, mỗi chuyên đề có 200 câu luyện và 100 câu kiểm tra riêng. Tổng cộng 18.600 câu luyện, 9.300 câu kiểm tra và 10 câu minh họa cấu trúc. |
+| Luyện tập và tự kiểm tra | 93/93 chuyên đề, mỗi chuyên đề có 200 câu luyện và 100 câu kiểm tra riêng. Tổng cộng 18.600 câu luyện, 9.300 câu kiểm tra trong 93 chuyên đề. Ngoài ra có 300 bài cấu trúc tương tác, 300 bài nghe hình độc lập và 10 câu minh họa. |
 | Từ vựng | 2.877 thẻ trong 34 chủ đề, có IPA Mỹ, phát âm, từ loại hoặc nhóm kiến thức, ví dụ và lịch ôn. |
 | Thi thử | 20 đề có thể làm, mỗi đề 200 câu Listening & Reading. |
 
@@ -28,7 +28,7 @@ English 900 Study Lab là website tự học TOEIC Listening & Reading bằng ti
 - **Vòng tròn hôm nay** cho biết bạn đã làm được bao nhiêu câu trong mục tiêu 20 câu. Chuỗi ngày học tính các ngày liên tiếp có câu trả lời đã chấm. Bạn có thể tiếp nối chuỗi của hôm qua đến hết hôm nay.
 - **Nhịp học của bạn** cho phép đổi giữa 7 và 14 ngày. Chọn một cột để xem số câu đúng, tổng số câu và tỉ lệ đúng của ngày đó. Màu xanh biểu thị câu đúng, màu cam biểu thị câu sai. Biểu đồ tính các lượt làm chuyên đề có câu trả lời, bỏ qua câu để trống và phiên thi thử.
 - **Ưu tiên ôn lại** đưa bạn đến các câu đã tới hạn ôn trong sổ lỗi. Tỉ lệ đúng lần đầu hiển thị sau khi có ít nhất 20 câu khác nhau.
-- **Tiến độ nội dung** đo số chuyên đề đã đủ 200 câu luyện và 100 câu kiểm tra. Hai thanh bên cạnh tính riêng từng loại câu. Tổng 94 bộ học gồm 93 chuyên đề và một bộ minh họa 10 câu.
+- **Tiến độ nội dung** đo số chuyên đề đã đủ 200 câu luyện và 100 câu kiểm tra. Hai thanh bên cạnh tính riêng từng loại câu. Tổng 96 bộ học gồm 93 chuyên đề, hai bộ bổ sung và một bộ minh họa 10 câu.
 
 Ảnh bên dưới dùng lịch sử học minh họa để bạn dễ xem các biểu đồ. Trang công khai đọc dữ liệu học của bạn từ trình duyệt trên thiết bị.
 
@@ -43,7 +43,7 @@ English 900 Study Lab là website tự học TOEIC Listening & Reading bằng ti
 
 ### Học theo chương
 
-Duyệt giáo trình theo phần, chương và mã mục từ tài liệu Word. Dùng ô **Tìm bài học** để tra tên hoặc mã, chẳng hạn `3.5`. Trong mỗi bài, đọc mục tiêu, lý thuyết và ví dụ song ngữ. Bạn có thể đánh dấu bài, ghi nhận đã học hoặc mở bộ luyện và kiểm tra tương ứng. [Mở giáo trình](https://tronkishere.github.io/TOEIC-Mastery/#/learn) · [Xem bài 3.5 Quá khứ đơn](https://tronkishere.github.io/TOEIC-Mastery/#/learn/3.5)
+Duyệt giáo trình theo phần, chương và mã mục từ tài liệu Word. Dùng ô **Tìm bài học** để tra tên hoặc mã, chẳng hạn `3.5`. Trong mỗi bài, đọc mục tiêu, lý thuyết và ví dụ song ngữ. Bấm **Đánh dấu đã học** ở đầu bài hoặc **Hoàn thành bài học** ở cuối bài. Dấu ✓ xuất hiện trong cây giáo trình và số bài hoàn thành tăng ở Trang chủ và Thống kê. Bấm **Đã học xong** để bỏ trạng thái. Nút **Lưu dấu trang** dùng riêng để tìm lại bài. Ở mục điều hướng, **Hoàn thành cả mục** yêu cầu xác nhận trước khi cập nhật hàng loạt. [Mở giáo trình](https://tronkishere.github.io/TOEIC-Mastery/#/learn) · [Xem bài 3.5 Quá khứ đơn](https://tronkishere.github.io/TOEIC-Mastery/#/learn/3.5)
 
 <details>
 <summary>Ảnh danh mục giáo trình và bài Quá khứ đơn</summary>
@@ -54,7 +54,13 @@ Duyệt giáo trình theo phần, chương và mã mục từ tài liệu Word. 
 
 </details>
 
+![Trạng thái hoàn thành bài học và dấu trang độc lập](docs/screenshots/danh-dau-bai.png)
+
 ### Phân tích cấu trúc
+
+[Mở bộ 300 bài cấu trúc](https://tronkishere.github.io/TOEIC-Mastery/#/structure?mode=structure-practice&skill=structure-lab). Chọn **Dạng câu** để gán vai trò, xếp cụm theo vị trí hoặc sửa trật tự câu. Khi xếp cụm, bản xem trước thay đổi theo từng lựa chọn. Bài gán vai trò và xếp cụm chấm từng phần.
+
+![Bài tập gán vai trò cho các cụm trong câu](docs/screenshots/gan-vai-tro.png)
 
 Học cách nhận diện chủ ngữ, động từ, tân ngữ, bổ ngữ và trạng ngữ. Ở **Học cấu trúc**, chọn mẫu mệnh đề như `SVOA` rồi bấm từng cụm để xem vai trò và lời giải thích. Chuyển sang **Luyện cấu trúc** hoặc **Kiểm tra cấu trúc** để làm bài. [Mở Phân tích cấu trúc](https://tronkishere.github.io/TOEIC-Mastery/#/structure?mode=structure-study)
 
@@ -66,6 +72,8 @@ Học cách nhận diện chủ ngữ, động từ, tân ngữ, bổ ngữ và 
 </details>
 
 ### Luyện tập
+
+Bạn có thể lọc theo **Dạng câu**, **Độ khó ước tính** và **Chỉ lấy câu chưa gặp**. Mức độ dựa trên độ dài, số tài liệu và thao tác cần làm. Câu cùng bản ghi hoặc văn bản được giữ chung khi lọc. Bộ lọc câu mới loại các nhóm đã xuất hiện trong phiên trước trên thiết bị này.
 
 Mỗi câu trong 93 chuyên đề đều có bản dịch hoặc nghĩa của cụm từ, mẹo nhận biết và ví dụ đối chiếu. Khi trả lời sai, bạn có thể dùng **Mã lỗi** để tìm lại dạng cần ôn trong Sổ lỗi. Các bản dịch có hỗ trợ dịch máy được ghi **Bản dịch tham khảo**. Trong bài kiểm tra chuyên đề, lời giải chỉ hiện sau khi nộp bài.
 
@@ -111,7 +119,7 @@ Chọn **Kiểm tra chủ đề**, **Kiểm tra hỗn hợp** hoặc **Kiểm tr
 
 ### Luyện nghe
 
-Chọn Part 1–4 và chế độ luyện hoặc kiểm tra. Ở phần luyện, bạn có thể chỉnh tốc độ nghe và xem lời thoại khi đọc lời giải. Khi kiểm tra, mỗi bản ghi được mở một lần cho cả nhóm câu. Part 1 dùng lại 120 ảnh của 20 đề thi thử. Các bài nghe mới sử dụng giọng đọc tổng hợp. [Mở Luyện nghe](https://tronkishere.github.io/TOEIC-Mastery/#/skills/listening) · [Mở bộ 40K](https://tronkishere.github.io/TOEIC-Mastery/#/practice?skill=skill-40k&size=all)
+Chọn Part 1–4 và chế độ luyện hoặc kiểm tra. Ở phần luyện, bạn có thể chỉnh tốc độ nghe và xem lời thoại khi đọc lời giải. Khi kiểm tra, mỗi bản ghi được mở một lần cho cả nhóm câu. Part 1 có hai lựa chọn. [Bộ nghe hình độc lập](https://tronkishere.github.io/TOEIC-Mastery/#/skills/listening?skill=part-1-scenes) gồm 200 câu luyện và 100 câu kiểm tra với sơ đồ đồ vật, mỗi câu nghe bốn phương án. [Bộ ôn theo ảnh đề](https://tronkishere.github.io/TOEIC-Mastery/#/skills/listening?skill=part-1) tiếp tục dùng 120 ảnh từ đề thi thử. Các bài nghe mới sử dụng giọng đọc tổng hợp. [Mở Luyện nghe](https://tronkishere.github.io/TOEIC-Mastery/#/skills/listening) · [Mở bộ 40K](https://tronkishere.github.io/TOEIC-Mastery/#/practice?skill=skill-40k&size=all)
 
 <details>
 <summary>Ảnh chọn bộ Part 3 và trình phát trong phiên nghe</summary>
@@ -121,6 +129,8 @@ Chọn Part 1–4 và chế độ luyện hoặc kiểm tra. Ở phần luyện,
 ![Phiên luyện nghe với trình phát, tốc độ và các phương án trả lời](docs/screenshots/phien-luyen-nghe.png)
 
 </details>
+
+![Nghe bốn mô tả và chọn câu khớp với sơ đồ](docs/screenshots/nghe-hinh-doc-lap.png)
 
 ### Luyện đọc
 
@@ -137,6 +147,8 @@ Chọn Part 5, 6 hoặc 7 và chế độ luyện hay kiểm tra. Trong bài có
 
 ### Thi thử
 
+Cả 4.000 câu đều có bản dịch, phân tích lựa chọn, mã lỗi, mẹo và ví dụ đối chiếu sau khi nộp. Một số câu cùng dạng dùng chung ví dụ.
+
 Chọn một trong 20 đề rồi bấm **Kiểm tra tài nguyên**, **Phát mẫu âm lượng** và **Bắt đầu thi**. Mỗi đề có 100 câu Listening và 100 câu Reading. Audio Listening chạy liên tục. Nếu rời hoặc tải lại màn hình ở phần này, website đánh dấu phiên bị gián đoạn. Khi chuyển sang Reading, đồng hồ đếm 75 phút. Sau khi nộp, màn hình kết quả hiển thị số câu đúng theo từng phần. [Mở thư viện đề](https://tronkishere.github.io/TOEIC-Mastery/#/mocks) · [Chuẩn bị làm Đề 01](https://tronkishere.github.io/TOEIC-Mastery/#/mocks/mock-01/setup)
 
 <details>
@@ -152,7 +164,7 @@ Chọn một trong 20 đề rồi bấm **Kiểm tra tài nguyên**, **Phát m�
 
 ### Sổ lỗi
 
-Xem các câu từng trả lời sai và lỗi đã ghi nhận. Lọc **Đến hạn** hoặc **Sai từ 2 lần**, đọc lại giải thích, thêm ghi chú và mở bài luyện cùng chủ đề. Các mục ôn được lưu trên thiết bị. [Mở Sổ lỗi](https://tronkishere.github.io/TOEIC-Mastery/#/review)
+Xem các câu từng trả lời sai và lỗi đã ghi nhận. Lọc **Đến hạn** hoặc **Sai từ 2 lần**, đọc lại giải thích, thêm ghi chú và mở bài luyện cùng chủ đề. Bấm **Ôn bằng câu mới** để lấy một câu trong kho luyện cùng chuyên đề, ưu tiên cùng mã lỗi. Khi hết câu mới, dùng **Luyện cùng chủ đề**. Các lần ôn đúng giãn cách theo lịch 1, 3, 7, 14 và 30 ngày. Sai trở lại thì ôn sau một ngày. [Mở Sổ lỗi](https://tronkishere.github.io/TOEIC-Mastery/#/review)
 
 <details>
 <summary>Ảnh một lỗi đã ghi nhận trong phiên minh họa</summary>

@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { changeAttempt, clearProgress, createAttempt, db, evaluate, exportBackup, mergeBackup, parseBackup, remaining } from './storage';
+import { changeAttempt, clearProgress, createAttempt, db, evaluate, exportBackup, mergeBackup, parseBackup, recordLesson, remaining, setLessonCompletion } from './storage';
 import { activityWindow, localDay, summarizeLearning } from './learning-stats';
 import { studyVersion } from './content';
 import type { Answer, Question } from './content';
@@ -16,6 +16,29 @@ const key: Answer = { answerId: 'B', rationale: { A: 'Sau mốc.', B: 'Đúng m�
 beforeEach(async () => { vi.restoreAllMocks(); await clearProgress(); });
 
 describe('IndexedDB session transactions', () => {
+  it('keeps bookmarks and lesson completion independent across visits and chapter updates', async () => {
+    await recordLesson('lesson-one', { bookmarked: true });
+    await setLessonCompletion(['lesson-one', 'lesson-two'], true);
+    await recordLesson('lesson-one');
+    expect(await db.lessons.get('lesson-one')).toMatchObject({ completed: true, bookmarked: true });
+    await setLessonCompletion(['lesson-one'], false);
+    expect(await db.lessons.get('lesson-one')).toMatchObject({ completed: false, bookmarked: true });
+    expect(await db.lessons.get('lesson-two')).toMatchObject({ completed: true, bookmarked: false });
+  });
+
+  it('schedules a fresh review from its first grade only', async () => {
+    const start = { version: 'authoring-test', draft: true, questions: [question], stimuli: {}, minutes: 0 };
+    let a = await createAttempt({ ...start, mode: 'practice' });
+    a = await changeAttempt(a.id, 0, { type: 'select', questionId: question.id, optionId: 'A' });
+    await changeAttempt(a.id, a.sequence, { type: 'check', questionId: question.id, answer: key });
+    const source = (await db.reviews.toArray())[0];
+    const next = { ...question, id: 'another', family: 'another' };
+    let b = await createAttempt({ ...start, mode: 'review', reviewId: source.id, questions: [next] });
+    b = await changeAttempt(b.id, 0, { type: 'select', questionId: next.id, optionId: 'B' });
+    b = await changeAttempt(b.id, b.sequence, { type: 'check', questionId: next.id, answer: key });
+    await changeAttempt(b.id, b.sequence, { type: 'check', questionId: next.id, answer: key });
+    expect(await db.reviews.get(source.id)).toMatchObject({ step: 1, dueAt: b.updatedAt + 3 * 86400000 });
+  });
   it('saves the first grade, records retries separately, and submits idempotently', async () => {
     let attempt = await createAttempt({ version: 'authoring-test', draft: true, mode: 'practice', questions: [question], stimuli: {}, minutes: 0 });
     attempt = await changeAttempt(attempt.id, attempt.sequence, { type: 'select', questionId: question.id, optionId: 'A' });

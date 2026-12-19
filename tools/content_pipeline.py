@@ -780,6 +780,12 @@ def study_mock_files(root, mocks):
                        or len(q["options"]) != (3 if q["part"] == 2 else 4)
                        or answers[q["id"]]["answerId"] not in {o["id"] for o in q["options"]} for q in questions)):
             raise ValueError(f"Invalid study mock questions or answers: {ident}")
+        for q in questions:
+            answer = answers[q["id"]]
+            if (any(not answer.get(field, "").strip() for field in
+                    ("sentenceTranslationVi", "errorCode", "recognitionTipVi", "contrastVi", "ruleVi", "correctReasonVi"))
+                    or any(not answer.get("rationale", {}).get(o["id"], "").strip() for o in q["options"])):
+                raise ValueError(f"Incomplete explanation for {q['id']}")
         cues = exam["cues"]
         if ([cue["questionId"] for cue in cues] != ids[:100]
                 or any(not 0 <= cue["startMs"] < cue["endMs"] <= exam["listeningMs"] for cue in cues)
@@ -836,14 +842,19 @@ def audit_dist():
             if question_path not in study_files:
                 raise ValueError(f"Missing study question pack: {skill_id}")
             question_pack = read(study_root / question_path)
-            if skill_id in study_manifest.get("topicIds", []):
+            if skill_id in study_manifest.get("topicIds", []) or skill_id in ("structure-lab", "part-1-scenes"):
                 answers = read(study_root / f"answers/{skill_id}.json")
                 ids = {q["id"] for q in question_pack["questions"]}
                 fields = ("sentenceTranslationVi", "errorCode", "recognitionTipVi", "contrastVi")
-                if (len(ids) != 300 or ids != answers.keys() or
+                pools = [q["pool"] for q in question_pack["questions"]]
+                if (len(ids) != 300 or ids != answers.keys() or len(pools) != 300
+                        or pools.count("practice") != 200 or pools.count("topic-test") != 100 or
                         any(not a.get(field, "").strip() for a in answers.values() for field in fields)):
                     raise ValueError(f"Incomplete study explanations: {skill_id}")
             for stimulus in question_pack["stimuli"].values():
+                if skill_id == "part-1-scenes" and (len(set(stimulus.get("objects", []))) != 6 or
+                        stimulus.get("visual") or not stimulus.get("audio")):
+                    raise ValueError(f"Invalid independent diagram: {stimulus['id']}")
                 audio = stimulus.get("audio")
                 if not audio:
                     continue
