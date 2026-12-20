@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ChartColumn, ChartLine } from 'lucide-react';
 import { type activityWindow, dailyGoal } from '../learning-stats';
+import { useReveal } from './motion';
 import { card } from './ui';
 
 type Days = ReturnType<typeof activityWindow>['days'];
@@ -10,13 +11,14 @@ export function ActivityChart({ days, onPeriodChange, showTrend }: {
 }) {
   const [selectedDay, setSelectedDay] = useState<number>();
   const [trend, setTrend] = useState(false);
+  const { ref, reveal } = useReveal<HTMLElement>();
   const period = days.length;
   const today = days[period - 1];
   const selected = days.find(d => d.day === selectedDay) ?? today;
   const peak = Math.max(dailyGoal, ...days.map(d => d.total));
   const total = days.reduce((sum, d) => sum + d.total, 0);
   const correct = days.reduce((sum, d) => sum + d.correct, 0);
-  return <section className={`${card} flex min-w-0 flex-col justify-between p-5`} aria-labelledby="activity">
+  return <section ref={ref} className={`${reveal} ${card} flex min-w-0 flex-col justify-between p-5`} aria-labelledby="activity">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h2 id="activity" className="text-lg font-bold">Nhịp học của bạn</h2>
       <div className="flex rounded-lg bg-canvas p-1">
@@ -36,13 +38,13 @@ export function ActivityChart({ days, onPeriodChange, showTrend }: {
       <span className="flex items-center gap-1.5"><i className="size-2.5 rounded-sm bg-brand" />{correct} đúng</span>
       <span className="flex items-center gap-1.5"><i className="size-2.5 rounded-sm bg-orange-400" />{total - correct} sai</span>
     </div>
-    <div className={`relative mt-4 flex ${trend ? 'ml-9' : ''}`}>
+    <div key={`${period}-${trend}`} className={`relative mt-4 flex ${trend ? 'ml-9' : ''}`}>
       <div aria-hidden="true" className="absolute inset-x-0 top-0 flex h-32 flex-col justify-between">
         {(trend ? [100,75,50,25,0] : [0,1,2,3]).map(i => <div key={i} className="relative border-t border-dashed border-line">
           {trend && <span className="absolute -left-10 -translate-y-1/2 text-xs text-muted">{i}%</span>}
         </div>)}
       </div>
-      {trend && <svg aria-hidden="true" className="absolute inset-x-0 top-0 h-32 w-full text-brand" viewBox={`0 0 ${period} 100`} preserveAspectRatio="none">
+      {trend && <svg aria-hidden="true" className="trace absolute inset-x-0 top-0 h-32 w-full text-brand" viewBox={`0 0 ${period} 100`} preserveAspectRatio="none">
         {days.map(({day, correct, total}, i) => {
           const prev = days[i - 1];
           return total && prev?.total ? <line key={day} x1={i - 0.5} x2={i + 0.5}
@@ -50,17 +52,17 @@ export function ActivityChart({ days, onPeriodChange, showTrend }: {
             stroke="currentColor" strokeWidth="2.5" vectorEffect="non-scaling-stroke" /> : null;
         })}
       </svg>}
-      {days.map(({day, correct, total}) => {
+      {days.map(({day, correct, total}, i) => {
         const date = new Date(day);
         const label = period === 7 ? ['CN','T2','T3','T4','T5','T6','T7'][date.getDay()] : date.getDate();
         return <button key={day} onClick={() => setSelectedDay(day)} aria-pressed={day === selected.day}
           aria-label={`${date.toLocaleDateString('vi-VN')}, đúng ${correct} trên ${total} câu`}
           className="relative flex min-w-0 flex-1 flex-col items-center gap-2 rounded-md hover:bg-brand/5">
           {trend ? <span className="relative h-32 w-full">
-            {total > 0 && <span style={{ bottom: `${100 * correct / total}%` }}
-              className={`absolute left-1/2 size-3 -translate-x-1/2 translate-y-1/2 rounded-full border-2 border-panel bg-brand ${day === selected.day ? 'ring-2 ring-brand' : ''}`} />}
+            {total > 0 && <span style={{ bottom: `${100 * correct / total}%`, animationDelay: `${i * 700 / period}ms` }}
+              className={`arrive absolute left-1/2 size-3 -translate-x-1/2 translate-y-1/2 rounded-full border-2 border-panel bg-brand ${day === selected.day ? 'ring-2 ring-brand' : ''}`} />}
           </span> : <span className="flex h-32 w-3/5 max-w-10 flex-col justify-end">
-            <span style={{ height: `${100 * total / peak}%` }} className="flex min-h-1 flex-col justify-end overflow-hidden rounded-t-md bg-line">
+            <span style={{ height: `${100 * total / peak}%`, animationDelay: `${i * 24}ms` }} className="activity-bar flex min-h-1 flex-col justify-end overflow-hidden rounded-t-md bg-line">
               <span style={{ height: `${100 * (total - correct) / (total || 1)}%` }} className="bg-orange-400" />
               <span style={{ height: `${100 * correct / (total || 1)}%` }} className="bg-brand" />
             </span>

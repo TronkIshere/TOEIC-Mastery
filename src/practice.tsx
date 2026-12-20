@@ -2,12 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ArrowLeft, ArrowRight, Flag, Timer } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Flag, Timer } from 'lucide-react';
 import { assetUrl, authoring, chapterScope, loadAnswers, loadExamAnswers, loadQuestions, validateAnswer } from './content';
 import type { Answer, Catalog, Node, Question, Skill, Stimulus } from './content';
 import { changeAttempt, createAttempt, db, evaluate, exposedFamilies, hasResponse, isAnswered, isTest, remaining } from './storage';
 import type { Attempt, Grade, Mode } from './storage';
 import { listeningSessions } from './listening';
+import { ScoreMedal } from './common/motion';
 import { submittedQuestions } from './learning-stats';
 import { StructureStudy } from './structure-study';
 import { challenge, questionType, types } from './study-filters';
@@ -290,11 +291,12 @@ function QuestionVisual({ stimulus, source, photoLabel }: { stimulus?: Stimulus;
     alt={photoLabel ?? stimulus.visualDescription ?? 'Đồ họa của nhóm câu'} /> : null;
 }
 
-export function Explanation({ q, grade }: { q: Question; grade: Grade }) {
+export function Explanation({ q, grade, feedback }: { q: Question; grade: Grade; feedback?: boolean }) {
   const selected = q.options.find(o => o.id === grade.selected);
   const answer = grade.answer;
-  return <section className={`${card} space-y-3 p-5`} aria-label="Lời giải">
+  return <section className={`${card} space-y-3 p-5 ${feedback ? 'arrive' : ''}`} aria-label="Lời giải">
     <h2 tabIndex={-1} className={`font-bold ${grade.correct ? 'text-good' : hasResponse(grade) ? 'text-bad' : 'text-ink'}`}>
+      {feedback && grade.correct && <Check className="tick mr-2 inline" size={20} aria-hidden="true" />}
       {grade.correct ? 'Đúng' : hasResponse(grade) ? 'Chưa đúng' : 'Bỏ trống'}
       {q.roleTask ? ` · ${Object.values(grade.spanResults ?? {}).filter(Boolean).length}/${q.roleTask.spans.length} cụm đúng` : ` · Đáp án ${answer.answerId}`}
     </h2>
@@ -382,6 +384,8 @@ function Player({ attempt }: { attempt: Attempt }) {
   const media = attempt.exam ? listeningSessions.get(attempt.id) : undefined;
   const minIndex = attempt.exam?.section === 'reading' ? 100 : 0;
   const maxIndex = listening ? 100 : count;
+  const [backward, setBackward] = useState(false);
+  const [feedback, setFeedback] = useState<number>();
   const [retry, setRetry] = useState<Grade>();
   const test = isTest(attempt.mode);
   const selected = attempt.selections[q.id];
@@ -393,7 +397,10 @@ function Player({ attempt }: { attempt: Attempt }) {
     setBusy(true);
     setError(undefined);
     try {
+      if (change.type === 'move') setBackward(change.index < attempt.index);
       const saved = await changeAttempt(attempt.id, attempt.sequence, change, clock.current());
+      if (change.type === 'check') setFeedback(saved.sequence);
+      else if (change.type === 'move' || change.type === 'select' || change.type === 'select-span') setFeedback(undefined);
       if (change.type === 'move' || change.type === 'select' || change.type === 'select-span') setRetry(undefined);
       if (change.type === 'check' && attempt.results[change.questionId]) {
         const current = attempt.selections[change.questionId] ?? null;
@@ -558,7 +565,8 @@ function Player({ attempt }: { attempt: Attempt }) {
             used={attempt.playedStimuli.includes(stimulus.id)} onPlay={() => act({ type: 'start-clip', stimulusId: stimulus.id })} />}
           <QuestionVisual stimulus={stimulus} source={stimulus?.visual ? media?.urls[stimulus.visual] : undefined}
             photoLabel={test && q.part === 1 ? `Ảnh cho câu ${attempt.index + 1}` : undefined} />
-          <fieldset disabled={guarded} className="min-w-0">
+          <fieldset key={q.id} disabled={guarded} className={`min-w-0 ${!test ? 'slide' : ''}`}
+            style={{ '--start': backward ? '-12px' : '12px' } as React.CSSProperties}>
             <legend className="mb-4 max-w-full break-words text-lg leading-relaxed font-semibold" lang={hideText || q.type === 'lexical-recall' ? 'vi' : 'en'}>
               {hideText ? `Câu ${attempt.index + 1}` : q.stem}
             </legend>
@@ -576,7 +584,7 @@ function Player({ attempt }: { attempt: Attempt }) {
               </select>
             </label>)}</div> : <div className="grid gap-2">
               {q.options.map(option => <label key={option.id}
-                className={`flex min-h-12 min-w-0 items-center gap-3 rounded-lg border px-3 py-2.5 ${selected === option.id ? 'border-brand bg-tint' : 'border-line hover:bg-canvas'}`}>
+                className={`answer flex min-h-12 min-w-0 items-center gap-3 rounded-lg border px-3 py-2.5 ${selected === option.id ? 'border-brand bg-tint' : 'border-line hover:bg-canvas'}`}>
                 <input type="radio" name={`option-${q.id}`} checked={selected === option.id}
                   onChange={() => void act({ type: 'select', questionId: q.id, optionId: option.id })}
                   className="size-4 shrink-0 accent-brand-solid" />
@@ -587,19 +595,22 @@ function Player({ attempt }: { attempt: Attempt }) {
           </fieldset>
           <div className="mt-4 flex flex-wrap gap-2">
             {!test && <button className={primary} disabled={guarded || !answered} onClick={() => void check()}>{attempt.results[q.id] ? 'Thử lại' : 'Kiểm tra'}</button>}
-            <button className={secondary} disabled={guarded} aria-pressed={attempt.flags.includes(q.id)} onClick={() => void act({ type: 'flag', questionId: q.id })}>
-              <Flag size={16} aria-hidden="true" /> Đánh dấu
+            <button className={`flag ${secondary}`} disabled={guarded} aria-pressed={attempt.flags.includes(q.id)} onClick={() => void act({ type: 'flag', questionId: q.id })}>
+              <Flag size={16} aria-hidden="true" fill={attempt.flags.includes(q.id) ? 'currentColor' : 'none'} /> Đánh dấu
             </button>
           </div>
         </section>
-        {evaluation && <Explanation q={q} grade={evaluation} />}
+        {evaluation && <div key={feedback ?? q.id}
+          className={feedback && !evaluation.correct ? 'wrong rounded-xl ring-1 ring-bad' : ''}>
+          <Explanation q={q} grade={evaluation} feedback={!!feedback} />
+        </div>}
       </div>
     </div>
     <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
       <button className={secondary} disabled={guarded || attempt.index === minIndex} onClick={() => void act({ type: 'move', index: attempt.index - 1 })}><ArrowLeft size={16} aria-hidden="true" />Câu trước</button>
       <button className={secondary} disabled={guarded || attempt.index + 1 === maxIndex} onClick={() => void act({ type: 'move', index: attempt.index + 1 })}>Câu tiếp<ArrowRight size={16} aria-hidden="true" /></button>
     </div>
-    <section className={`${card} mt-4 p-4`} aria-label="Phiếu trả lời">
+    <section className={`sheet ${card} mt-4 p-4`} aria-label="Phiếu trả lời">
       <h2 className="mb-3 font-semibold">Phiếu trả lời</h2>
       <div className="flex flex-wrap gap-2">{attempt.questions.slice(minIndex, maxIndex).map((item, offset) => {
         const i = offset + minIndex;
@@ -630,6 +641,23 @@ export function Session() {
   return <Player key={attempt.id} attempt={attempt} />;
 }
 
+function ResultMedal({ attempt, correct }: { attempt: Attempt; correct: number }) {
+  const record = useLiveQuery(async () => {
+    if (!attempt.submittedAt || attempt.draft || attempt.integrityWarning || !correct) return false;
+    const signature = (a: Attempt) => a.questions.map(q => q.skill).sort().join('|');
+    const skills = signature(attempt);
+    let best = -1;
+    await db.attempts.where('submittedAt').below(attempt.submittedAt).each(other => {
+      if (other.status !== 'completed' || other.draft || other.integrityWarning || other.version !== attempt.version ||
+          other.mode !== attempt.mode || other.exam?.id !== attempt.exam?.id ||
+          other.questions.length !== attempt.questions.length || signature(other) !== skills) return;
+      best = Math.max(best, Object.values(other.results).filter(r => r.correct).length);
+    });
+    return best >= 0 && correct > best;
+  }, [attempt.id, correct]);
+  return <div className="mb-3"><ScoreMedal correct={correct} total={attempt.questions.length} record={record} /></div>;
+}
+
 export function Results() {
   const { attemptId } = useParams();
   const [search] = useSearchParams();
@@ -645,6 +673,7 @@ export function Results() {
   return <>
     <PageHeader title="Kết quả buổi học" description={attempt.draft ? 'Kết quả bản nháp chỉ dùng trong biên tập.' : 'Điểm thô của phiên.'} />
     {attempt.integrityWarning && <p role="status" className="mb-3 font-semibold text-warn">Phát hiện thay đổi đồng hồ trong phiên.</p>}
+    <ResultMedal attempt={attempt} correct={correct} />
     <div className={`${card} mb-5 grid gap-3 p-5 sm:grid-cols-3`}>
       <p><strong className="block text-2xl">{correct}/{all.length}</strong> Đúng</p>
       <p><strong className="block text-2xl">{all.length - correct - unanswered}</strong> Sai</p>

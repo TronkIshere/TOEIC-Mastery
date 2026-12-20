@@ -31,6 +31,8 @@ English 900 Study Lab là website tự học TOEIC Listening & Reading bằng ti
 - **Nhịp học của bạn** cho phép đổi giữa 7 và 14 ngày. Chọn một cột để xem số câu đúng, tổng số câu và tỉ lệ đúng của ngày đó. Màu xanh biểu thị câu đúng, màu cam biểu thị câu sai. Biểu đồ tính các lượt làm chuyên đề có câu trả lời, bỏ qua câu để trống và phiên thi thử.
 - **Ưu tiên ôn lại** đưa bạn đến các câu đã tới hạn ôn trong sổ lỗi. Tỉ lệ đúng lần đầu hiển thị sau khi có ít nhất 20 câu khác nhau.
 - **Tiến độ nội dung** hiển thị hai vòng tròn và sáu thanh ngang. Tỷ lệ có ba chữ số thập phân để bạn thấy cả thay đổi nhỏ. Chọn **Cách tính tiến độ** để xem quy tắc ngay trên trang.
+- **Tiến bộ từ lần xem trước** xuất hiện khi bạn trở lại Trang chủ trong cùng phiên mở web và có thêm câu đã nộp, từ đã thuộc hoặc bài đã học. Tải lại trang sẽ bắt đầu lượt so sánh mới. Lịch sử học vẫn được giữ trên thiết bị.
+- **Huy hiệu học tập** gồm tám mốc. Hai huy hiệu chuỗi dùng kỷ lục ngày học và số câu đúng liên tiếp ở lần trả lời đầu tiên của mỗi câu tự học. Các huy hiệu còn lại dựa trên số bài, số câu, số từ, số chương, số đề đã làm đủ câu và tiến độ toàn web hiện tại.
 - **Tiến độ từng chương** hiển thị số bài đã học, chưa học và tỷ lệ hoàn thành của 85 chương. Tìm tên chương không dấu, lọc theo phần hoặc trạng thái, rồi chọn **Học tiếp** để mở bài đầu tiên chưa đánh dấu. Chọn **Xem tất cả 85 chương** để xem toàn bộ danh sách.
 - **Toàn bộ website** gồm 35.751 mục. Mỗi bài đã học xong, thẻ từ đã thuộc hoặc câu đã trả lời và nộp tính một mục. Kho hiện có 364 bài học, 2.877 thẻ từ, 18.600 câu luyện, 9.300 câu kiểm tra, 610 câu bổ sung và 4.000 câu thi thử. Câu bỏ trống không tính. Làm lại cùng câu chỉ tính một lần.
 - **Câu chuyên đề** theo dõi riêng 27.900 câu luyện và kiểm tra của 93 chuyên đề. Một chuyên đề hoàn thành khi đã trả lời và nộp đủ 200 câu luyện và 100 câu kiểm tra. Câu đầu tiên tương ứng 0,004% chuyên đề và 0,003% toàn web.
@@ -101,6 +103,8 @@ Chọn chuyên đề và số câu, hoặc chọn **Toàn bộ** để làm tr�
 
 </details>
 
+Khi luyện, chọn **Kiểm tra** để xem phản hồi và lời giải. Sau khi nộp, vòng điểm hiển thị tỉ lệ đúng. **Kỷ lục mới** so với các lượt đã nộp trước đó có cùng chế độ, số câu và cơ cấu chuyên đề trong cùng phiên bản nội dung. Với thi thử, chỉ so sánh các lần làm cùng đề.
+
 ### Kiểm tra
 
 Chọn **Kiểm tra chủ đề**, **Kiểm tra hỗn hợp** hoặc **Kiểm tra theo Part**. Kiểm tra chủ đề dùng kho câu riêng với phần luyện. Chọn số câu và thời gian nếu cần, sau đó làm bài và bấm **Nộp bài** để xem kết quả cùng đáp án. Bạn có thể làm lại bài tự kiểm tra và xem kết quả của từng lượt. [Mở Kiểm tra](https://tronkishere.github.io/TOEIC-Mastery/#/tests) · [Làm toàn bộ 100 câu Quá khứ đơn](https://tronkishere.github.io/TOEIC-Mastery/#/tests?skill=tense-past-simple&size=all)
@@ -118,6 +122,7 @@ Chọn **Kiểm tra chủ đề**, **Kiểm tra hỗn hợp** hoặc **Kiểm tr
 
 - Bấm **loa** trên thẻ để nghe hoặc dừng. Mặc định dùng bản ghi Mỹ được tổng hợp sẵn. Có thể chọn giọng TTS Mỹ hoặc Anh trên thiết bị và chỉnh tốc độ từ 0,75× đến 1,25×. Nếu máy thiếu giọng tương ứng, trang dùng bản ghi Mỹ.
 - IPA Mỹ được tạo tự động để tham khảo. Khi nội dung đọc khác tiêu đề, thẻ hiển thị rõ phần tiếng Anh tương ứng với IPA. Với tiền tố, hậu tố và gốc từ, bạn sẽ nghe một từ minh họa.
+- Chọn **Lật thẻ** để tự nhớ nghĩa. Chạm vào thẻ để xem nghĩa và ví dụ, vuốt trái hoặc phải hoặc dùng hai nút mũi tên để đổi thẻ. Bộ lọc, nút nghe và dấu **Đã thuộc** dùng chung với danh sách. Chọn **Về danh sách** để trở lại.
 - Nghĩa tiếng Việt hiện ngay dưới mỗi từ. Bấm vào từ để xem ví dụ và bài gốc. Thẻ có dữ liệu đối chiếu từ Word sẽ hiện họ từ hoặc các cụm liên quan. Chọn một cụm để tra trong toàn kho.
 - Tích **Đã thuộc** trên thẻ hoặc chọn **Đã nhớ** để đưa từ vào danh sách kiểm tra và cập nhật lịch ôn. Bỏ tích hoặc chọn **Cần ôn** để đưa từ ra khỏi danh sách. Để xem mọi từ đã đánh dấu, bật **Tìm trong toàn kho** và chọn **Mức độ ghi nhớ → Đã thuộc**.
 - **Chưa thuộc** gồm cả thẻ chưa học và thẻ cần ôn. Thanh tiến độ phía trên các thẻ luôn tính cả chủ đề đang chọn, kể cả khi tìm kiếm hoặc lọc. Bật **Tìm trong toàn kho** để xem tiến độ trên 2.877 thẻ.
@@ -128,6 +133,8 @@ Chọn **Kiểm tra chủ đề**, **Kiểm tra hỗn hợp** hoặc **Kiểm tr
 <summary>Ảnh thẻ từ vựng và bài kiểm tra từ đã thuộc</summary>
 
 ![Thẻ applicant với nút nghe, IPA, cụm từ liên quan, họ từ và bộ lọc](docs/screenshots/tu-vung.png)
+
+![Chế độ lật thẻ và nút nghe phát âm](docs/screenshots/lat-the.png)
 
 ![Chọn nghĩa tiếng Việt trong bài kiểm tra trộn từ đã thuộc](docs/screenshots/kiem-tra-tu-vung.png)
 
@@ -225,6 +232,8 @@ Xem tên giáo trình gốc, phạm vi nội dung công khai, hướng dẫn t�
 </details>
 
 ### Cài đặt
+
+Tắt **Hiệu ứng chuyển động** nếu muốn xem kết quả ngay. Website cũng tự tắt các hiệu ứng khi thiết bị yêu cầu giảm chuyển động hoặc khi đang làm đề thi thử. Chế độ lật thẻ vẫn dùng được.
 
 Đổi giao diện sáng hoặc tối, cỡ chữ và kiểu chữ. Dùng **Xuất bản sao lưu** để tải dữ liệu học dưới dạng JSON. Trên trình duyệt khác, chọn tệp rồi bấm **Hợp nhất bản sao lưu**. Trang này cũng có tùy chọn kiểm tra dung lượng, xin lưu trữ lâu dài và xóa dữ liệu sau khi xác nhận. [Mở Cài đặt](https://tronkishere.github.io/TOEIC-Mastery/#/settings)
 

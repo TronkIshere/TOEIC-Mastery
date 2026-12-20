@@ -69,10 +69,13 @@ export function topicProgress(catalog: Pick<Catalog, 'topicIds' | 'version' | 's
   }]));
   const exams = new Map(catalog.mocks.filter(m => canTakeMock(m, catalog.status))
     .map(m => [m.id, { goal: m.candidateRecords, answered: new Set<string>() }]));
+  const finishedExams = new Set<string>();
   for (const a of attempts) {
     if (!a.exam || a.status !== 'completed' || a.draft || a.version !== catalog.version) continue;
     const exam = exams.get(a.exam.id);
     if (!exam) continue;
+    if (!a.integrityWarning && a.questions.length === exam.goal &&
+        a.questions.every(q => a.results[q.id] && hasResponse(a.results[q.id]))) finishedExams.add(a.exam.id);
     for (const q of a.questions) {
       if (a.results[q.id] && hasResponse(a.results[q.id])) exam.answered.add(q.id);
     }
@@ -104,13 +107,23 @@ export function topicProgress(catalog: Pick<Catalog, 'topicIds' | 'version' | 's
     examGoal += goal;
   }
   rows.sort((a, b) => order.get(a.id)! - order.get(b.id)!);
-  return { rows, practice, tests, practiceGoal, testGoal, complete, topics: rows.length, extra, extraGoal, mocks, examQuestions, examGoal };
+  return { rows, practice, tests, practiceGoal, testGoal, complete, topics: rows.length, extra, extraGoal, mocks, examQuestions, examGoal, finishedExams: finishedExams.size };
 }
 
 const tally = (): Tally => ({ correct: 0, total: 0 });
 export function localDay(at: number, offset = 0) {
   const day = new Date(at);
   return new Date(day.getFullYear(), day.getMonth(), day.getDate() + offset).getTime();
+}
+
+export function longestStreak(daily: ReadonlyMap<number, Tally>) {
+  let prior = 0, run = 0, best = 0;
+  for (const day of [...daily.keys()].sort((a, b) => a - b)) {
+    run = prior && localDay(prior, 1) === day ? run + 1 : 1;
+    best = Math.max(best, run);
+    prior = day;
+  }
+  return best;
 }
 
 export function activityWindow(daily: Map<number, Tally>, now: number, length: number) {
@@ -191,9 +204,11 @@ export function summarizeLearning(attempts: Attempt[], events: AnswerEvent[], ch
       }
     }
   }
+  const initialResults = [];
   for (const entries of outcomes.values()) {
     entries.sort((a, b) => a.at - b.at);
     const initial = entries[0];
+    initialResults.push(initial);
     const stats = skillStats(initial.skill);
     add(first, initial.correct);
     add(stats.first, initial.correct);
@@ -201,7 +216,12 @@ export function summarizeLearning(attempts: Attempt[], events: AnswerEvent[], ch
     if (entries.length > 1 && !entries.at(-1)?.correct && !entries.at(-2)?.correct) stats.repeatedErrors++;
   }
 
-  return { first, daily, skills: [...skills.entries()].map(([id, stats]) => {
+  let run = 0, bestRun = 0;
+  for (const result of initialResults.sort((a, b) => a.at - b.at)) {
+    run = result.correct ? run + 1 : 0;
+    bestRun = Math.max(bestRun, run);
+  }
+  return { first, daily, bestRun, skills: [...skills.entries()].map(([id, stats]) => {
     const { first, unseen, families, repeatedErrors } = stats;
     const enough = first.total >= 20 && families.size >= 3 && unseen.total >= 10;
     return { id, first, unseen, families: families.size, status: !enough ? 'Chưa đủ mẫu'

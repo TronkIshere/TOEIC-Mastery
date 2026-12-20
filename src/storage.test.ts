@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { changeAttempt, clearProgress, createAttempt, db, evaluate, exportBackup, isMastered, mergeBackup,
   parseBackup, recordLesson, recordLexeme, remaining, saveVocabularyQuiz, setLessonCompletion, vocabularyProgress } from './storage';
-import { activityWindow, curriculumProgress, localDay, progressPercent, summarizeLearning, topicProgress } from './learning-stats';
+import { activityWindow, curriculumProgress, localDay, longestStreak, progressPercent, summarizeLearning, topicProgress } from './learning-stats';
 import { makeQuiz } from './vocabulary-quiz';
 import { studyVersion } from './content';
 import type { Answer, Node, Question } from './content';
@@ -49,6 +49,9 @@ describe('IndexedDB session transactions', () => {
     const exam = { ...all, exam: { id: 'mock-01', section: 'reading' as const, sectionStartedAt: 1 } };
     expect(topicProgress(catalog, [completed, completed, exam, exam, { ...all, draft: true }, { ...all, version: 'old' },
       { ...all, status: 'active' }])).toMatchObject({ practice: 1, tests: 1, complete: 0, mocks: 1, examQuestions: 3, examGoal: 200 });
+    const short = { ...catalog, mocks: [{ ...catalog.mocks[0], candidateRecords: 3 }] };
+    expect(topicProgress(short, [exam, exam]).finishedExams).toBe(1);
+    expect(topicProgress(short, [{ ...exam, results: completed.results }, { ...exam, integrityWarning: true }]).finishedExams).toBe(0);
     expect(topicProgress(catalog, [completed, all])).toMatchObject({ practice: 2, tests: 1, complete: 1 });
     expect(topicProgress(catalog, [completed, completed, exam]).rows).toEqual([
       { id: 'part-5', title: 'Part 5', practice: 1, practiceGoal: 2, tests: 1, testGoal: 1, left: 1 },
@@ -57,6 +60,12 @@ describe('IndexedDB session transactions', () => {
     expect(topicProgress({ ...catalog, topicIds: [] }, [completed, completed, exam])).toMatchObject({
       practice: 0, tests: 0, extra: 2, extraGoal: 3, examQuestions: 3, topics: 0, rows: [],
     });
+  });
+
+  it('keeps the longest calendar streak across breaks and unordered days', () => {
+    const days = [4, 1, 2, 0, 5].map(offset => localDay(new Date(2026, 2, 7).getTime(), offset));
+    expect(longestStreak(new Map(days.map(day => [day, { total: 1, correct: 0 }])))).toBe(3);
+    expect(longestStreak(new Map())).toBe(0);
   });
 
   it('shows the first and last increments of large progress totals in Vietnamese', () => {
@@ -187,6 +196,9 @@ describe('IndexedDB session transactions', () => {
       results: Object.fromEntries(holdout.questions.map((q, n) => [q.id, n < 10 ? correct(q) : evaluate(q, key, null)])) };
     const draft = { ...independent, id: crypto.randomUUID(), draft: true, createdAt: 1 };
     const stats = summarizeLearning([first, independent, draft], []);
+    expect(stats.bestRun).toBe(20);
+    const missed = { ...first, results: { ...first.results, 'question-4': evaluate(first.questions[4], key, 'A') } };
+    expect(summarizeLearning([missed, independent], []).bestRun).toBe(15);
     expect(stats.first).toEqual({ correct: 20, total: 20 });
     expect([...stats.daily.values()]).toEqual([{ correct: 20, total: 20 }]);
     const tomorrow = localDay(40, 1);

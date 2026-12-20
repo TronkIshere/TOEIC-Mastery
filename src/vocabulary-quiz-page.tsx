@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
+import { ScoreMedal } from './common/motion';
 import { Shuffle } from 'lucide-react';
 import { loadVocab } from './content';
 import type { Catalog, Sense } from './content';
@@ -16,6 +17,11 @@ export default function VocabularyQuiz({ catalog }: { catalog: Catalog }) {
   const [items, setItems] = useState<QuizItem[]>([]);
   const [limit, setLimit] = useState(10);
   const [index, setIndex] = useState(0);
+  const [backward, setBackward] = useState(false);
+  function move(delta: number) {
+    setBackward(delta < 0);
+    setIndex(index + delta);
+  }
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [finished, setFinished] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -58,6 +64,7 @@ export default function VocabularyQuiz({ catalog }: { catalog: Catalog }) {
     {bank.error ? <ErrorNotice error={bank.error} retry={bank.retry} /> : !bank.value || !states
       ? <p role="status">Đang tải từ đã thuộc…</p>
       : finished ? <>
+        <div className="mb-3"><ScoreMedal correct={items.length - wrong.length} total={items.length} /></div>
         <section className={`${card} grid gap-4 p-5`}>
           <h2 className="text-xl font-bold" role="status">Đúng {items.length - wrong.length}/{items.length} câu</h2>
           <p>{wrong.length ? 'Xem lại những từ trả lời sai bên dưới. Chọn Cần ôn để bỏ dấu đã thuộc.' : 'Bạn đã trả lời đúng tất cả các từ trong lượt này.'}</p>
@@ -77,14 +84,15 @@ export default function VocabularyQuiz({ catalog }: { catalog: Catalog }) {
         </article>)}
       </> : current ? <section className={`${card} grid gap-5 p-5`}>
         <div className="text-sm text-muted" aria-live="polite">Câu {index + 1} / {items.length}</div>
-        <fieldset key={current.word.id} disabled={saving}>
+        <fieldset key={current.word.id} disabled={saving} className="slide min-w-0"
+          style={{ '--start': backward ? '-12px' : '12px' } as React.CSSProperties}>
           <legend className="mb-4 w-full">
             <span className="block text-sm text-muted">Chọn nghĩa tiếng Việt</span>
             <span lang="en" className="block text-2xl font-bold text-brand">{vocabularyTerm(current.word)}</span>
             {current.word.partOfSpeech && <span className="text-sm text-muted">{current.word.partOfSpeech}</span>}
           </legend>
           {current.choices.map(choice => <label key={choice}
-            className="mb-2 flex cursor-pointer items-center gap-3 rounded-lg border border-line px-4 py-3 hover:border-brand has-checked:border-brand has-checked:bg-tint">
+            className="answer mb-2 flex cursor-pointer items-center gap-3 rounded-lg border border-line px-4 py-3 hover:border-brand has-checked:border-brand has-checked:bg-tint">
             <input type="radio" name="meaning" className="size-4 shrink-0 accent-brand-solid"
               checked={answers[current.word.id] === choice}
               onChange={() => setAnswers({ ...answers, [current.word.id]: choice })} />
@@ -92,9 +100,9 @@ export default function VocabularyQuiz({ catalog }: { catalog: Catalog }) {
           </label>)}
         </fieldset>
         <div className="flex justify-between gap-2">
-          <button className={secondary} disabled={!index || saving} onClick={() => setIndex(index - 1)}>Câu trước</button>
+          <button className={secondary} disabled={!index || saving} onClick={() => move(-1)}>Câu trước</button>
           <button className={primary} disabled={!answers[current.word.id] || saving}
-            onClick={() => index + 1 === items.length ? void submit() : setIndex(index + 1)}>
+            onClick={() => index + 1 === items.length ? void submit() : move(1)}>
             {index + 1 === items.length ? 'Nộp bài' : 'Câu tiếp'}
           </button>
         </div>

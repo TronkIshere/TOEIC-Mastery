@@ -6,7 +6,7 @@ export function ProgressBar({ value, total, color, compact = false }: {
 }) {
   const width = total ? Math.min(100, 100 * value / total) : 0;
   return <span aria-hidden="true" className={`block overflow-hidden rounded-full bg-line ${compact ? 'my-1.5 h-1.5' : 'mt-2 h-2'}`}>
-    <span className={`block h-full rounded-full ${color}`} style={{ width: `${width}%`, minWidth: width ? 2 : 0 }} />
+    <span className={`meter-fill block h-full rounded-full ${color}`} style={{ width: `${width}%`, minWidth: width ? 2 : 0 }} />
   </span>;
 }
 

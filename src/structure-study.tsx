@@ -55,8 +55,8 @@ export function StructureStudy({ guideId, initialPattern }: { guideId?: string; 
     </label>
     <p className="mt-4 text-sm text-muted">Mở từng cụm để xem vai trò của nó trong câu.</p>
     <div className="my-3 flex flex-wrap items-start gap-2" key={pattern.id}>
-      {pattern.spans.map(([text, role, analysis]) =>
-        <details className="max-w-full rounded-lg bg-tint p-2" key={text}>
+      {pattern.spans.map(([text, role, analysis], i) =>
+        <details className="arrive unfold max-w-full rounded-lg bg-tint p-2" style={{ animationDelay: `${70 * i}ms` }} key={text}>
           <summary lang="en" className="min-h-8 font-semibold">{text}</summary>
           <div className="max-w-xs space-y-1 px-1 pb-1 text-sm"><p className="font-semibold">{role}</p><p>{analysis}</p></div>
         </details>)}

@@ -153,6 +153,59 @@ test('public vocabulary numbers the Word topics from one', async ({ page }) => {
   await expect(entry.getByText('ứng viên', { exact: true })).toBeVisible();
 });
 
+test('flips a filtered vocabulary card and reports the new word on the dashboard', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./#/');
+  const awards = page.getByRole('region', { name: 'Huy hiệu học tập' });
+  await expect(awards.getByRole('listitem')).toHaveCount(8);
+  await page.goto('./#/vocabulary');
+  await page.getByRole('button', { name: 'Lật thẻ', exact: true }).click();
+  const deck = page.getByRole('region', { name: 'Lật thẻ từ vựng' });
+  await deck.getByRole('button', { name: 'Thẻ tiếp' }).click();
+  await expect(deck).toContainText('Thẻ 2 / 40');
+  await page.getByLabel('Tìm từ hoặc nghĩa trong chủ đề').fill('applicant');
+  await expect(deck).toContainText('Thẻ 1 /');
+  const face = deck.getByRole('button', { name: /Lật xem nghĩa/ });
+  await expect(face).toHaveAccessibleName(/applicant/);
+  await face.click();
+  await expect(deck.getByRole('button', { name: /Lật về mặt trước/ })).toHaveAccessibleName(/ứng viên/);
+  await deck.getByRole('button', { name: 'Đã thuộc', exact: true }).click();
+  await expect(deck.getByRole('button', { name: 'Bỏ dấu đã thuộc' })).toBeVisible();
+  await page.getByRole('button', { name: 'Về danh sách' }).click();
+  await expect(page.getByLabel('Đã thuộc applicant', { exact: true })).toBeChecked();
+  await page.goto('./#/');
+  await expect(page.getByText('Tiến bộ từ lần xem trước').locator('..')).toContainText('Từ vựng đã thuộc · 0 → 1');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.goto('./#/learn/3.1');
+  await page.getByRole('button', { name: 'Đánh dấu đã học' }).click();
+  await expect(page.getByRole('button', { name: 'Đã học xong' })).toBeVisible();
+  await page.goto('./#/');
+  await expect(awards.getByRole('listitem').first()).toContainText('Đã đạt');
+  await expect(page.getByText('Tiến bộ từ lần xem trước').locator('..')).not.toContainText('Từ vựng đã thuộc');
+});
+
+test('respects reduced motion and the saved display setting without disabling card flips', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('./#/vocabulary');
+  await page.getByRole('button', { name: 'Lật thẻ', exact: true }).click();
+  const inner = page.locator('.flip-inner');
+  await expect(inner).toHaveCSS('transition-duration', '0.36s');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(inner).toHaveCSS('transition-duration', '0s');
+  await page.getByRole('button', { name: /Lật xem nghĩa/ }).click();
+  await expect(page.getByRole('button', { name: /Lật về mặt trước/ })).toBeVisible();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('./#/settings');
+  const motion = page.getByRole('checkbox', { name: /Hiệu ứng chuyển động/ });
+  await motion.click();
+  await expect(motion).not.toBeChecked();
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'off');
+  await page.reload();
+  await expect(page.getByRole('checkbox', { name: /Hiệu ứng chuyển động/ })).not.toBeChecked();
+  await page.goto('./#/');
+  await expect(page.locator('.activity-bar').first()).toHaveCSS('animation-name', 'none');
+});
+
 test('tracks each vocabulary deck and opens its mastered and remaining cards on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./#/');
@@ -215,6 +268,7 @@ test('marks words, quizzes only marked cards and updates the dashboard after sub
   await page.getByRole('radio', { name: 'ứng viên', exact: true }).check();
   await page.getByRole('button', { name: 'Nộp bài' }).click();
   await expect(page.getByText('Đúng 1/1 câu')).toBeVisible();
+  await expect(page.getByText('Chính xác tuyệt đối!')).toBeVisible();
   await page.getByRole('link', { name: 'Xem tiến độ' }).click();
   await expect(page.getByText('Lần kiểm tra từ gần nhất đúng 1/1')).toBeVisible();
   await page.goto('./#/vocabulary');

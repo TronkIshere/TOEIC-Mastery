@@ -80,12 +80,13 @@ function AppShell({ storageError }: { storageError: string }) {
   const location = useLocation();
   const navigate = useNavigate();
   const exam = location.pathname.startsWith('/exam/');
-  const settings = useLiveQuery(() => db.settings.get('settings').catch(() => undefined));
+  const settings = useLiveQuery(() => db.settings.get('settings').then(row => row ?? null).catch(() => null));
   useEffect(() => {
+    document.documentElement.dataset.motion = settings === undefined || settings?.motion === false || exam ? 'off' : 'on';
     document.documentElement.dataset.theme = settings?.theme ?? 'light';
     document.documentElement.dataset.font = settings?.font ?? 'normal';
     document.documentElement.dataset.reading = settings?.reading ?? 'sans';
-  }, [settings]);
+  }, [settings, exam]);
   useEffect(() => {
     document.getElementById('page')?.focus({ preventScroll: true });
     window.scrollTo(0, 0);

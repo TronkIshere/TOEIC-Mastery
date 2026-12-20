@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Square, Volume2 } from 'lucide-react';
+import { Layers, LayoutGrid } from 'lucide-react';
+import { AudioIcon, Flashcards } from './flashcards';
+import { useReward } from './common/motion';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { VocabularyMeter } from './common/progress-meters';
 import { card, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary, TextLink, useResource } from './common/ui';
@@ -22,7 +24,7 @@ export default function Vocabulary({ catalog, nodes }: { catalog: Catalog; nodes
     if (value) next.set('mastery', value);
     else next.delete('mastery');
     setParams(next, { replace: true });
-    setLimit(24);
+    resetList();
   }
   const scope = all ? 'all' : id;
   const list = useResource(`${catalog.version}/${scope}`, async () =>
@@ -38,7 +40,9 @@ export default function Vocabulary({ catalog, nodes }: { catalog: Catalog; nodes
   const [limit, setLimit] = useState(24);
   const [error, setError] = useState<unknown>();
   const needle = fold(query);
-  const tts = useVocabularyTts(JSON.stringify([scope, query, pos, mastery]));
+  const [flipMode, setFlipMode] = useState(false);
+  const [index, setIndex] = useState(0);
+  const { announce, notice } = useReward();
   const labels = useMemo(() => [...new Set(list.value?.flatMap(s => s.partOfSpeech?.split(' / ') ?? []))]
     .sort((a, b) => a.localeCompare(b, 'vi')), [list.value]);
   const searchText = useMemo(() => list.value?.map(s =>
@@ -54,11 +58,29 @@ export default function Vocabulary({ catalog, nodes }: { catalog: Catalog; nodes
     if (mastery === 'familiar' && (!review || review.step < 3)) return false;
     return !needle || searchText[index].includes(needle);
   });
+  const position = Math.max(0, Math.min(index, found.length - 1));
+  const current = flipMode ? found[position] : undefined;
+  const tts = useVocabularyTts(JSON.stringify([scope, query, pos, mastery, current?.id]));
+  function resetList() {
+    setLimit(24);
+    setIndex(0);
+  }
+  async function remember(wordId: string, known: boolean) {
+    const gained = known && !isMastered(reviewById.get(wordId));
+    try {
+      await recordLexeme(wordId, known);
+      if (gained) {
+        if (knownInScope + 1 === list.value?.length) announce(all ? 'Bạn đã thuộc toàn bộ kho từ!' : 'Bạn đã thuộc tất cả từ trong chủ đề!', true);
+        else announce('+1 từ đã thuộc');
+      } else if (!known) announce('Đã chuyển sang cần ôn');
+    } catch (cause) { setError(cause); }
+  }
   const showRelated = (text: string) => {
     setAll(true); setQuery(text); setPos(''); setMastery('');
     document.getElementById('vocabulary-search')?.focus();
   };
   return <>
+    {notice}
     <PageHeader title="Ngân hàng từ vựng" description={catalog.vocabCount
       ? `${catalog.vocabCount.toLocaleString('vi-VN')} mục từ trong ${chapters.length} chủ đề.`
       : 'Tra từ theo chủ đề và lên lịch ôn lại.'}>
@@ -70,15 +92,15 @@ export default function Vocabulary({ catalog, nodes }: { catalog: Catalog; nodes
       <div className={`${card} mb-4 grid items-end gap-4 p-4 md:grid-cols-2 xl:grid-cols-4`}>
         <label className="min-w-0 text-sm font-semibold xl:col-span-2">Chủ đề
           <select className={`${inputStyle} mt-1`} disabled={all} value={id} onChange={e => {
-            setParams({ node: e.target.value }); setLimit(24); setPos(''); setQuery('');
+            setParams({ node: e.target.value }); resetList(); setPos(''); setQuery('');
           }}>
             {chapters.map((n, i) => <option key={n.id} value={n.id}>{vocabularyTitle(n, i)}</option>)}
           </select></label>
         <label className="min-w-0 text-sm font-semibold xl:col-span-2">{all ? 'Tìm từ hoặc nghĩa trong toàn kho' : 'Tìm từ hoặc nghĩa trong chủ đề'}
-          <input id="vocabulary-search" type="search" placeholder="applicant, ứng viên…" className={`${inputStyle} mt-1`} value={query} onChange={e => { setQuery(e.target.value); setLimit(24); }} />
+          <input id="vocabulary-search" type="search" placeholder="applicant, ứng viên…" className={`${inputStyle} mt-1`} value={query} onChange={e => { setQuery(e.target.value); resetList(); }} />
         </label>
         <label className="min-w-0 text-sm font-semibold">Từ loại và nhóm
-          <select className={`${inputStyle} mt-1`} value={pos} onChange={e => { setPos(e.target.value); setLimit(24); }}>
+          <select className={`${inputStyle} mt-1`} value={pos} onChange={e => { setPos(e.target.value); resetList(); }}>
             <option value="">Tất cả</option>
             {labels.map(label => <option key={label}>{label}</option>)}
           </select>
@@ -104,28 +126,35 @@ export default function Vocabulary({ catalog, nodes }: { catalog: Catalog; nodes
           </select>
         </label>
         <label className="flex min-h-10 items-center gap-2 text-sm font-semibold md:col-span-2"><input type="checkbox" className="size-4 accent-brand-solid" checked={all}
-          onChange={e => { setAll(e.target.checked); setPos(''); setLimit(24); }} /> Tìm trong toàn kho</label>
+          onChange={e => { setAll(e.target.checked); setPos(''); resetList(); }} /> Tìm trong toàn kho</label>
         <p className="text-xs leading-relaxed text-muted md:col-span-2">IPA Mỹ tham khảo, tạo tự động. Với tiền tố và hậu tố, bấm loa để nghe từ minh họa.</p>
       </div>
       {list.value && <div className={`${card} mb-4 grid gap-3 p-4 sm:grid-cols-[auto_1fr] sm:items-center sm:gap-6`}>
         <h2 className="font-bold">{all ? 'Tiến độ toàn kho' : 'Tiến độ chủ đề này'}</h2>
         <VocabularyMeter total={list.value.length} known={knownInScope} />
       </div>}
-      {exercise && !all && <div className="mb-4 flex flex-wrap gap-2">
-        {Boolean(exercise.studyPractice) && <Link className={secondary} to={`/practice?skill=${exercise.id}&node=${id}&size=all`}>
-          Luyện {exercise.studyPractice} câu
-        </Link>}
-        {Boolean(exercise.studyCheck) && <Link className={secondary} to={`/tests?skill=${exercise.id}&node=${id}&size=all`}>
-          Kiểm tra {exercise.studyCheck} câu
-        </Link>}
-      </div>}
+      <div className="mb-4 flex flex-wrap gap-2">
+        <button className={flipMode ? primary : secondary} aria-pressed={flipMode} onClick={() => setFlipMode(!flipMode)}>
+          {flipMode ? <><LayoutGrid size={18} />Về danh sách</> : <><Layers size={18} />Lật thẻ</>}
+        </button>
+        {exercise && !all && <>
+          {Boolean(exercise.studyPractice) && <Link className={secondary} to={`/practice?skill=${exercise.id}&node=${id}&size=all`}>
+            Luyện {exercise.studyPractice} câu
+          </Link>}
+          {Boolean(exercise.studyCheck) && <Link className={secondary} to={`/tests?skill=${exercise.id}&node=${id}&size=all`}>
+            Kiểm tra {exercise.studyCheck} câu
+          </Link>}
+        </>}
+      </div>
       {error ? <ErrorNotice error={error} /> : null}
       {list.error ? <ErrorNotice error={list.error} retry={list.retry} /> : !list.value
         ? <p role="status">Đang tải từ vựng…</p>
         : !found.length ? <Empty title="Không có thẻ phù hợp" /> : <>
           <p className="mb-3 text-sm text-muted" aria-live="polite">{found.length} mục trong bộ lọc</p>
           {tts.notice && <p className="mb-3 text-sm text-warn" role="status">{tts.notice}</p>}
-          <div className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">{found.slice(0, limit).map(s => {
+          {current ? <Flashcards words={found} position={position} navigate={setIndex} tts={tts}
+            known={isMastered(reviewById.get(current.id))} remember={value => void remember(current.id, value)} />
+            : <div className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">{found.slice(0, limit).map(s => {
             const review = reviewById.get(s.id);
             const playing = tts.playing === s.id;
             const spoken = s.spokenText ?? s.term;
@@ -135,10 +164,10 @@ export default function Vocabulary({ catalog, nodes }: { catalog: Catalog; nodes
               <button type="button" aria-label={`${playing ? 'Dừng đọc' : 'Nghe'} ${spoken}`} aria-pressed={playing}
                 title={playing ? 'Dừng đọc' : 'Nghe phát âm'} onClick={() => tts.toggle({ id: s.id, text: spoken, audio: s.audio })}
                 className={`absolute top-3 right-3 grid size-11 place-items-center rounded-full ${playing ? 'bg-brand-solid text-white' : 'bg-tint text-brand hover:ring-1'}`}>
-                {playing ? <Square size={17} fill="currentColor" aria-hidden="true" /> : <Volume2 size={21} aria-hidden="true" />}
+                <AudioIcon playing={playing} />
               </button>
               {s.partOfSpeech && <div className="mb-3 mr-12 text-xs font-semibold text-good">{s.partOfSpeech}</div>}
-              <details>
+              <details className="unfold">
               <summary className="mr-12 min-h-10 cursor-pointer text-lg leading-tight font-bold text-brand">
                 <span lang="en">{term}</span>
                 <span className="mt-1 block text-base font-medium text-ink" lang="vi">{s.meaningVi}</span>
@@ -158,8 +187,8 @@ export default function Vocabulary({ catalog, nodes }: { catalog: Catalog; nodes
                   className="block min-h-9 text-left font-medium text-brand hover:underline">{phrase} →</button>)}</div>}
               <Link className="text-sm text-brand underline" to={`/learn/${s.sourceNodeId}`}>Xem bài gốc</Link>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button className={secondary} onClick={() => recordLexeme(s.id, false).catch(setError)}>Cần ôn</button>
-                <button className={primary} onClick={() => recordLexeme(s.id, true).catch(setError)}>Đã nhớ</button>
+                <button className={secondary} onClick={() => void remember(s.id, false)}>Cần ôn</button>
+                <button className={primary} onClick={() => void remember(s.id, true)}>Đã nhớ</button>
               </div>
               </details>
               {s.ipa && <div className="mt-2 text-sm text-muted" lang="en-US">
@@ -167,15 +196,15 @@ export default function Vocabulary({ catalog, nodes }: { catalog: Catalog; nodes
               </div>}
               <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2 border-t border-line pt-1">
                 <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold has-checked:text-good">
-                  <input type="checkbox" aria-label={`Đã thuộc ${term}`} checked={known} className="size-4 accent-brand-solid"
-                    onChange={e => recordLexeme(s.id, e.target.checked).catch(setError)} />
+                  <input type="checkbox" aria-label={`Đã thuộc ${term}`} checked={known} className="marked size-4 accent-brand-solid"
+                    onChange={e => void remember(s.id, e.target.checked)} />
                   Đã thuộc
                 </label>
                 {review && <span className="text-xs text-muted">Ôn tiếp {new Date(review.dueAt).toLocaleDateString('vi-VN')}</span>}
               </div>
             </article>;
-          })}</div>
-          {found.length > limit && <button className={`${secondary} mt-4`} onClick={() => setLimit(n => n + 24)}>Hiện thêm</button>}
+          })}</div>}
+          {!flipMode && found.length > limit && <button className={`${secondary} mt-4`} onClick={() => setLimit(n => n + 24)}>Hiện thêm</button>}
         </>}
     </>}
   </>;

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { Bookmark, Check, ChevronRight, Search } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { chapterScope, fold, loadLesson } from './content';
+import { useReward } from './common/motion';
 import { LessonMeter } from './common/progress-meters';
 import { curriculumProgress, type LessonGroup } from './learning-stats';
 import { ChapterBreakdown } from './topic-breakdown';
@@ -36,13 +37,16 @@ const timelineNotes = [
 
 function TenseTimeline({ tenses, selected }: { tenses: Node[]; selected?: string }) {
   const index = tenses.findIndex(node => node.id === selected);
+  const { state } = useLocation();
+  const time = Math.floor(index / 4);
+  const origin = [0, 1, 2].includes(state?.time) ? state.time : 1;
   const [compare, setCompare] = useState('');
   return <section className={`${card} mb-6 p-4 sm:p-6`}>
     <h2 className="mb-3 text-lg font-bold">Dòng thời gian của 12 thì</h2>
     <div className="grid gap-3 sm:grid-cols-3">{times.map((time, group) =>
       <div key={time} className="rounded-lg bg-canvas p-2"><h3 className="px-2 py-1 font-semibold">{time}</h3>
         {tenses.slice(group * 4, group * 4 + 4).map((node, aspect) =>
-          <Link key={node.id} to={`/learn/${node.id}`} aria-current={selected === node.id ? 'page' : undefined}
+          <Link key={node.id} to={`/learn/${node.id}`} state={{ time }} aria-current={selected === node.id ? 'page' : undefined}
             className={`block min-h-11 rounded px-2 py-2.5 text-sm ${selected === node.id ? 'bg-tint font-semibold text-brand' : 'hover:bg-panel'}`}>
             {node.code} {tenseLabels[aspect]}
           </Link>)}
@@ -50,7 +54,9 @@ function TenseTimeline({ tenses, selected }: { tenses: Node[]; selected?: string
     </div>
     {index >= 0 && <div className="mt-4">
       <div aria-hidden="true" className="relative my-3 grid grid-cols-3 items-center before:absolute before:inset-x-[15%] before:h-0.5 before:bg-line">
-        {times.map((time, i) => <span key={time} className={`relative mx-auto size-3 rounded-full ${i === Math.floor(index / 4) ? 'animate-pulse bg-brand motion-reduce:animate-none' : 'bg-muted'}`} />)}
+        {times.map(label => <span key={label} className="relative mx-auto size-3 rounded-full bg-muted" />)}
+        <span className="timeline-marker absolute size-3 -translate-x-1/2 rounded-full bg-brand ring-4 ring-brand/20"
+          style={{ left: `${(time + .5) * 100 / 3}%`, '--from': `${(origin + .5) * 100 / 3}%` } as React.CSSProperties} />
       </div>
       <p className="text-sm"><strong>Mốc minh họa</strong> {timeMarkers[index]}. {timelineNotes[index]}</p>
       <label className="mt-3 block text-sm font-medium">So sánh với
@@ -175,11 +181,11 @@ function CurriculumTree({ nodes, current, query, progress, groups }: LearningSta
   return <nav className={`${card} max-h-72 overflow-y-auto p-3 xl:max-h-none`} aria-label="Cây giáo trình">
     {search ? matches.length ? <ul className="max-h-112 overflow-auto">{matches.map(n => <li key={n.id}>{nodeLink(n)}</li>)}</ul>
       : <p className="p-2 text-sm text-muted">Không tìm thấy mục phù hợp.</p>
-      : childrenByParent.get(null)?.map((part, i) => <details key={part.id} open={selectedPart === part.id || (!current && i === 1)}>
+      : childrenByParent.get(null)?.map((part, i) => <details className="unfold" key={part.id} open={selectedPart === part.id || (!current && i === 1)}>
         <summary className="rounded px-2 py-2.5 text-sm font-bold hover:bg-canvas">{part.title}{summary(part)}</summary>
         <ul className="ml-3 border-l border-line pl-2">{childrenByParent.get(part.id)?.map(chapter => {
           const children = childrenByParent.get(chapter.id) ?? [];
-          return <li key={chapter.id}>{children.length ? <details open={selectedChapter === chapter.id}>
+          return <li key={chapter.id}>{children.length ? <details className="unfold" open={selectedChapter === chapter.id}>
             <summary className="rounded px-2 py-2.5 text-sm hover:bg-canvas">{chapter.title}{summary(chapter)}</summary>
             <ul className="ml-2 border-l border-line pl-2"><li><Link className="block min-h-10 px-2 py-2 text-sm text-brand" to={`/learn/${chapter.id}`}>Mở chương</Link></li>
               {children.map(n => <li key={n.id}>{nodeLink(n)}</li>)}
@@ -212,18 +218,24 @@ function Lesson({ catalog, nodes, node, progress, groups: lessonGroups }: Props 
   const targets = node.hasLesson ? [node.id] : nodes.filter(n => n.hasLesson && scope.has(n.id)).map(n => n.id);
   const done = targets.filter(id => progress.get(id)?.completed).length;
   const completed = done === targets.length;
+  const { announce, notice } = useReward();
   async function toggleCompletion() {
     setError(undefined);
     setConfirmBatch(false);
     setSaving(true);
-    try { await setLessonCompletion(targets, !completed); }
+    try {
+      await setLessonCompletion(targets, !completed);
+      if (!completed && group && group.left === targets.length - done) {
+        announce(node.level === 1 ? 'Bạn đã hoàn thành phần này!' : 'Bạn đã hoàn thành chương này!', true);
+      } else if (!completed) announce('Đã lưu tiến độ bài học');
+    }
     catch (cause) { setError(cause); }
     finally { setSaving(false); }
   }
   const completion = targets.length > 0 && <button type="button" disabled={saving} aria-pressed={completed}
     className={completed ? 'inline-flex min-h-11 items-center gap-2 rounded-lg bg-good px-4 py-2 font-semibold text-panel' : primary}
     onClick={() => node.hasLesson ? void toggleCompletion() : setConfirmBatch(true)}>
-    <Check size={16} aria-hidden="true" />
+    <Check className={completed ? 'tick' : ''} size={16} aria-hidden="true" />
     {node.hasLesson ? completed ? 'Đã học xong' : 'Đánh dấu đã học'
       : completed ? `Bỏ đánh dấu ${done} bài` : `Hoàn thành cả mục (${done}/${targets.length})`}
   </button>;
@@ -237,13 +249,14 @@ function Lesson({ catalog, nodes, node, progress, groups: lessonGroups }: Props 
   const patterns = ['SV', 'SVO', 'SVC', 'SVOO', 'SVOC', 'SVA'];
   const pattern = /^4\.[1-6]$/.test(node.code ?? '') ? patterns[Number(node.code?.slice(-1)) - 1] : undefined;
   return <article className="min-w-0">
+    {notice}
     <div className="mb-3 flex flex-wrap items-center gap-2 text-sm text-muted">
       <Link className="text-brand hover:underline" to="/learn">Giáo trình</Link>
       {parent && <><ChevronRight size={14} aria-hidden="true" /><Link className="text-brand hover:underline" to={`/learn/${parent.id}`}>{parent.title}</Link></>}
     </div>
     <PageHeader title={node.title}>
       <div className="flex flex-wrap gap-2">{completion}
-        {node.hasLesson && <button type="button" className={secondary} aria-pressed={state?.bookmarked ?? false} onClick={() => recordLesson(node.id, { bookmarked: !state?.bookmarked }).catch(setError)}>
+        {node.hasLesson && <button type="button" className={`flag ${secondary}`} aria-pressed={state?.bookmarked ?? false} onClick={() => recordLesson(node.id, { bookmarked: !state?.bookmarked }).catch(setError)}>
           <Bookmark size={16} fill={state?.bookmarked ? 'currentColor' : 'none'} aria-hidden="true" /> {state?.bookmarked ? 'Đã lưu dấu trang' : 'Lưu dấu trang'}
         </button>}
       </div>
@@ -297,7 +310,7 @@ function Lesson({ catalog, nodes, node, progress, groups: lessonGroups }: Props 
     </div>}
     <div className="mt-4 flex flex-wrap gap-2">
       {node.hasLesson && <button type="button" disabled={saving} className={secondary} aria-pressed={completed} onClick={() => void toggleCompletion()}>
-        <Check size={16} aria-hidden="true" />{completed ? 'Bỏ trạng thái đã học' : 'Hoàn thành bài học'}
+        <Check className={completed ? 'tick' : ''} size={16} aria-hidden="true" />{completed ? 'Bỏ trạng thái đã học' : 'Hoàn thành bài học'}
       </button>}
       {applied && <><Link className={primary} to={`/practice?${exerciseScope}`}>{children.length ? 'Luyện theo chương' : 'Luyện áp dụng'}</Link>
         <Link className={secondary} to={`/tests?${exerciseScope}`}>Kiểm tra vận dụng</Link></>}

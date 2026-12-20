@@ -1,24 +1,29 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, ClipboardCheck, Crosshair, Flame, Repeat2, Target } from 'lucide-react';
 import type { Catalog, Node } from './content';
 import { authoring, catalogTotals } from './content';
+import { Achievements } from './achievements';
+import { Confetti, CountUp, useReveal } from './common/motion';
 import { ActivityChart } from './common/activity-chart';
 import { ChapterBreakdown, TopicBreakdown, VocabularyBreakdown } from './topic-breakdown';
-import { activityWindow, curriculumProgress, dailyGoal, loadLearningHistory, progressPercent, topicProgress } from './learning-stats';
+import { activityWindow, curriculumProgress, dailyGoal, loadLearningHistory, longestStreak, progressPercent, topicProgress } from './learning-stats';
 import { db, isMastered, vocabularyProgress } from './storage';
 import { card, TextLink } from './common/ui';
+
+type Visit = { version: string; day: number; today: number; streak: number; counts: Record<string, number> };
+let lastVisit: Visit | undefined;
 
 function ProgressRing({ label, value, goal, color, unit, detail }: {
   label: string; value: number; goal: number; color: string; unit: string; detail: string;
 }) {
   const percentage = progressPercent(value, goal);
   return <div className="flex min-w-0 flex-col items-center gap-2 text-center sm:flex-row sm:gap-4 sm:text-left">
-    <div className="grid size-28 shrink-0 place-items-center rounded-full sm:size-32"
+    <div className="sweep grid size-28 shrink-0 place-items-center rounded-full sm:size-32"
       role="progressbar" aria-label={label} aria-valuemin={0} aria-valuenow={value} aria-valuemax={goal}
       aria-valuetext={percentage}
-      style={{ background: `conic-gradient(${color} ${100 * value / goal}%, var(--color-line) 0)` }}>
+      style={{ background: `conic-gradient(${color} calc(${100 * value / goal}% * var(--sweep, 1)), var(--color-line) 0)` }}>
       <div className="grid size-23 place-items-center rounded-full bg-panel text-base font-bold tabular-nums sm:size-26 sm:text-lg">
         {percentage}
       </div>
@@ -31,26 +36,43 @@ function ProgressRing({ label, value, goal, color, unit, detail }: {
   </div>;
 }
 
-function ContentProgress({ catalog, progress, learned, lessonGoal, vocab }: {
-  catalog: Catalog; progress: ReturnType<typeof topicProgress>; learned: number; lessonGoal: number;
-  vocab: ReturnType<typeof vocabularyProgress>;
-}) {
-  const { practice, tests, practiceGoal, testGoal, complete, topics, extra, extraGoal, examQuestions, examGoal } = progress;
-  const done = practice + tests;
-  const goal = practiceGoal + testGoal;
-  if (!goal) return null;
-  const vocabGoal = catalog.vocabCount ?? 0;
+function progressSeries(progress: ReturnType<typeof topicProgress>, learned: number, lessonGoal: number, mastered: number, vocabGoal: number) {
+  const { practice, tests, practiceGoal, testGoal, extra, extraGoal, examQuestions, examGoal } = progress;
   const series = [
     { label: 'Câu luyện', value: practice, goal: practiceGoal, color: 'bg-brand', to: '/practice' },
     { label: 'Câu kiểm tra', value: tests, goal: testGoal, color: 'bg-good', to: '/tests' },
-    { label: 'Từ vựng đã thuộc', value: Math.min(vocab.mastered, vocabGoal), goal: vocabGoal, color: 'bg-violet-500', to: '/vocabulary' },
+    { label: 'Từ vựng đã thuộc', value: mastered, goal: vocabGoal, color: 'bg-violet-500', to: '/vocabulary' },
     { label: 'Bài đã học xong', value: learned, goal: lessonGoal, color: 'bg-sky-500', to: '/learn' },
     { label: 'Câu thi thử', value: examQuestions, goal: examGoal, color: 'bg-amber-500', to: '/mocks' },
     { label: 'Câu bổ sung', value: extra, goal: extraGoal, color: 'bg-rose-500', to: '/practice' },
   ];
   const total = series.reduce((sum, row) => sum + row.goal, 0);
   const completed = series.reduce((sum, row) => sum + row.value, 0);
-  return <div className="mb-5 border-b border-line pb-4">
+  return { series, total, completed, answered: practice + tests + extra + examQuestions };
+}
+
+function ContentProgress({ summary, progress, vocab, previous }: {
+  summary: ReturnType<typeof progressSeries>; progress: ReturnType<typeof topicProgress>;
+  vocab: ReturnType<typeof vocabularyProgress>; previous?: Visit;
+}) {
+  const { practice, tests, practiceGoal, testGoal, complete, topics } = progress;
+  const { series, total, completed } = summary;
+  const { ref, reveal } = useReveal<HTMLDivElement>();
+  const done = practice + tests;
+  const goal = practiceGoal + testGoal;
+  if (!goal) return null;
+  const gains = series.flatMap(({ label, value }) => {
+    const before = previous?.counts[label] ?? value;
+    return value > before ? [{ label, value, before }] : [];
+  });
+  return <div ref={ref} className={`${reveal} mb-5 border-b border-line pb-4`}>
+    {gains.length > 0 && <div className="arrive mb-5 rounded-xl bg-tint p-3 text-sm" role="status">
+      <strong className="text-brand">Tiến bộ từ lần xem trước</strong>
+      <ul className="mt-1 flex flex-wrap gap-x-6 gap-y-1">{gains.map(({ label, value, before }) =>
+        <li key={label}>{label} · {before.toLocaleString('vi-VN')} → {value.toLocaleString('vi-VN')}
+          <strong className="pop ml-2 inline-block text-good">+{(value - before).toLocaleString('vi-VN')}</strong>
+        </li>)}</ul>
+    </div>}
     <div className="grid items-center gap-6 xl:grid-cols-[2fr_3fr] xl:gap-10">
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-1 xl:gap-7">
         <ProgressRing label="Toàn bộ website" value={completed} goal={total} color="#0d9488"
@@ -59,18 +81,18 @@ function ContentProgress({ catalog, progress, learned, lessonGoal, vocab }: {
           unit="câu" detail={`Xong ${complete}/${topics} chuyên đề`} />
       </div>
       <div className="grid gap-3">
-        {series.map(({ label, value, goal, color, to }) => goal > 0 && (
+        {series.map(({ label, value, goal, color, to }, i) => goal > 0 && (
           <div key={label}>
             <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2 text-sm">
               <Link className="font-semibold hover:underline" to={to}>{label}</Link>
               <span className="text-xs tabular-nums text-muted sm:text-sm">
-                {value.toLocaleString('vi-VN')} / {goal.toLocaleString('vi-VN')}
+                <CountUp value={value} from={previous?.counts[label]} active={!!reveal} /> / {goal.toLocaleString('vi-VN')}
                 <strong className="ml-2 inline-block min-w-16 text-right text-ink sm:min-w-20">{progressPercent(value, goal)}</strong>
               </span>
             </div>
             <div className="h-2.5 overflow-hidden rounded-full bg-line" role="progressbar" aria-label={label}
               aria-valuenow={value} aria-valuemin={0} aria-valuemax={goal}>
-              <div className={`h-full rounded-full ${color}`} style={{ width: `${100 * value / goal}%`, minWidth: value ? 3 : 0 }} />
+              <div className={`bar-fill h-full rounded-full ${color}`} style={{ animationDelay: `${i * 45}ms`, width: `${100 * value / goal}%`, minWidth: value ? 3 : 0 }} />
             </div>
           </div>
         ))}
@@ -128,6 +150,19 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
   const today = days[days.length - 1];
   const goal = dailyGoal;
   const progress = Math.min(1, today.total / goal);
+  const vocab = useMemo(() => vocabularyProgress(lexemes ?? []), [lexemes]);
+  const bestDays = useMemo(() => history ? longestStreak(history.daily) : 0, [history]);
+  const [previous] = useState(() => lastVisit?.version === catalog.version ? lastVisit : undefined);
+  const ready = !!(history && lessons && lexemes);
+  const vocabGoal = catalog.vocabCount ?? 0;
+  const mastered = Math.min(vocab.mastered, vocabGoal);
+  const summary = useMemo(() => progressSeries(coverage, learned, lessonGoal, mastered, vocabGoal),
+    [coverage, learned, lessonGoal, mastered, vocabGoal]);
+  useEffect(() => {
+    if (ready) lastVisit = { version: catalog.version, day: today.day, today: today.total, streak,
+      counts: Object.fromEntries(summary.series.map(row => [row.label, row.value])) };
+  }, [ready, catalog.version, today.day, today.total, streak, summary]);
+  const reachedGoal = ready && progress === 1 && previous && (previous.day !== today.day || previous.today < goal);
   const due = reviews.filter(r => authoring || !r.draft);
   const dueBySkill = new Map<string, number>();
   for (const { skill } of due) dueBySkill.set(skill, (dueBySkill.get(skill) ?? 0) + 1);
@@ -143,11 +178,12 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
   return <>
     <h1 className="sr-only">Trang chủ</h1>
     <section className="relative isolate flex flex-wrap items-center justify-between gap-5 overflow-hidden rounded-3xl bg-[radial-gradient(ellipse_at_top_right,#245b94,transparent_65%),linear-gradient(115deg,#0a2043,#0e3661)] p-6 text-white sm:px-9 sm:py-7">
+      {reachedGoal && <Confetti />}
       <div aria-hidden="true" className="absolute inset-y-0 right-0 -z-10 w-1/2 opacity-20 [background-image:radial-gradient(#98d9fa_1px,transparent_1px)] [background-size:18px_18px] [mask-image:linear-gradient(to_right,transparent,black)]" />
       <div className="max-w-lg">
         <div className="flex flex-wrap items-center gap-3 text-sm font-semibold">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[#ffdc97]">
-            <Flame size={16} aria-hidden="true" />{streak ? `${streak} ngày liên tiếp` : 'Bắt đầu chuỗi học'}</span>
+            <Flame className={previous && streak > previous.streak ? 'kindle' : ''} size={16} aria-hidden="true" />{streak ? `${streak} ngày liên tiếp` : 'Bắt đầu chuỗi học'}</span>
           <span className="text-blue-100">Ngày {day} / 30</span>
         </div>
         <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">{progress === 1 ? 'Bạn đã đạt mục tiêu!' : today.total ? `Còn ${goal - today.total} câu nữa!` : 'Buổi học hôm nay'}</h2>
@@ -165,21 +201,21 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
           </Link>
         </div>
       </div>
-      <div className="relative mx-auto grid size-44 shrink-0 place-items-center rounded-full bg-navy/60 sm:mx-0 xl:mr-14 xl:size-48">
+      <div className={`reveal relative mx-auto grid size-44 shrink-0 place-items-center rounded-full bg-navy/60 sm:mx-0 xl:mr-14 xl:size-48 ${reachedGoal ? 'shine' : ''}`}>
         <svg className="absolute inset-0 size-full -rotate-90" viewBox="0 0 120 120" aria-hidden="true">
           <circle cx="60" cy="60" r="54" stroke="#ffffff26" strokeWidth="7" fill="none" />
-          {progress > 0 && <circle cx="60" cy="60" r="54" pathLength={100} strokeDasharray={`${progress * 100} 100`}
+          {progress > 0 && <circle className="draw" cx="60" cy="60" r="54" pathLength={100} strokeDasharray={`${progress * 100} 100`}
             stroke="#5eead4" strokeWidth="7" strokeLinecap="round" fill="none" />}
         </svg>
         <div className="text-center">
           <Target className="mx-auto mb-1 text-teal-200" size={20} aria-hidden="true" />
-          <strong className="text-4xl tabular-nums">{today.total}<span className="text-lg font-medium text-blue-100"> / {goal}</span></strong>
+          <strong className="text-4xl tabular-nums"><CountUp value={today.total} from={previous?.day === today.day ? previous.today : 0} /><span className="text-lg font-medium text-blue-100"> / {goal}</span></strong>
           <p className="text-sm text-blue-100">câu hôm nay</p>
         </div>
       </div>
     </section>
     <div className="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
-      {metrics.map(({ label, value, Icon, color, to }) => <Link to={to} key={label} className={`${card} flex flex-wrap items-center gap-3 p-4 hover:border-brand`}>
+      {metrics.map(({ label, value, Icon, color, to }) => <Link to={to} key={label} className={`lift ${card} flex flex-wrap items-center gap-3 p-4 hover:border-brand`}>
         <span className={`grid size-10 place-items-center rounded-xl ${color}`}><Icon size={21} aria-hidden="true" /></span>
         <div><div className="text-sm text-muted">{label}</div><strong className="text-xl tracking-tight">{value}</strong></div>
       </Link>)}
@@ -200,8 +236,7 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
 
     {catalog.status === 'study' && <section className={`${card} mt-5 p-5`} aria-labelledby="project-progress">
       <h2 id="project-progress" className="mb-3 text-lg font-bold">Tiến độ nội dung</h2>
-      <ContentProgress catalog={catalog} progress={coverage} learned={learned} lessonGoal={lessonGoal}
-        vocab={vocabularyProgress(lexemes ?? [])} />
+      <ContentProgress summary={summary} progress={coverage} vocab={vocab} previous={previous} />
       <dl className="grid gap-3 sm:grid-cols-3">
         <div><dt className="font-semibold">Giáo trình</dt>
           <dd>{lessonGoal} bài đã mở trên web</dd>
@@ -217,6 +252,11 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
         </div>
       </dl>
     </section>}
+    {study && ready && <Achievements stats={{
+      learned, days: bestDays, answered: summary.answered, mastered, chapters: curriculum.chapters.filter(c => !c.left).length,
+      chapterGoal: curriculum.chapters.length, bestRun: history.bestRun, exams: coverage.finishedExams, examGoal: totals.mocks,
+      completed: summary.completed, goal: summary.total,
+    }} />}
     {study && <ChapterBreakdown curriculum={curriculum} />}
     {study && coverage.rows.length > 0 && <TopicBreakdown rows={coverage.rows} />}
     {study && catalog.vocabNodes.length > 0 && lexemes && <VocabularyBreakdown

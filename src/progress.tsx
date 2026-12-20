@@ -310,6 +310,13 @@ export function Preferences() {
           <select className={`${inputStyle} mt-1`} disabled={busy} value={settings?.reading ?? 'sans'}
             onChange={e => save({ reading: e.target.value as Settings['reading'] })}><option value="sans">Không chân</option><option value="serif">Có chân</option></select>
         </label>
+        <label className="flex min-h-11 items-center gap-3 text-sm sm:col-span-3">
+          <input type="checkbox" className="size-5 accent-brand-solid" checked={settings?.motion !== false}
+            disabled={busy} onChange={e => save({ motion: e.target.checked })} />
+          <span><strong className="block">Hiệu ứng chuyển động</strong>
+            <span className="text-muted">Tự tắt khi thi thử hoặc khi thiết bị bật chế độ giảm chuyển động.</span>
+          </span>
+        </label>
       </section>
       <section className={`${card} space-y-3 p-5`}>
         <h2 className="text-xl font-bold">Sao lưu tiến độ</h2>
