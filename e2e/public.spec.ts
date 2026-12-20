@@ -76,12 +76,13 @@ test('browses and filters all 93 main topics, including structure and listening 
   await topics.getByLabel('Lọc tiến độ chuyên đề').selectOption('new');
   await topics.getByLabel('Tìm chuyên đề').fill('mau cau sv');
   await topics.getByRole('link', { name: /^Kiểm tra · Mẫu câu SV ·/ }).click();
-  await expect(page.getByLabel('Chuyên đề')).toHaveValue('structure-sv');
+  const chosenTopic = page.getByRole('combobox', { name: 'Chuyên đề', exact: true });
+  await expect(chosenTopic).toHaveValue('structure-sv');
   await expect(page.getByText('100 câu khả dụng.')).toBeVisible();
   await page.goto('./#/');
   await topics.getByLabel('Tìm chuyên đề').fill('part 3');
   await topics.getByRole('link', { name: /^Luyện · Part 3/ }).click();
-  await expect(page.getByLabel('Chuyên đề')).toHaveValue('part-3');
+  await expect(chosenTopic).toHaveValue('part-3');
   await expect(page.getByText('200 câu khả dụng.')).toBeVisible();
 });
 
