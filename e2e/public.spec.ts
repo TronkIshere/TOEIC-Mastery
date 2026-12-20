@@ -38,6 +38,11 @@ test('public study library shows the lesson, audio and mock progress', async ({ 
   await page.goto('./#/');
   await expect(page.getByRole('heading', { name: 'Tiến độ nội dung' })).toBeVisible();
   await expect(page.getByText('364 bài đã mở trên web')).toBeVisible();
+  const overall = page.getByRole('progressbar', { name: 'Toàn bộ website' });
+  await expect(overall).toHaveAttribute('aria-valuemax', '35751');
+  await expect(overall).toHaveText('0,000%');
+  await expect(page.getByRole('progressbar', { name: 'Câu bổ sung' })).toHaveAttribute('aria-valuemax', '610');
+  await expect(page.getByRole('progressbar', { name: 'Câu thi thử' })).toHaveAttribute('aria-valuemax', '4000');
   await page.getByRole('link', { name: 'Xem bài 3.5 Quá khứ đơn' }).click();
   await expect(page.getByRole('heading', { name: '3.5 Quá khứ đơn' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Dòng thời gian của 12 thì' })).toBeVisible();
@@ -66,6 +71,9 @@ test('public lesson completion survives reload independently of bookmarks', asyn
   await expect(page.getByRole('button', { name: 'Đã học xong' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('navigation', { name: 'Cây giáo trình' }).locator('[aria-current=page]')).toContainText('Đã học');
+  await page.goto('./#/');
+  await expect(page.getByRole('progressbar', { name: 'Toàn bộ website' })).toHaveText('0,003%');
+  await expect(page.getByRole('progressbar', { name: 'Câu chuyên đề' })).toHaveText('0,000%');
   await page.goto('./#/progress');
   await expect(page.getByText('Bài đã đánh dấu học xong').locator('..')).toContainText('1');
   await page.goto('./#/learn/3.1');
@@ -106,6 +114,7 @@ test('marks words, quizzes only marked cards and updates the dashboard after sub
   const bar = page.getByRole('progressbar', { name: 'Từ vựng đã thuộc' });
   await expect(bar).toHaveAttribute('aria-valuenow', '1');
   await expect(bar).toHaveAttribute('aria-valuemax', '2877');
+  await expect(page.getByRole('progressbar', { name: 'Toàn bộ website' })).toHaveText('0,003%');
   await page.getByRole('link', { name: 'Kiểm tra từ đã thuộc', exact: true }).click();
   await page.getByRole('button', { name: 'Trộn và bắt đầu' }).click();
   await expect(page.getByText('applicant', { exact: true })).toBeVisible();
@@ -138,6 +147,8 @@ test('public study practice saves an answer and opens its explanation', async ({
   await expect(page).toHaveURL(/#\/results\//);
   await page.goto('./#/');
   await expect(page.getByRole('progressbar', { name: 'Câu luyện', exact: true })).toHaveAttribute('aria-valuenow', '1');
+  await expect(page.getByRole('progressbar', { name: 'Câu chuyên đề' })).toHaveText('0,004%');
+  await expect(page.getByRole('progressbar', { name: 'Toàn bộ website' })).toHaveText('0,003%');
   await page.goto('./#/vocabulary');
   await expect(page.getByText('onboarding', { exact: true })).toBeVisible();
 });

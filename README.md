@@ -30,12 +30,14 @@ English 900 Study Lab là website tự học TOEIC Listening & Reading bằng ti
 - **Vòng tròn hôm nay** cho biết bạn đã làm được bao nhiêu câu trong mục tiêu 20 câu. Chuỗi ngày học tính các ngày liên tiếp có câu trả lời đã chấm. Bạn có thể tiếp nối chuỗi của hôm qua đến hết hôm nay.
 - **Nhịp học của bạn** cho phép đổi giữa 7 và 14 ngày. Chọn một cột để xem số câu đúng, tổng số câu và tỉ lệ đúng của ngày đó. Màu xanh biểu thị câu đúng, màu cam biểu thị câu sai. Biểu đồ tính các lượt làm chuyên đề có câu trả lời, bỏ qua câu để trống và phiên thi thử.
 - **Ưu tiên ôn lại** đưa bạn đến các câu đã tới hạn ôn trong sổ lỗi. Tỉ lệ đúng lần đầu hiển thị sau khi có ít nhất 20 câu khác nhau.
-- **Tiến độ nội dung** tính các câu bạn đã trả lời trong phiên đã nộp của 93 chuyên đề. Vòng tròn đo tổng số câu đã làm trên 27.900 câu. Mỗi câu chỉ tính một lần, kể cả khi làm lại. Mỗi chuyên đề hoàn thành khi đã trả lời đủ 200 câu luyện và 100 câu kiểm tra. Đề thi thử có số đếm riêng.
-- Ba thanh ngang theo dõi câu luyện, câu kiểm tra và từ vựng đã thuộc. Chọn **Kiểm tra từ đã thuộc** để trộn từ giữa các chủ đề. Trang chủ hiển thị điểm lượt kiểm tra từ gần nhất.
+- **Tiến độ nội dung** hiển thị hai vòng tròn và sáu thanh ngang. Tỷ lệ có ba chữ số thập phân để bạn thấy cả thay đổi nhỏ. Chọn **Cách tính tiến độ** để xem quy tắc ngay trên trang.
+- **Toàn bộ website** gồm 35.751 mục. Mỗi bài đã học xong, thẻ từ đã thuộc hoặc câu đã trả lời và nộp tính một mục. Kho hiện có 364 bài học, 2.877 thẻ từ, 18.600 câu luyện, 9.300 câu kiểm tra, 610 câu bổ sung và 4.000 câu thi thử. Câu bỏ trống không tính. Làm lại cùng câu chỉ tính một lần.
+- **Câu chuyên đề** theo dõi riêng 27.900 câu luyện và kiểm tra của 93 chuyên đề. Một chuyên đề hoàn thành khi đã trả lời và nộp đủ 200 câu luyện và 100 câu kiểm tra. Câu đầu tiên tương ứng 0,004% chuyên đề và 0,003% toàn web.
+- Chọn **Kiểm tra từ đã thuộc** để trộn từ giữa các chủ đề. Trang chủ hiển thị điểm lượt kiểm tra từ gần nhất.
 
 Ảnh bên dưới dùng lịch sử học minh họa để bạn dễ xem các biểu đồ. Trang công khai đọc dữ liệu học của bạn từ trình duyệt trên thiết bị.
 
-![Dashboard với mục tiêu 15 trên 20 câu, chuỗi 9 ngày, biểu đồ đúng sai và các chuyên đề cần ôn](docs/screenshots/trang-chu.png)
+![Dashboard với nhịp học, hai vòng tiến độ toàn web và chuyên đề cùng sáu thanh theo từng loại nội dung](docs/screenshots/trang-chu.png)
 
 <details>
 <summary>Trang chủ trên điện thoại</summary>

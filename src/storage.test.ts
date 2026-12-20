@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { changeAttempt, clearProgress, createAttempt, db, evaluate, exportBackup, isMastered, mergeBackup,
   parseBackup, recordLesson, recordLexeme, remaining, saveVocabularyQuiz, setLessonCompletion, vocabularyProgress } from './storage';
-import { activityWindow, localDay, summarizeLearning, topicProgress } from './learning-stats';
+import { activityWindow, localDay, progressPercent, summarizeLearning, topicProgress } from './learning-stats';
 import { makeQuiz } from './vocabulary-quiz';
 import { studyVersion } from './content';
 import type { Answer, Question } from './content';
@@ -19,7 +19,8 @@ beforeEach(async () => { vi.restoreAllMocks(); await clearProgress(); });
 
 describe('IndexedDB session transactions', () => {
   it('counts submitted answers once per topic pool and excludes unfinished, blank and exam items', async () => {
-    const catalog = { version: studyVersion, topicIds: ['part-5'], skills: [{
+    const catalog = { version: studyVersion, status: 'study' as const, topicIds: ['part-5'],
+      mocks: [{ id: 'mock-01', studyPlayable: true, number: 1, ready: false, candidateRecords: 200 }], skills: [{
       id: 'part-5', title: 'Part 5', kind: 'grammar', nodeIds: [], approved: 0, target: 3, families: 3,
       draftPractice: 0, draftTest: 0, studyPractice: 2, studyCheck: 1,
     }] };
@@ -31,9 +32,20 @@ describe('IndexedDB session transactions', () => {
       results: { first: evaluate(questions[0], key, 'A'), second: evaluate(questions[1], key, null), check: evaluate(questions[2], key, 'B') } };
     const all = { ...completed, results: { ...completed.results, second: evaluate(questions[1], key, 'B') } };
     const exam = { ...all, exam: { id: 'mock-01', section: 'reading' as const, sectionStartedAt: 1 } };
-    expect(topicProgress(catalog, [completed, completed, exam, { ...all, draft: true }, { ...all, version: 'old' },
-      { ...all, status: 'active' }])).toMatchObject({ practice: 1, tests: 1, complete: 0, mocks: 1 });
+    expect(topicProgress(catalog, [completed, completed, exam, exam, { ...all, draft: true }, { ...all, version: 'old' },
+      { ...all, status: 'active' }])).toMatchObject({ practice: 1, tests: 1, complete: 0, mocks: 1, examQuestions: 3, examGoal: 200 });
     expect(topicProgress(catalog, [completed, all])).toMatchObject({ practice: 2, tests: 1, complete: 1 });
+    expect(topicProgress({ ...catalog, topicIds: [] }, [completed, completed, exam])).toMatchObject({
+      practice: 0, tests: 0, extra: 2, extraGoal: 3, examQuestions: 3, topics: 0,
+    });
+  });
+
+  it('shows the first and last increments of large progress totals in Vietnamese', () => {
+    expect(progressPercent(0, 27900)).toBe('0,000%');
+    expect(progressPercent(1, 27900)).toBe('0,004%');
+    expect(progressPercent(1, 35751)).toBe('0,003%');
+    expect(progressPercent(35750, 35751)).toBe('99,997%');
+    expect(progressPercent(35751, 35751)).toBe('100,000%');
   });
 
   it('shuffles only marked cards and keeps the correct choice unique, even with just one marked word', () => {

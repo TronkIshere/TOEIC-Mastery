@@ -1,21 +1,33 @@
 import { db, hasResponse, isTest } from './storage';
 import type { AnswerEvent, Attempt } from './storage';
-import type { Catalog } from './content';
+import { canTakeMock, type Catalog } from './content';
 
 type Tally = { correct: number; total: number };
 export const dailyGoal = 20;
 
-export function topicProgress(catalog: Pick<Catalog, 'topicIds' | 'version' | 'skills'>, attempts: Attempt[]) {
+const percent = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+
+export function progressPercent(value: number, goal: number) {
+  return `${percent.format(goal ? 100 * value / goal : 0)}%`;
+}
+
+export function topicProgress(catalog: Pick<Catalog, 'topicIds' | 'version' | 'skills' | 'mocks' | 'status'>, attempts: Attempt[]) {
   const ids = new Set(catalog.topicIds);
-  const counts = new Map(catalog.skills.filter(s => ids.has(s.id)).map(s => [s.id, {
+  const counts = new Map(catalog.skills.map(s => [s.id, {
     practice: new Set<string>(), 'topic-test': new Set<string>(),
     practiceGoal: s.studyPractice ?? 0, testGoal: s.studyCheck ?? 0,
   }]));
-  const mocks = new Set<string>();
+  const exams = new Map(catalog.mocks.filter(m => canTakeMock(m, catalog.status))
+    .map(m => [m.id, { goal: m.candidateRecords, answered: new Set<string>() }]));
   for (const a of attempts) {
     if (a.status !== 'completed' || a.draft || a.version !== catalog.version) continue;
     if (a.exam) {
-      if (Object.values(a.results).some(hasResponse)) mocks.add(a.exam.id);
+      const exam = exams.get(a.exam.id);
+      if (exam) {
+        for (const q of a.questions) {
+          if (a.results[q.id] && hasResponse(a.results[q.id])) exam.answered.add(q.id);
+        }
+      }
       continue;
     }
     for (const q of a.questions) {
@@ -26,14 +38,29 @@ export function topicProgress(catalog: Pick<Catalog, 'topicIds' | 'version' | 's
     }
   }
   let practice = 0, tests = 0, practiceGoal = 0, testGoal = 0, complete = 0;
-  for (const t of counts.values()) {
-    practice += Math.min(t.practice.size, t.practiceGoal);
-    tests += Math.min(t['topic-test'].size, t.testGoal);
+  let extra = 0, extraGoal = 0, topics = 0;
+  for (const [id, t] of counts) {
+    const practiced = Math.min(t.practice.size, t.practiceGoal);
+    const tested = Math.min(t['topic-test'].size, t.testGoal);
+    if (!ids.has(id)) {
+      extra += practiced + tested;
+      extraGoal += t.practiceGoal + t.testGoal;
+      continue;
+    }
+    topics++;
+    practice += practiced;
+    tests += tested;
     practiceGoal += t.practiceGoal;
     testGoal += t.testGoal;
     if (t.practiceGoal && t.testGoal && t.practice.size >= t.practiceGoal && t['topic-test'].size >= t.testGoal) complete++;
   }
-  return { practice, tests, practiceGoal, testGoal, complete, topics: counts.size, mocks: mocks.size };
+  let mocks = 0, examQuestions = 0, examGoal = 0;
+  for (const { goal, answered } of exams.values()) {
+    if (answered.size) mocks++;
+    examQuestions += Math.min(answered.size, goal);
+    examGoal += goal;
+  }
+  return { practice, tests, practiceGoal, testGoal, complete, topics, extra, extraGoal, mocks, examQuestions, examGoal };
 }
 
 const tally = (): Tally => ({ correct: 0, total: 0 });

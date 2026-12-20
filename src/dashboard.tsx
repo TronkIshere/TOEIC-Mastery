@@ -5,41 +5,67 @@ import { ArrowRight, BookOpen, ClipboardCheck, Crosshair, Flame, Repeat2, Target
 import type { Catalog, Node } from './content';
 import { authoring, catalogTotals } from './content';
 import { ActivityChart } from './activity-chart';
-import { activityWindow, dailyGoal, loadLearningHistory, topicProgress } from './learning-stats';
+import { activityWindow, dailyGoal, loadLearningHistory, progressPercent, topicProgress } from './learning-stats';
 import { db, vocabularyProgress } from './storage';
 import { card, TextLink } from './ui';
 
-function TopicProgress({ catalog, progress }: { catalog: Catalog; progress: ReturnType<typeof topicProgress> }) {
+function ProgressRing({ label, value, goal, color, unit, detail }: {
+  label: string; value: number; goal: number; color: string; unit: string; detail: string;
+}) {
+  const percentage = progressPercent(value, goal);
+  return <div className="flex min-w-0 flex-col items-center gap-2 text-center sm:flex-row sm:gap-4 sm:text-left">
+    <div className="grid size-28 shrink-0 place-items-center rounded-full sm:size-32"
+      role="progressbar" aria-label={label} aria-valuemin={0} aria-valuenow={value} aria-valuemax={goal}
+      aria-valuetext={percentage}
+      style={{ background: `conic-gradient(${color} ${100 * value / goal}%, var(--color-line) 0)` }}>
+      <div className="grid size-23 place-items-center rounded-full bg-panel text-base font-bold tabular-nums sm:size-26 sm:text-lg">
+        {percentage}
+      </div>
+    </div>
+    <div>
+      <h3 className="font-bold">{label}</h3>
+      <p className="mt-1 text-sm tabular-nums">{value.toLocaleString('vi-VN')} / {goal.toLocaleString('vi-VN')} {unit}</p>
+      <p className="mt-1 text-xs text-muted">{detail}</p>
+    </div>
+  </div>;
+}
+
+function ContentProgress({ catalog, progress, learned, lessonGoal }: {
+  catalog: Catalog; progress: ReturnType<typeof topicProgress>; learned: number; lessonGoal: number;
+}) {
   const vocab = useLiveQuery(async () => vocabularyProgress(await db.lexemes.toArray()));
-  const { practice, tests, practiceGoal, testGoal, complete, topics } = progress;
+  const { practice, tests, practiceGoal, testGoal, complete, topics, extra, extraGoal, examQuestions, examGoal } = progress;
   const done = practice + tests;
   const goal = practiceGoal + testGoal;
   if (!goal) return null;
-  const percent = 100 * done / goal;
-  const percentage = done && percent < 1 ? '<1' : Math.floor(percent);
+  const vocabGoal = catalog.vocabCount ?? 0;
   const series = [
     { label: 'Câu luyện', value: practice, goal: practiceGoal, color: 'bg-brand', to: '/practice' },
     { label: 'Câu kiểm tra', value: tests, goal: testGoal, color: 'bg-good', to: '/tests' },
-    { label: 'Từ vựng đã thuộc', value: vocab?.mastered ?? 0, goal: catalog.vocabCount ?? 0, color: 'bg-violet-500', to: '/vocabulary' },
+    { label: 'Từ vựng đã thuộc', value: Math.min(vocab?.mastered ?? 0, vocabGoal), goal: vocabGoal, color: 'bg-violet-500', to: '/vocabulary' },
+    { label: 'Bài đã học xong', value: learned, goal: lessonGoal, color: 'bg-sky-500', to: '/learn' },
+    { label: 'Câu thi thử', value: examQuestions, goal: examGoal, color: 'bg-amber-500', to: '/mocks' },
+    { label: 'Câu bổ sung', value: extra, goal: extraGoal, color: 'bg-rose-500', to: '/practice' },
   ];
+  const total = series.reduce((sum, row) => sum + row.goal, 0);
+  const completed = series.reduce((sum, row) => sum + row.value, 0);
   return <div className="mb-5 border-b border-line pb-4">
-    <div className="grid items-center gap-5 md:grid-cols-[auto_1fr] md:gap-10">
-      <div className="flex items-center gap-4">
-        <div className="grid size-24 shrink-0 place-items-center rounded-full"
-          style={{ background: `conic-gradient(var(--color-brand) ${percent}%, var(--color-line) 0)` }}>
-          <div className="grid size-19 place-items-center rounded-full bg-panel text-xl font-bold tabular-nums">{percentage}%</div>
-        </div>
-        <div>
-          <p className="font-semibold">{done.toLocaleString('vi-VN')} / {goal.toLocaleString('vi-VN')} câu đã làm</p>
-          <p className="mt-1 text-sm text-muted">{complete}/{topics} chuyên đề hoàn thành</p>
-        </div>
+    <div className="grid items-center gap-6 xl:grid-cols-[2fr_3fr] xl:gap-10">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-1 xl:gap-7">
+        <ProgressRing label="Toàn bộ website" value={completed} goal={total} color="#0d9488"
+          unit="mục" detail={completed === total ? 'Đã hoàn thành tất cả' : `Còn ${(total - completed).toLocaleString('vi-VN')} mục`} />
+        <ProgressRing label="Câu chuyên đề" value={done} goal={goal} color="var(--color-brand)"
+          unit="câu" detail={`Xong ${complete}/${topics} chuyên đề`} />
       </div>
-      <div className="grid gap-4">
+      <div className="grid gap-3">
         {series.map(({ label, value, goal, color, to }) => goal > 0 && (
           <div key={label}>
-            <div className="mb-1.5 flex flex-wrap justify-between gap-x-2 text-sm">
+            <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2 text-sm">
               <Link className="font-semibold hover:underline" to={to}>{label}</Link>
-              <span className="tabular-nums text-muted">{value.toLocaleString('vi-VN')} / {goal.toLocaleString('vi-VN')}</span>
+              <span className="text-xs tabular-nums text-muted sm:text-sm">
+                {value.toLocaleString('vi-VN')} / {goal.toLocaleString('vi-VN')}
+                <strong className="ml-2 inline-block min-w-16 text-right text-ink sm:min-w-20">{progressPercent(value, goal)}</strong>
+              </span>
             </div>
             <div className="h-2.5 overflow-hidden rounded-full bg-line" role="progressbar" aria-label={label}
               aria-valuenow={value} aria-valuemin={0} aria-valuemax={goal}>
@@ -49,8 +75,14 @@ function TopicProgress({ catalog, progress }: { catalog: Catalog; progress: Retu
         ))}
       </div>
     </div>
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 text-sm">
-      <p className="text-muted">Mỗi câu chuyên đề đã trả lời và nộp chỉ được tính một lần.</p>
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 text-sm">
+      <details className="max-w-prose text-muted">
+        <summary className="cursor-pointer py-3 font-semibold text-brand">Cách tính tiến độ</summary>
+        <p>Mỗi bài học đã đánh dấu, mỗi thẻ từ đã thuộc và mỗi câu đã trả lời trong bài đã nộp tính một mục.
+          Câu bỏ trống không tính. Làm lại cùng câu chỉ tính một lần.</p>
+        <p className="mt-2">Vòng chuyên đề gồm câu luyện và câu kiểm tra. Vòng toàn web cộng cả sáu thanh.
+          Câu bổ sung gồm bài cấu trúc, bảy mẫu câu và bài nghe theo sơ đồ.</p>
+      </details>
       <div className="flex flex-wrap items-center gap-x-3">
         {!!vocab?.total && <span>Lần kiểm tra từ gần nhất đúng {vocab.correct}/{vocab.total}</span>}
         {vocab?.mastered ? <TextLink to="/vocabulary/quiz">Kiểm tra từ đã thuộc</TextLink>
@@ -62,6 +94,8 @@ function TopicProgress({ catalog, progress }: { catalog: Catalog; progress: Retu
 
 export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] }) {
   const lessons = useLiveQuery(() => db.lessons.toArray().catch(() => [])) ?? [];
+  const lessonIds = new Set(nodes.filter(n => n.hasLesson).map(n => n.id));
+  const learned = lessons.filter(l => l.completed && lessonIds.has(l.id)).length;
   const study = catalog.status === 'study';
   const totals = catalogTotals(catalog);
   const history = useLiveQuery(() => loadLearningHistory(study ? 'study' : 'published').catch(() => undefined), [study]);
@@ -96,7 +130,7 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
   const metrics = [
     { label: 'Đúng lần đầu', value: first && first.total >= 20 ? `${Math.round(100 * first.correct / first.total)}%` : 'Chưa đủ mẫu',
       Icon: Crosshair, color: 'bg-teal-100 text-teal-800', to: '/progress' },
-    { label: 'Bài đã học xong', value: lessons.filter(l => l.completed).length, Icon: BookOpen, color: 'bg-indigo-100 text-indigo-800', to: '/learn' },
+    { label: 'Bài đã học xong', value: learned, Icon: BookOpen, color: 'bg-indigo-100 text-indigo-800', to: '/learn' },
     { label: 'Lỗi đến hạn ôn', value: due.length, Icon: Repeat2, color: 'bg-orange-100 text-orange-800', to: '/review' },
     { label: study ? 'Đề luyện có giờ' : 'Đề thi sẵn sàng', value: totals.mocks,
       Icon: ClipboardCheck, color: 'bg-sky-100 text-sky-800', to: '/mocks' },
@@ -161,10 +195,10 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
 
     {catalog.status === 'study' && <section className={`${card} mt-5 p-5`} aria-labelledby="project-progress">
       <h2 id="project-progress" className="mb-3 text-lg font-bold">Tiến độ nội dung</h2>
-      <TopicProgress catalog={catalog} progress={coverage} />
+      <ContentProgress catalog={catalog} progress={coverage} learned={learned} lessonGoal={lessonIds.size} />
       <dl className="grid gap-3 sm:grid-cols-3">
         <div><dt className="font-semibold">Giáo trình</dt>
-          <dd>{nodes.filter(node => node.hasLesson).length} bài đã mở trên web</dd>
+          <dd>{lessonIds.size} bài đã mở trên web</dd>
           <TextLink to="/learn/3.5">Xem bài 3.5 Quá khứ đơn</TextLink>
         </div>
         <div><dt className="font-semibold">Tất cả bộ học</dt>
