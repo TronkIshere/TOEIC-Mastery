@@ -1,15 +1,17 @@
 import { expect, test } from '@playwright/test';
 
 test('recovers once when a deployed practice module fails to load', async ({ page }) => {
-  let failures = 0;
+  let requests = 0;
   await page.route('**/_next/static/chunks/pages/practice-*.js', async route => {
-    if (!failures++) await route.abort('failed');
+    if (++requests === 1) await route.abort('failed');
     else await route.continue();
   });
-  await page.goto('./practice/');
-  await expect(page.getByRole('combobox', { name: 'Chuyên đề', exact: true })).toBeVisible();
-  expect(failures).toBe(2);
-  expect(page.url()).toContain('_refresh=');
+  await page.goto('./practice/?skill=tense-past-simple');
+  await expect(page.getByRole('combobox', { name: 'Chuyên đề', exact: true })).toHaveValue('tense-past-simple');
+  expect(requests).toBe(2);
+  const url = new URL(page.url());
+  expect(url.pathname).toMatch(/\/practice\/$/);
+  expect(url.searchParams.get('skill')).toBe('tense-past-simple');
 });
 
 test('exports lesson HTML, preserves old bookmarks and reloads without a hash', async ({ page, request }) => {
