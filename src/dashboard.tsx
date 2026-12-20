@@ -4,11 +4,11 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, ClipboardCheck, Crosshair, Flame, Repeat2, Target } from 'lucide-react';
 import type { Catalog, Node } from './content';
 import { authoring, catalogTotals } from './content';
-import { ActivityChart } from './activity-chart';
-import { TopicBreakdown, VocabularyBreakdown } from './topic-breakdown';
-import { activityWindow, dailyGoal, loadLearningHistory, progressPercent, topicProgress } from './learning-stats';
+import { ActivityChart } from './common/activity-chart';
+import { ChapterBreakdown, TopicBreakdown, VocabularyBreakdown } from './topic-breakdown';
+import { activityWindow, curriculumProgress, dailyGoal, loadLearningHistory, progressPercent, topicProgress } from './learning-stats';
 import { db, isMastered, vocabularyProgress } from './storage';
-import { card, TextLink } from './ui';
+import { card, TextLink } from './common/ui';
 
 function ProgressRing({ label, value, goal, color, unit, detail }: {
   label: string; value: number; goal: number; color: string; unit: string; detail: string;
@@ -94,9 +94,10 @@ function ContentProgress({ catalog, progress, learned, lessonGoal, vocab }: {
 }
 
 export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] }) {
-  const lessons = useLiveQuery(() => db.lessons.toArray().catch(() => [])) ?? [];
-  const lessonIds = new Set(nodes.filter(n => n.hasLesson).map(n => n.id));
-  const learned = lessons.filter(l => l.completed && lessonIds.has(l.id)).length;
+  const lessons = useLiveQuery(() => db.lessons.toArray().catch(() => []));
+  const curriculum = useMemo(() => curriculumProgress(nodes,
+    new Set(lessons?.filter(l => l.completed).map(l => l.id))), [nodes, lessons]);
+  const { learned, total: lessonGoal } = curriculum;
   const study = catalog.status === 'study';
   const lexemes = useLiveQuery(() => study ? db.lexemes.toArray() : [], [study]);
   const totals = catalogTotals(catalog);
@@ -108,7 +109,7 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
   const recent = eligible.filter(a => a.status === 'completed').slice(0, 5);
   const first = history?.first;
 
-  const start = lessons.length ? Math.min(...lessons.map(l => l.visitedAt)) : undefined;
+  const start = lessons?.length ? Math.min(...lessons.map(l => l.visitedAt)) : undefined;
   const day = start === undefined ? 1 : Math.min(30, Math.max(1, 1 + Math.floor((Date.now() - start) / 86_400_000)));
   const structureStep = {
     to: nodes.length ? '/structure' : '/structure?mode=structure-study',
@@ -128,7 +129,9 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
   const goal = dailyGoal;
   const progress = Math.min(1, today.total / goal);
   const due = reviews.filter(r => authoring || !r.draft);
-  const weak = [...new Set(due.map(r => r.skill))].slice(0, 4);
+  const dueBySkill = new Map<string, number>();
+  for (const { skill } of due) dueBySkill.set(skill, (dueBySkill.get(skill) ?? 0) + 1);
+  const weak = [...dueBySkill].slice(0, 4);
   const metrics = [
     { label: 'Đúng lần đầu', value: first && first.total >= 20 ? `${Math.round(100 * first.correct / first.total)}%` : 'Chưa đủ mẫu',
       Icon: Crosshair, color: 'bg-teal-100 text-teal-800', to: '/progress' },
@@ -185,10 +188,10 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
       <ActivityChart days={days} onPeriodChange={setPeriod} />
       <section className={`${card} flex flex-col gap-3 p-5`}>
         <h2 className="flex items-center gap-2 text-lg font-bold"><Repeat2 size={19} aria-hidden="true" /> Ưu tiên ôn lại</h2>
-        {weak.length ? <ul className="grow divide-y divide-line">{weak.map(id => <li key={id}>
+        {weak.length ? <ul className="grow divide-y divide-line">{weak.map(([id, count]) => <li key={id}>
           <Link className="flex items-center justify-between gap-3 py-3 text-sm font-semibold hover:text-brand" to={`/review?skill=${id}`}>
             {catalog.skills.find(s => s.id === id)?.title ?? id}
-            <span className="shrink-0 rounded-lg bg-tint px-2 py-1 text-brand">{due.filter(r => r.skill === id).length} câu</span>
+            <span className="shrink-0 rounded-lg bg-tint px-2 py-1 text-brand">{count} câu</span>
           </Link>
         </li>)}</ul> : <p className="grow text-sm text-muted">Chưa có lỗi đến hạn. Sau khi làm bài, các câu cần ôn sẽ xuất hiện ở đây.</p>}
         <TextLink to="/review">Mở sổ lỗi</TextLink>
@@ -197,11 +200,11 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
 
     {catalog.status === 'study' && <section className={`${card} mt-5 p-5`} aria-labelledby="project-progress">
       <h2 id="project-progress" className="mb-3 text-lg font-bold">Tiến độ nội dung</h2>
-      <ContentProgress catalog={catalog} progress={coverage} learned={learned} lessonGoal={lessonIds.size}
+      <ContentProgress catalog={catalog} progress={coverage} learned={learned} lessonGoal={lessonGoal}
         vocab={vocabularyProgress(lexemes ?? [])} />
       <dl className="grid gap-3 sm:grid-cols-3">
         <div><dt className="font-semibold">Giáo trình</dt>
-          <dd>{lessonIds.size} bài đã mở trên web</dd>
+          <dd>{lessonGoal} bài đã mở trên web</dd>
           <TextLink to="/learn/3.5">Xem bài 3.5 Quá khứ đơn</TextLink>
         </div>
         <div><dt className="font-semibold">Tất cả bộ học</dt>
@@ -214,6 +217,7 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
         </div>
       </dl>
     </section>}
+    {study && <ChapterBreakdown curriculum={curriculum} />}
     {study && coverage.rows.length > 0 && <TopicBreakdown rows={coverage.rows} />}
     {study && catalog.vocabNodes.length > 0 && lexemes && <VocabularyBreakdown
       chapters={nodes.filter(node => catalog.vocabNodes.includes(node.id))}

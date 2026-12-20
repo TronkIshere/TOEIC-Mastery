@@ -5,7 +5,7 @@ import { Shuffle } from 'lucide-react';
 import { loadVocab } from './content';
 import type { Catalog, Sense } from './content';
 import { db, isMastered, recordLexeme, saveVocabularyQuiz } from './storage';
-import { card, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary, TextLink, useResource } from './ui';
+import { card, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary, TextLink, useResource } from './common/ui';
 import { makeQuiz, vocabularyTerm } from './vocabulary-quiz';
 import type { QuizItem } from './vocabulary-quiz';
 

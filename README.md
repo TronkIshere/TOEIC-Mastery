@@ -11,7 +11,7 @@ English 900 Study Lab là website tự học TOEIC Listening & Reading bằng ti
 | Từ vựng | 2.877 thẻ trong 34 chủ đề, có IPA Mỹ, phát âm, từ loại hoặc nhóm kiến thức, ví dụ và lịch ôn. |
 | Thi thử | 20 đề có thể làm, mỗi đề 200 câu Listening & Reading. |
 
-[Xem các phần còn thiếu và tiêu chí hoàn thành](IMPLEMENTATION_REPORT.md#việc-còn-thiếu-theo-thứ-tự-đề-xuất)
+[Xem các phần còn thiếu và hướng cải thiện](docs/content-editorial-round.md#việc-còn-lại)
 
 ## Các trang trên website
 
@@ -31,6 +31,7 @@ English 900 Study Lab là website tự học TOEIC Listening & Reading bằng ti
 - **Nhịp học của bạn** cho phép đổi giữa 7 và 14 ngày. Chọn một cột để xem số câu đúng, tổng số câu và tỉ lệ đúng của ngày đó. Màu xanh biểu thị câu đúng, màu cam biểu thị câu sai. Biểu đồ tính các lượt làm chuyên đề có câu trả lời, bỏ qua câu để trống và phiên thi thử.
 - **Ưu tiên ôn lại** đưa bạn đến các câu đã tới hạn ôn trong sổ lỗi. Tỉ lệ đúng lần đầu hiển thị sau khi có ít nhất 20 câu khác nhau.
 - **Tiến độ nội dung** hiển thị hai vòng tròn và sáu thanh ngang. Tỷ lệ có ba chữ số thập phân để bạn thấy cả thay đổi nhỏ. Chọn **Cách tính tiến độ** để xem quy tắc ngay trên trang.
+- **Tiến độ từng chương** hiển thị số bài đã học, chưa học và tỷ lệ hoàn thành của 85 chương. Tìm tên chương không dấu, lọc theo phần hoặc trạng thái, rồi chọn **Học tiếp** để mở bài đầu tiên chưa đánh dấu. Chọn **Xem tất cả 85 chương** để xem toàn bộ danh sách.
 - **Toàn bộ website** gồm 35.751 mục. Mỗi bài đã học xong, thẻ từ đã thuộc hoặc câu đã trả lời và nộp tính một mục. Kho hiện có 364 bài học, 2.877 thẻ từ, 18.600 câu luyện, 9.300 câu kiểm tra, 610 câu bổ sung và 4.000 câu thi thử. Câu bỏ trống không tính. Làm lại cùng câu chỉ tính một lần.
 - **Câu chuyên đề** theo dõi riêng 27.900 câu luyện và kiểm tra của 93 chuyên đề. Một chuyên đề hoàn thành khi đã trả lời và nộp đủ 200 câu luyện và 100 câu kiểm tra. Câu đầu tiên tương ứng 0,004% chuyên đề và 0,003% toàn web.
 - **Tiến độ từng chuyên đề** hiển thị số câu đã làm, số còn thiếu ở từng phần Luyện và Kiểm tra, tổng còn thiếu và phần trăm hoàn thành. Trang chủ ưu tiên 5 chuyên đề gần xong. Chọn **Xem tất cả**, tìm tên không dấu hoặc lọc theo trạng thái để xem những chuyên đề khác.
@@ -50,6 +51,8 @@ English 900 Study Lab là website tự học TOEIC Listening & Reading bằng ti
 </details>
 
 ### Học theo chương
+
+Trang **Học theo chương** hiển thị tiến độ của 5 phần và từng chương. Trong 364 bài có 362 bài thuộc 85 chương và 2 bài mở đầu trực tiếp ở Phần III và Phần V. Các bài mở đầu này tính vào phần và tổng giáo trình. Mục chỉ dùng để điều hướng không tính là bài. Một chương có bài mở đầu riêng sẽ tính cả bài đó, ví dụ chương 3 có 13 bài gồm bài mở đầu và 12 thì.
 
 Duyệt giáo trình theo phần, chương và mã mục từ tài liệu Word. Dùng ô **Tìm bài học** để tra tên hoặc mã, chẳng hạn `3.5`. Trong mỗi bài, đọc mục tiêu, lý thuyết và ví dụ song ngữ. Bấm **Đánh dấu đã học** ở đầu bài hoặc **Hoàn thành bài học** ở cuối bài. Dấu ✓ xuất hiện trong cây giáo trình và số bài hoàn thành tăng ở Trang chủ và Thống kê. Bấm **Đã học xong** để bỏ trạng thái. Nút **Lưu dấu trang** dùng riêng để tìm lại bài. Ở mục điều hướng, **Hoàn thành cả mục** yêu cầu xác nhận trước khi cập nhật hàng loạt. [Mở giáo trình](https://tronkishere.github.io/TOEIC-Mastery/#/learn) · [Xem bài 3.5 Quá khứ đơn](https://tronkishere.github.io/TOEIC-Mastery/#/learn/3.5)
 
@@ -255,4 +258,4 @@ npm run dev:public
 - `npm run content:validate` kiểm cấu trúc nguồn. `npm run content:publish` dùng hồ sơ `content/release/` để đối chiếu đáp án, nhóm câu, bản thu và quyền. Các báo cáo kiểm nội bộ nằm trong `.content-audit/`.
 - Mỗi lần push lên `master`, [deploy.yml](.github/workflows/deploy.yml) tự động kiểm tra mã, chạy kiểm thử, build và kiểm tra gói tự học trước khi triển khai lên GitHub Pages. [Xem trạng thái triển khai](https://github.com/TronkIshere/TOEIC-Mastery/actions/workflows/deploy.yml). Vẫn có thể chạy thủ công bằng **Run workflow**. Chỉ bật `include_release` khi muốn đưa thêm gói nội dung đã duyệt từ kho riêng lên web.
 
-[Quyết định kỹ thuật](docs/decisions.md) · [Báo cáo triển khai](IMPLEMENTATION_REPORT.md) · [Ghi chép biên tập](docs/content-editorial-round.md)
+[Quyết định kỹ thuật](docs/decisions.md) · [Quy trình biên tập](docs/content-editorial-round.md)

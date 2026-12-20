@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { card, inputStyle, secondary } from './ui';
+import { card, inputStyle, secondary } from './common/ui';
 
 const patterns = [
   { id: 'SV', translation: 'Các kiện hàng đặt hôm qua đã đến.', spans: [

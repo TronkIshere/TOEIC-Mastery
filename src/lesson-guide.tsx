@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { assetUrl } from './content';
 import type { LessonGuide, Node } from './content';
-import { card, DataTable } from './ui';
+import { card, DataTable } from './common/ui';
 
 export function focusLessonSection(id: string) {
   const section = document.getElementById(id);

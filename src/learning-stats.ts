@@ -1,6 +1,6 @@
 import { db, hasResponse, isTest } from './storage';
 import type { AnswerEvent, Attempt } from './storage';
-import { canTakeMock, type Catalog } from './content';
+import { canTakeMock, type Catalog, type Node } from './content';
 
 type Tally = { correct: number; total: number };
 export const dailyGoal = 20;
@@ -9,6 +9,41 @@ const percent = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 3, maxim
 
 export function progressPercent(value: number, goal: number) {
   return `${percent.format(goal ? 100 * value / goal : 0)}%`;
+}
+
+export type LessonGroup = {
+  id: string; title: string; parentId: string | null;
+  total: number; learned: number; left: number; next?: string;
+};
+
+export function curriculumProgress(nodes: Node[], completed: ReadonlySet<string>) {
+  const groups = new Map<string, LessonGroup>();
+  for (const { id, title, parentId, level } of nodes) {
+    if (level < 3) groups.set(id, { id, title, parentId, total: 0, learned: 0, left: 0 });
+  }
+  let total = 0;
+  let learned = 0;
+  for (const lesson of nodes) {
+    if (!lesson.hasLesson) continue;
+    const done = completed.has(lesson.id);
+    total++;
+    if (done) learned++;
+    // A part or chapter can have a lesson of its own, in addition to its children.
+    const chapter = lesson.level === 3 ? lesson.parentId : lesson.id;
+    const group = chapter ? groups.get(chapter) : undefined;
+    const part = group?.parentId ? groups.get(group.parentId) : undefined;
+    for (const row of [group, part]) {
+      if (!row) continue;
+      row.total++;
+      if (done) row.learned++;
+      else {
+        row.left++;
+        row.next ??= lesson.id;
+      }
+    }
+  }
+  const rows = [...groups.values()].filter(row => row.total > 0);
+  return { total, learned, groups, chapters: rows.filter(row => row.parentId), parts: rows.filter(row => !row.parentId) };
 }
 
 export type TopicRow = {

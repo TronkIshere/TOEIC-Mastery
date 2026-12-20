@@ -2,10 +2,10 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { changeAttempt, clearProgress, createAttempt, db, evaluate, exportBackup, isMastered, mergeBackup,
   parseBackup, recordLesson, recordLexeme, remaining, saveVocabularyQuiz, setLessonCompletion, vocabularyProgress } from './storage';
-import { activityWindow, localDay, progressPercent, summarizeLearning, topicProgress } from './learning-stats';
+import { activityWindow, curriculumProgress, localDay, progressPercent, summarizeLearning, topicProgress } from './learning-stats';
 import { makeQuiz } from './vocabulary-quiz';
 import { studyVersion } from './content';
-import type { Answer, Question } from './content';
+import type { Answer, Node, Question } from './content';
 
 const question: Question = {
   id: 'example-question', revision: 1, type: 'mcq', skill: 'part-5', family: 'family-1',
@@ -18,6 +18,21 @@ const key: Answer = { answerId: 'B', rationale: { A: 'Sau mốc.', B: 'Đúng m�
 beforeEach(async () => { vi.restoreAllMocks(); await clearProgress(); });
 
 describe('IndexedDB session transactions', () => {
+  it('counts chapter introductions and part lessons once, excluding navigational headings', () => {
+    const node = (id: string, parentId: string | null, level: Node['level'], hasLesson = true): Node => ({
+      id, parentId, level, hasLesson, title: id, code: null, ordinal: 0, assessmentPolicy: 'learn-only',
+    });
+    const nodes = [node('part', null, 1), node('chapter', 'part', 2), node('lesson', 'chapter', 3),
+      node('container', 'part', 2, false), node('child', 'container', 3), node('standalone', 'part', 2)];
+    const result = curriculumProgress(nodes, new Set(['part', 'chapter', 'container', 'standalone', 'old']));
+    expect(result).toMatchObject({ learned: 3, total: 5 });
+    expect(result.chapters).toHaveLength(3);
+    expect(result.groups.get('chapter')).toMatchObject({ learned: 1, total: 2, left: 1, next: 'lesson' });
+    expect(result.groups.get('container')).toMatchObject({ learned: 0, total: 1, left: 1, next: 'child' });
+    expect(result.groups.get('standalone')).toMatchObject({ learned: 1, total: 1, left: 0 });
+    expect(result.parts[0]).toMatchObject({ learned: 3, total: 5, left: 2 });
+  });
+
   it('counts submitted answers once per topic pool and excludes unfinished, blank and exam items', async () => {
     const catalog = { version: studyVersion, status: 'study' as const, topicIds: ['part-5'],
       mocks: [{ id: 'mock-01', studyPlayable: true, number: 1, ready: false, candidateRecords: 200 }], skills: [{

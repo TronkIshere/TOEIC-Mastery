@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ChartColumn, ChartLine } from 'lucide-react';
-import { type activityWindow, dailyGoal } from './learning-stats';
+import { type activityWindow, dailyGoal } from '../learning-stats';
 import { card } from './ui';
 
 type Days = ReturnType<typeof activityWindow>['days'];

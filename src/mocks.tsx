@@ -6,7 +6,7 @@ import type { Catalog, ExamPack } from './content';
 import { listeningSessions, loadListening } from './listening';
 import type { ListeningMedia } from './listening';
 import { changeAttempt, createAttempt } from './storage';
-import { card, Empty, ErrorNotice, PageHeader, primary, secondary, TextLink, useResource } from './ui';
+import { card, Empty, ErrorNotice, PageHeader, primary, secondary, TextLink, useResource } from './common/ui';
 
 const mockCheckpoints = [
   ['Listening', '100 câu, khoảng 45 phút theo bản ghi đã đối chiếu.'],

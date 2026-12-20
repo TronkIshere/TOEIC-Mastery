@@ -9,11 +9,11 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { loadCatalog, loadNodes } from './content';
 import type { Catalog, Node } from './content';
 import { db } from './storage';
-import { Empty, ErrorNotice, inputStyle, primary, useResource } from './ui';
+import { Empty, ErrorNotice, inputStyle, primary, useResource } from './common/ui';
 import { Dashboard } from './dashboard';
 
 const Learn = lazy(() => import('./learn').then(m => ({ default: m.Learn })));
-const Vocabulary = lazy(() => import('./learn').then(m => ({ default: m.Vocabulary })));
+const Vocabulary = lazy(() => import('./vocabulary'));
 const VocabularyQuiz = lazy(() => import('./vocabulary-quiz-page'));
 const Setup = lazy(() => import('./practice').then(m => ({ default: m.Setup })));
 const Session = lazy(() => import('./practice').then(m => ({ default: m.Session })));

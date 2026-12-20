@@ -1,6 +1,6 @@
 # Quy trình biên tập và kiểm tra nội dung
 
-Xem [báo cáo hiện trạng](../IMPLEMENTATION_REPORT.md) để biết phần đang mở và phần còn thiếu. Xem [nhật ký các đợt nhập trước](https://github.com/TronkIshere/TOEIC-Mastery/blob/ecb8da80637a77d926796c1a3ba456b8adfad148/docs/content-editorial-round.md) khi cần truy vết số liệu từng đợt.
+Xem [README](../README.md) để biết các tính năng đang mở và [nhật ký các đợt nhập trước](https://github.com/TronkIshere/TOEIC-Mastery/blob/ecb8da80637a77d926796c1a3ba456b8adfad148/docs/content-editorial-round.md) khi cần truy vết số liệu từng đợt.
 
 ## Nguồn và đầu ra
 
@@ -100,6 +100,16 @@ Khi bổ sung nội dung, chạy bộ xuất chuyên đề trước. Bộ xuất
 - `tools/study_scenes.py` tạo 300 sơ đồ sáu đồ vật khác nhau và bản ghi bốn lựa chọn bằng Piper. Chạy công cụ này trước khi xuất lại nếu chưa có MP3. Sơ đồ rèn nghe vị trí, không mô phỏng ảnh chụp. 120 ảnh thi thử vẫn được dùng trong bộ ôn theo ảnh đề.
 - `tools/mock_explanations.py` dùng câu hỏi, lựa chọn, dẫn chứng và bảng quy tắc để bổ sung mã, mẹo và ví dụ cho cả 20 đề. Các đáp án đúng được giữ nguyên. Bảng quy tắc cho phép nhiều câu cùng dạng dùng chung ví dụ. Chạy lại công cụ sau khi thay đổi dữ liệu đề.
 - Đợt rà soát đã sửa 91 bản dịch chuyên đề và điều chỉnh cách ghi IPA trên 13 thẻ. `python tools/check_study_audio.py` dùng PyAV và NumPy để giải mã 3.421 tệp, kiểm tín hiệu và đối chiếu thời lượng 20 bản nghe. Kiểm tra kỹ thuật không xác nhận ngữ nghĩa, độ tự nhiên hay quyền phân phối. Việc rà từng câu, từng âm và hồ sơ ký duyệt vẫn cần người phụ trách.
+
+## Việc còn lại
+
+1. **Rà soát ngân hàng câu hỏi.** Đối chiếu các câu dùng chung ngữ liệu giữa luyện, kiểm tra và thi thử. Ưu tiên bản dịch hỗ trợ, câu có số, phủ định, điều kiện và đáp án dễ gây tranh cãi. Bộ ôn ảnh dùng lại 120 ảnh từ 20 đề nên chưa đo được khả năng xử lý ảnh mới.
+2. **Đa dạng hóa bài luyện.** Bổ sung nhóm ba văn bản cho [Part 7](../public/study/questions/part-7.json), nhóm bốn câu cho Part 6 và thêm cách hỏi cho Part 2–4.
+3. **Thi và chữa bài.** Cho làm riêng Listening hoặc Reading, tách thống kê khỏi thi trọn đề và cho nghe lại đoạn dẫn chứng sau khi nộp.
+4. **Ôn theo lỗi.** Cho chọn nhiều chuyên đề, lưu thứ tự trộn theo nhóm khi mở lại phiên, lọc theo mã lỗi và đánh dấu lỗi đã khắc phục.
+5. **Lộ trình học.** Lưu ngày bắt đầu ổn định, đánh giá đầu vào và gợi ý bài theo kết quả. Bổ sung bài tách cụm, nhận diện động từ hữu hạn và biến đổi câu giữ nghĩa.
+
+Trước khi bật `include_release`, đối chiếu với nguồn Word, kiểm tra IPA, bản thu, mốc nghe và hình ảnh. Lưu sổ duyệt theo phiên bản và hồ sơ quyền phân phối theo [quy định phát hành](decisions.md#source-files-and-approved-release-layout).
 
 ## Kiểm tra lại
 

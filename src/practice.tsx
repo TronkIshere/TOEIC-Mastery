@@ -12,7 +12,7 @@ import { submittedQuestions } from './learning-stats';
 import { StructureStudy } from './structure-study';
 import { challenge, questionType, types } from './study-filters';
 import { Shelf } from './study-shelf';
-import { card, Confirm, DataTable, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary, TextLink, useResource } from './ui';
+import { card, Confirm, DataTable, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary, TextLink, useResource } from './common/ui';
 
 type Area = 'practice' | 'tests' | 'structure' | 'reading' | 'listening';
 const titles: Record<Area, string> = {

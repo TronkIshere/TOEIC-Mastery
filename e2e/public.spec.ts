@@ -86,6 +86,38 @@ test('browses and filters all 93 main topics, including structure and listening 
   await expect(page.getByText('200 câu khả dụng.')).toBeVisible();
 });
 
+test('chapter progress follows lesson marks, navigation headings and the next unread lesson', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./#/');
+  const chapters = page.getByRole('region', { name: 'Tiến độ từng chương', exact: true });
+  await chapters.getByRole('button', { name: 'Xem tất cả 85 chương' }).click();
+  await expect(chapters.getByRole('listitem')).toHaveCount(85);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await chapters.getByLabel('Lọc theo phần giáo trình').selectOption('h0016');
+  await expect(chapters.getByRole('listitem')).toHaveCount(3);
+  await expect(chapters.getByRole('listitem').filter({ hasText: '2. Lộ trình thực hành' })).toContainText('Chưa học 4 bài');
+  await chapters.getByLabel('Lọc theo phần giáo trình').selectOption('h0062');
+  await chapters.getByLabel('Tìm chương').fill('muoi hai thi');
+  const row = chapters.getByRole('listitem').filter({ hasText: '3. Mười hai thì' });
+  await expect(row).toContainText('Đã học 0/13 bài');
+  await row.getByRole('link', { name: 'Bắt đầu' }).click();
+  await page.getByRole('button', { name: 'Đánh dấu đã học' }).click();
+  await expect(page.getByRole('article')).toContainText('Chưa học 12 bài');
+  await page.goto('./#/learn');
+  await page.reload();
+  await chapters.getByLabel('Lọc tiến độ chương').selectOption('active');
+  await expect(row).toContainText('Đã học 1/13 bài');
+  await expect(row).toContainText('7,692%');
+  await row.getByRole('link', { name: 'Học tiếp' }).click();
+  await expect(page.getByRole('heading', { name: '3.1 Hiện tại đơn', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Đánh dấu đã học' }).click();
+  await expect(page.getByRole('article')).toContainText('Chưa học 11 bài');
+  await page.getByRole('button', { name: 'Đã học xong' }).click();
+  await expect(page.getByRole('article')).toContainText('Chưa học 12 bài');
+  await page.goto('./#/');
+  await expect(row).toContainText('Đã học 1/13 bài');
+});
+
 test('public lesson completion survives reload independently of bookmarks', async ({ page }) => {
   await page.goto('./#/learn/3.1');
   await page.getByRole('button', { name: 'Lưu dấu trang' }).click();
@@ -328,7 +360,7 @@ test('opens an approved lesson under a navigation-only chapter', async ({ page }
   await page.goto('./#/learn/h0016');
   await expect(page.getByRole('heading', { name: 'Phần học mẫu' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Đánh dấu đã học' })).toHaveCount(0);
-  await page.getByRole('link', { name: '3.1 Hiện tại đơn', exact: true }).last().click();
+  await page.getByRole('article').getByRole('link', { name: '3.1 Hiện tại đơn 0/1 bài', exact: true }).click();
   await expect(page.getByText('Ví dụ chỉ dùng để kiểm thử tuyến bài học.')).toBeVisible();
   expect(unpublishedLessonRequests).toEqual([]);
   await expect(page.getByRole('link', { name: 'Luyện áp dụng' })).toHaveCount(0);

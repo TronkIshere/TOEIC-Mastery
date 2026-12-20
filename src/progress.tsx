@@ -4,11 +4,11 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { authoring, catalogTotals, loadQuestions, loadAnswers, studyVersion } from './content';
 import type { Catalog } from './content';
 import { ArrowRight, Flame, Target } from 'lucide-react';
-import { ActivityChart } from './activity-chart';
+import { ActivityChart } from './common/activity-chart';
 import { activityWindow, dailyGoal, loadLearningHistory } from './learning-stats';
 import { clearProgress, createAttempt, db, exposedFamilies, exportBackup, mergeBackup, parseBackup } from './storage';
 import type { Backup, Review as ReviewRow, Settings } from './storage';
-import { card, Confirm, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary } from './ui';
+import { card, Confirm, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary } from './common/ui';
 
 const Explanation = lazy(() => import('./practice').then(m => ({ default: m.Explanation })));
 
