@@ -1,46 +1,60 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Award, Trophy } from 'lucide-react';
 
-export function useReveal<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const element = ref.current;
-    if (!element || !window.IntersectionObserver) return;
-    const observer = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) {
-        setVisible(true);
-        observer.disconnect();
-      }
-    });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-  return { ref, reveal: visible ? 'reveal' : '' };
+const listeners = new WeakMap<Element, (visible: boolean) => void>();
+let observer: IntersectionObserver | undefined;
+
+function observe(element: HTMLElement, update: (visible: boolean) => void) {
+  if (!window.IntersectionObserver) {
+    update(true);
+    return;
+  }
+  observer ??= new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      // Wait for a visible portion, then rearm only after the whole row leaves.
+      if (!entry.isIntersecting) listeners.get(entry.target)?.(false);
+      else if (entry.intersectionRatio >= 0.2) listeners.get(entry.target)?.(true);
+    }
+  }, { threshold: [0, 0.2] });
+  listeners.set(element, update);
+  observer.observe(element);
+  return () => {
+    observer?.unobserve(element);
+    listeners.delete(element);
+  };
+}
+
+export function revealOnScroll(element: HTMLElement | null) {
+  if (element) return observe(element, visible => element.toggleAttribute('data-reveal', visible));
 }
 
 const number = new Intl.NumberFormat('vi-VN');
 
-export function CountUp({ value, from = 0, active = true }: { value: number; from?: number; active?: boolean }) {
+export function CountUp({ value, from = 0 }: { value: number; from?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
+  const [active, setActive] = useState(false);
+  useEffect(() => {
+    if (ref.current) return observe(ref.current, setActive);
+  }, []);
   useEffect(() => {
     const el = ref.current;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (!el || !active || from >= value || reduced.matches || document.documentElement.dataset.motion !== 'on') return;
+    if (!el || !active || !value || reduced.matches || document.documentElement.dataset.motion !== 'on') return;
     const start = performance.now();
-    const counter = el;
+    const initial = from < value ? from : 0;
+    const counter = el.lastElementChild as HTMLElement;
     let id: number;
     function frame(now: number) {
-      const t = reduced.matches || document.documentElement.dataset.motion !== 'on' ? 1 : Math.min(1, Math.max(0, now - start) / 620);
-      counter.dataset.rolling = number.format(Math.round(value - (value - from) * (1 - t) ** 3));
+      const t = reduced.matches || document.documentElement.dataset.motion !== 'on' ? 1 : Math.min(1, Math.max(0, now - start) / 920);
+      counter.dataset.rolling = number.format(Math.round(value - (value - initial) * (1 - t) ** 3));
       if (t < 1) id = requestAnimationFrame(frame);
       else delete counter.dataset.rolling;
     }
     id = requestAnimationFrame(frame);
-    return () => { cancelAnimationFrame(id); delete el.dataset.rolling; };
+    return () => { cancelAnimationFrame(id); delete counter.dataset.rolling; };
   }, [value, from, active]);
-  return <span className="counter relative inline-block tabular-nums">
-    <span>{number.format(value)}</span><span aria-hidden="true" ref={ref} className="rolling" />
+  return <span ref={ref} className="counter relative inline-block tabular-nums">
+    <span>{number.format(value)}</span><span aria-hidden="true" className="rolling" />
   </span>;
 }
 

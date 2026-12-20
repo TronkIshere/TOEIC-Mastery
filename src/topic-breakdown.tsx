@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { revealOnScroll } from './common/motion';
 import { Link } from './common/navigation';
 import { ArrowUpRight, Search } from 'lucide-react';
 import { fold, loadVocabIndex, vocabularyTitle, type Node } from './content';
@@ -122,7 +123,7 @@ function Breakdown({ rows, vocabulary = false, parts }: { rows: Row[]; vocabular
       </div>
     </div>
     <ul className="mt-4 divide-y divide-line border-y border-line">
-      {shown.map(row => 'learned' in row ? <li key={row.id} className="grid items-center gap-x-6 gap-y-2 py-3 xl:grid-cols-[2fr_2fr_auto]">
+      {shown.map(row => 'learned' in row ? <li ref={revealOnScroll} key={row.id} className="scroll-in grid items-center gap-x-6 gap-y-2 py-3 xl:grid-cols-[2fr_2fr_auto]">
         <h3><Link to={`/learn/${row.id}`} className="font-semibold hover:underline">
           {row.title} <ArrowUpRight size={14} className="inline text-brand" aria-hidden="true" />
         </Link></h3>
@@ -130,12 +131,12 @@ function Breakdown({ rows, vocabulary = false, parts }: { rows: Row[]; vocabular
         <Link to={`/learn/${row.next ?? row.id}`} className={`${secondary} w-fit xl:min-w-26`}>
           {row.left ? row.learned ? 'Học tiếp' : 'Bắt đầu' : 'Ôn lại'}
         </Link>
-      </li> : 'known' in row ? <li key={row.id} className="grid items-center gap-2 py-4 lg:grid-cols-[2fr_3fr] lg:gap-8">
+      </li> : 'known' in row ? <li ref={revealOnScroll} key={row.id} className="scroll-in grid items-center gap-2 py-4 lg:grid-cols-[2fr_3fr] lg:gap-8">
         <h3><Link to={`/vocabulary?node=${row.id}`} className="font-semibold hover:underline">
           {row.title} <ArrowUpRight size={14} className="inline text-brand" aria-hidden="true" />
         </Link></h3>
         <VocabularyMeter known={row.known} total={row.total} nodeId={row.id} />
-      </li> : <li key={row.id} className="grid grid-cols-2 items-center gap-x-5 gap-y-2 py-3 lg:grid-cols-[1.4fr_1fr_1fr] lg:gap-x-8">
+      </li> : <li ref={revealOnScroll} key={row.id} className="scroll-in grid grid-cols-2 items-center gap-x-5 gap-y-2 py-3 lg:grid-cols-[1.4fr_1fr_1fr] lg:gap-x-8">
         <div className="col-span-2 lg:col-span-1">
           <h3 className="font-semibold">{row.title}</h3>
           <p className="mt-1 text-sm text-muted">

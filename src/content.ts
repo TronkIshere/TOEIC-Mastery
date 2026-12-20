@@ -189,7 +189,14 @@ async function load<S extends z.ZodType>(relative: string, schema: S, root = 'co
   return cache.get(path) as Promise<z.output<S>>;
 }
 
+function loadStudyCatalog() {
+  return load('manifest.json', catalog.refine(data => data.status === 'study' && data.version === studyVersion
+    && data.skills.every(skill => skill.approved === 0) && data.mocks.every(mock => !mock.ready)), 'study')
+    .catch(() => emptyCatalog);
+}
+
 export async function loadCatalog(): Promise<Catalog> {
+  if (!authoring && process.env.NEXT_PUBLIC_REQUIRE_RELEASE === 'false') return loadStudyCatalog();
   try {
     const result = await load('manifest.json', catalog);
     if (result.status !== (authoring ? 'draft' : 'published') || result.version === studyVersion) {
@@ -198,12 +205,7 @@ export async function loadCatalog(): Promise<Catalog> {
     return result;
   } catch (error) {
     if (authoring || process.env.NEXT_PUBLIC_REQUIRE_RELEASE === 'true') throw error;
-    try {
-      return await load('manifest.json', catalog.refine(data => data.status === 'study' && data.version === studyVersion
-        && data.skills.every(skill => skill.approved === 0) && data.mocks.every(mock => !mock.ready)), 'study');
-    } catch {
-      return emptyCatalog;
-    }
+    return loadStudyCatalog();
   }
 }
 

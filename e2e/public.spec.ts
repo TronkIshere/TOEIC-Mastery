@@ -182,6 +182,7 @@ test('flips a filtered vocabulary card and reports the new word on the dashboard
   await page.goto('./');
   const awards = page.getByRole('region', { name: 'Huy hiệu học tập' });
   await expect(awards.getByRole('listitem')).toHaveCount(8);
+  await expect(awards).toContainText('0/32 thành tựu');
   await page.getByRole('link', { name: 'Đánh dấu từ đã thuộc' }).click();
   await page.getByRole('button', { name: 'Lật thẻ', exact: true }).click();
   const deck = page.getByRole('region', { name: 'Lật thẻ từ vựng' });
@@ -205,7 +206,37 @@ test('flips a filtered vocabulary card and reports the new word on the dashboard
   await expect(page.getByRole('button', { name: 'Đã học xong' })).toBeVisible();
   await page.getByRole('link', { name: 'English 900 Study Lab' }).click();
   await expect(awards.getByRole('listitem').first()).toContainText('Đã đạt');
+  await expect(page.getByText('Thành tựu mới!').locator('..')).toContainText('Khởi đầu');
+  await expect(awards).toContainText('2/32 thành tựu');
+  await awards.getByRole('button', { name: /^Đã đạt/ }).click();
+  await expect(awards.getByRole('listitem')).toHaveCount(2);
+  await expect(awards.getByRole('list')).toContainText('Từ đầu tiên');
+  await awards.getByRole('button', { name: /^Chưa đạt/ }).click();
+  await expect(awards.getByRole('listitem')).toHaveCount(30);
+  await awards.getByRole('button', { name: /^Tất cả/ }).click();
+  await expect(awards.getByRole('listitem')).toHaveCount(32);
   await expect(page.getByText('Tiến bộ từ lần xem trước').locator('..')).not.toContainText('Từ vựng đã thuộc');
+});
+
+test('dashboard animations wait for the row and replay on return', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto('./');
+  const awards = page.getByRole('region', { name: 'Huy hiệu học tập' });
+  await expect(awards).toBeVisible();
+  const bar = page.getByRole('progressbar', { name: 'Câu luyện', exact: true }).locator('.bar-fill');
+  const badge = awards.getByRole('listitem').first();
+  await expect(bar).toHaveCSS('animation-name', 'none');
+  await bar.evaluate(el => el.scrollIntoView({ block: 'center' }));
+  await expect(bar).toHaveCSS('animation-name', 'grow-x');
+  await expect(badge).toHaveCSS('animation-name', 'none');
+  await badge.evaluate(el => el.scrollIntoView({ block: 'center' }));
+  await expect(badge).toHaveCSS('animation-name', 'enter-view');
+  await expect(bar).toHaveCSS('animation-name', 'none');
+  await bar.evaluate(el => el.scrollIntoView({ block: 'center' }));
+  await expect(bar).toHaveCSS('animation-name', 'grow-x');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(bar).toHaveCSS('animation-name', 'none');
 });
 
 test('respects reduced motion and the saved display setting without disabling card flips', async ({ page }) => {
