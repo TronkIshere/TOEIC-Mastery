@@ -3,7 +3,8 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Bookmark, Check, ChevronRight, Search, Square, Volume2 } from 'lucide-react';
 import { useVocabularyTts, type VoiceMode } from './vocabulary-tts';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { chapterScope, fold, loadLesson, loadVocab } from './content';
+import { chapterScope, fold, loadLesson, loadVocab, vocabularyTitle } from './content';
+import { VocabularyMeter } from './vocabulary-meter';
 import type { Block, Catalog, Node } from './content';
 import { db, isMastered, recordLesson, recordLexeme, setLessonCompletion } from './storage';
 import { vocabularyTerm } from './vocabulary-quiz';
@@ -357,7 +358,14 @@ export function Vocabulary({ catalog, nodes }: Props) {
   const exercise = catalog.skills.find(skill => skill.kind === 'vocabulary' && id && skill.nodeIds.includes(id));
   const [all, setAll] = useState(false);
   const [pos, setPos] = useState('');
-  const [mastery, setMastery] = useState('');
+  const mastery = params.get('mastery') ?? '';
+  function setMastery(value: string) {
+    const next = new URLSearchParams(params);
+    if (value) next.set('mastery', value);
+    else next.delete('mastery');
+    setParams(next, { replace: true });
+    setLimit(24);
+  }
   const scope = all ? 'all' : id;
   const list = useResource(`${catalog.version}/${scope}`, async () =>
     all ? (await Promise.all(chapters.map(n => loadVocab(catalog.version, n.id)))).flat()
@@ -377,6 +385,7 @@ export function Vocabulary({ catalog, nodes }: Props) {
     if (pos && !s.partOfSpeech?.split(' / ').includes(pos)) return false;
     if (mastery === 'new' && review) return false;
     if (mastery === 'mastered' && !isMastered(review)) return false;
+    if (mastery === 'unmastered' && isMastered(review)) return false;
     if (mastery === 'due' && (!review || review.dueAt > now)) return false;
     if (mastery === 'learning' && (!review || review.step >= 3)) return false;
     if (mastery === 'familiar' && (!review || review.step < 3)) return false;
@@ -400,11 +409,7 @@ export function Vocabulary({ catalog, nodes }: Props) {
           <select className={`${inputStyle} mt-1`} disabled={all} value={id} onChange={e => {
             setParams({ node: e.target.value }); setLimit(24); setPos(''); setQuery('');
           }}>
-            {chapters.map((n, i) => {
-              const prefix = `${n.code}. `;
-              const title = n.code && n.title.startsWith(prefix) ? n.title.slice(prefix.length) : n.title;
-              return <option key={n.id} value={n.id}>{i + 1}. {title}</option>;
-            })}
+            {chapters.map((n, i) => <option key={n.id} value={n.id}>{vocabularyTitle(n, i)}</option>)}
           </select></label>
         <label className="min-w-0 text-sm font-semibold xl:col-span-2">{all ? 'Tìm từ hoặc nghĩa trong toàn kho' : 'Tìm từ hoặc nghĩa trong chủ đề'}
           <input id="vocabulary-search" type="search" placeholder="applicant, ứng viên…" className={`${inputStyle} mt-1`} value={query} onChange={e => { setQuery(e.target.value); setLimit(24); }} />
@@ -416,9 +421,10 @@ export function Vocabulary({ catalog, nodes }: Props) {
           </select>
         </label>
         <label className="min-w-0 text-sm font-semibold">Mức độ ghi nhớ
-          <select className={`${inputStyle} mt-1`} value={mastery} onChange={e => { setMastery(e.target.value); setLimit(24); }}>
+          <select className={`${inputStyle} mt-1`} value={mastery} onChange={e => setMastery(e.target.value)}>
             <option value="">Tất cả thẻ</option>
             <option value="mastered">Đã thuộc</option>
+            <option value="unmastered">Chưa thuộc</option>
             <option value="new">Chưa học</option><option value="learning">Đang học</option>
             <option value="familiar">Đã quen</option><option value="due">Đến hạn ôn</option>
           </select>
@@ -438,6 +444,11 @@ export function Vocabulary({ catalog, nodes }: Props) {
           onChange={e => { setAll(e.target.checked); setPos(''); setLimit(24); }} /> Tìm trong toàn kho</label>
         <p className="text-xs leading-relaxed text-muted md:col-span-2">IPA Mỹ tham khảo, tạo tự động. Với tiền tố và hậu tố, bấm loa để nghe từ minh họa.</p>
       </div>
+      {list.value && <div className={`${card} mb-4 grid gap-3 p-4 sm:grid-cols-[auto_1fr] sm:items-center sm:gap-6`}>
+        <h2 className="font-bold">{all ? 'Tiến độ toàn kho' : 'Tiến độ chủ đề này'}</h2>
+        <VocabularyMeter total={list.value.length}
+          known={list.value.filter(word => isMastered(reviewById.get(word.id))).length} />
+      </div>}
       {exercise && !all && <div className="mb-4 flex flex-wrap gap-2">
         {Boolean(exercise.studyPractice) && <Link className={secondary} to={`/practice?skill=${exercise.id}&node=${id}&size=all`}>
           Luyện {exercise.studyPractice} câu

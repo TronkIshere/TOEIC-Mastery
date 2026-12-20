@@ -34,6 +34,7 @@ English 900 Study Lab là website tự học TOEIC Listening & Reading bằng ti
 - **Toàn bộ website** gồm 35.751 mục. Mỗi bài đã học xong, thẻ từ đã thuộc hoặc câu đã trả lời và nộp tính một mục. Kho hiện có 364 bài học, 2.877 thẻ từ, 18.600 câu luyện, 9.300 câu kiểm tra, 610 câu bổ sung và 4.000 câu thi thử. Câu bỏ trống không tính. Làm lại cùng câu chỉ tính một lần.
 - **Câu chuyên đề** theo dõi riêng 27.900 câu luyện và kiểm tra của 93 chuyên đề. Một chuyên đề hoàn thành khi đã trả lời và nộp đủ 200 câu luyện và 100 câu kiểm tra. Câu đầu tiên tương ứng 0,004% chuyên đề và 0,003% toàn web.
 - **Tiến độ từng chuyên đề** hiển thị số câu đã làm, số còn thiếu ở từng phần Luyện và Kiểm tra, tổng còn thiếu và phần trăm hoàn thành. Trang chủ ưu tiên 5 chuyên đề gần xong. Chọn **Xem tất cả**, tìm tên không dấu hoặc lọc theo trạng thái để xem những chuyên đề khác.
+- **Tiến độ từng chủ đề từ vựng** cho biết số từ đã thuộc trên tổng số thẻ, số chưa thuộc và tỷ lệ hoàn thành của 34 chủ đề. Bấm tên chủ đề để mở cả bộ hoặc bấm số **Đã thuộc** hay **Chưa thuộc** để mở đúng nhóm từ. Chọn **Xem tất cả 34 chủ đề** hoặc tìm tên không dấu. Bảng ưu tiên các chủ đề đang học và còn ít từ chưa thuộc.
 - Bấm **Luyện** hoặc **Kiểm tra** trên từng dòng để mở đúng bộ. Nếu phần đó đang làm dở, trang tự chọn **Chỉ lấy nhóm còn câu chưa làm**. Câu bỏ trống vẫn có thể làm tiếp. Các nhóm dùng chung đoạn nghe hoặc bài đọc được giữ nguyên nên số câu mở có thể lớn hơn số còn thiếu. Mỗi câu đã trả lời và nộp chỉ được tính một lần.
 - Chọn **Kiểm tra từ đã thuộc** để trộn từ giữa các chủ đề. Trang chủ hiển thị điểm lượt kiểm tra từ gần nhất.
 
@@ -116,6 +117,7 @@ Chọn **Kiểm tra chủ đề**, **Kiểm tra hỗn hợp** hoặc **Kiểm tr
 - IPA Mỹ được tạo tự động để tham khảo. Khi nội dung đọc khác tiêu đề, thẻ hiển thị rõ phần tiếng Anh tương ứng với IPA. Với tiền tố, hậu tố và gốc từ, bạn sẽ nghe một từ minh họa.
 - Nghĩa tiếng Việt hiện ngay dưới mỗi từ. Bấm vào từ để xem ví dụ và bài gốc. Thẻ có dữ liệu đối chiếu từ Word sẽ hiện họ từ hoặc các cụm liên quan. Chọn một cụm để tra trong toàn kho.
 - Tích **Đã thuộc** trên thẻ hoặc chọn **Đã nhớ** để đưa từ vào danh sách kiểm tra và cập nhật lịch ôn. Bỏ tích hoặc chọn **Cần ôn** để đưa từ ra khỏi danh sách. Để xem mọi từ đã đánh dấu, bật **Tìm trong toàn kho** và chọn **Mức độ ghi nhớ → Đã thuộc**.
+- **Chưa thuộc** gồm cả thẻ chưa học và thẻ cần ôn. Thanh tiến độ phía trên các thẻ luôn tính cả chủ đề đang chọn, kể cả khi tìm kiếm hoặc lọc. Bật **Tìm trong toàn kho** để xem tiến độ trên 2.877 thẻ.
 - [Kiểm tra từ đã thuộc](https://tronkishere.github.io/TOEIC-Mastery/#/vocabulary/quiz) trộn các thẻ đã đánh dấu từ mọi chủ đề. Chọn số từ rồi bấm **Trộn và bắt đầu**. Chọn nghĩa tiếng Việt và nộp để xem điểm, từ sai và nghĩa đúng. Nếu chưa đủ lựa chọn, trang dùng thêm nghĩa khác trong kho làm phương án nhiễu. Bấm **Trộn lại** để làm lượt mới.
 - Lọc **Đến hạn ôn** để xem lại. Bộ lọc **Đã quen** gồm thẻ đạt lịch ôn 14 hoặc 30 ngày. Khi xem từng chủ đề, nút **Luyện** và **Kiểm tra** mở bộ câu hỏi tương ứng nếu có.
 

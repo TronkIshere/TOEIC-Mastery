@@ -863,7 +863,7 @@ def audit_dist():
                 exercise_audio.add(audio.removeprefix("study/"))
         pronunciation = {name for name in study_files if re.fullmatch(r"audio/vocab/[0-9a-f]{20}\.mp3", name)}
         if not (mock_files | exercise_audio) <= study_files.keys() or not isinstance(expected_study, dict) or study_files != expected_study or any(
-                not re.fullmatch(r"(manifest|curriculum|lessons/part-[1-5]|(?:questions|answers|vocab)/[a-z0-9-]+)\.json"
+                not re.fullmatch(r"(manifest|curriculum|vocab-index|lessons/part-[1-5]|(?:questions|answers|vocab)/[a-z0-9-]+)\.json"
                                  r"|audio/h[0-9]+\.mp3", name)
                 for name in study_files.keys() - mock_files - exercise_audio - pronunciation):
             raise ValueError("Unexpected file or checksum mismatch in the web study material.")
@@ -875,7 +875,10 @@ def audit_dist():
             if (actual_vocab_paths != vocab_paths or len(vocab_paths) != len(vocab_nodes)
                     or not set(vocab_nodes) <= curriculum_nodes):
                 raise ValueError("Study vocabulary topic files do not match the catalog.")
-            cards = [card for name in vocab_paths for card in read(study_root / name)]
+            decks = {node: read(study_root / f"vocab/{node}.json") for node in vocab_nodes}
+            if read(study_root / "vocab-index.json") != {node: [c["id"] for c in deck] for node, deck in decks.items()}:
+                raise ValueError("Vocabulary progress index does not match the study cards.")
+            cards = [card for deck in decks.values() for card in deck]
             if ({card.get("audio") for card in cards} != {"study/" + p for p in pronunciation}
                     or any(not all(card.get(k, "").strip() for k in ("example", "ipa", "spokenText", "partOfSpeech"))
                            for card in cards)):

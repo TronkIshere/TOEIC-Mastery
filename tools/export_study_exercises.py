@@ -225,6 +225,12 @@ def export_study_exercises(root, curriculum, vocabulary_nodes):
     return skills, files
 
 
+def export_vocabulary_index(root, nodes):
+    path = "vocab-index.json"
+    write(root / path, {node: [card["id"] for card in read(root / f"vocab/{node}.json")] for node in nodes})
+    return path
+
+
 def export_study_vocabulary(root, curriculum, blocks):
     verify_curriculum(curriculum, blocks)
     source = Path("content/source")
@@ -276,4 +282,6 @@ def export_study_vocabulary(root, curriculum, blocks):
         path = f"vocab/{node['id']}.json"
         write(root / path, groups[node["code"]])
         files.append(path)
-    return [node["id"] for node in topics], len(records), files
+    nodes = [node["id"] for node in topics]
+    files.append(export_vocabulary_index(root, nodes))
+    return nodes, len(records), files

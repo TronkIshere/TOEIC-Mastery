@@ -5,9 +5,9 @@ import { ArrowRight, BookOpen, ClipboardCheck, Crosshair, Flame, Repeat2, Target
 import type { Catalog, Node } from './content';
 import { authoring, catalogTotals } from './content';
 import { ActivityChart } from './activity-chart';
-import { TopicBreakdown } from './topic-breakdown';
+import { TopicBreakdown, VocabularyBreakdown } from './topic-breakdown';
 import { activityWindow, dailyGoal, loadLearningHistory, progressPercent, topicProgress } from './learning-stats';
-import { db, vocabularyProgress } from './storage';
+import { db, isMastered, vocabularyProgress } from './storage';
 import { card, TextLink } from './ui';
 
 function ProgressRing({ label, value, goal, color, unit, detail }: {
@@ -31,10 +31,10 @@ function ProgressRing({ label, value, goal, color, unit, detail }: {
   </div>;
 }
 
-function ContentProgress({ catalog, progress, learned, lessonGoal }: {
+function ContentProgress({ catalog, progress, learned, lessonGoal, vocab }: {
   catalog: Catalog; progress: ReturnType<typeof topicProgress>; learned: number; lessonGoal: number;
+  vocab: ReturnType<typeof vocabularyProgress>;
 }) {
-  const vocab = useLiveQuery(async () => vocabularyProgress(await db.lexemes.toArray()));
   const { practice, tests, practiceGoal, testGoal, complete, topics, extra, extraGoal, examQuestions, examGoal } = progress;
   const done = practice + tests;
   const goal = practiceGoal + testGoal;
@@ -43,7 +43,7 @@ function ContentProgress({ catalog, progress, learned, lessonGoal }: {
   const series = [
     { label: 'Câu luyện', value: practice, goal: practiceGoal, color: 'bg-brand', to: '/practice' },
     { label: 'Câu kiểm tra', value: tests, goal: testGoal, color: 'bg-good', to: '/tests' },
-    { label: 'Từ vựng đã thuộc', value: Math.min(vocab?.mastered ?? 0, vocabGoal), goal: vocabGoal, color: 'bg-violet-500', to: '/vocabulary' },
+    { label: 'Từ vựng đã thuộc', value: Math.min(vocab.mastered, vocabGoal), goal: vocabGoal, color: 'bg-violet-500', to: '/vocabulary' },
     { label: 'Bài đã học xong', value: learned, goal: lessonGoal, color: 'bg-sky-500', to: '/learn' },
     { label: 'Câu thi thử', value: examQuestions, goal: examGoal, color: 'bg-amber-500', to: '/mocks' },
     { label: 'Câu bổ sung', value: extra, goal: extraGoal, color: 'bg-rose-500', to: '/practice' },
@@ -85,8 +85,8 @@ function ContentProgress({ catalog, progress, learned, lessonGoal }: {
           Câu bổ sung gồm bài cấu trúc, bảy mẫu câu và bài nghe theo sơ đồ.</p>
       </details>
       <div className="flex flex-wrap items-center gap-x-3">
-        {!!vocab?.total && <span>Lần kiểm tra từ gần nhất đúng {vocab.correct}/{vocab.total}</span>}
-        {vocab?.mastered ? <TextLink to="/vocabulary/quiz">Kiểm tra từ đã thuộc</TextLink>
+        {!!vocab.total && <span>Lần kiểm tra từ gần nhất đúng {vocab.correct}/{vocab.total}</span>}
+        {vocab.mastered ? <TextLink to="/vocabulary/quiz">Kiểm tra từ đã thuộc</TextLink>
           : <TextLink to="/vocabulary">Đánh dấu từ đã thuộc</TextLink>}
       </div>
     </div>
@@ -98,6 +98,7 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
   const lessonIds = new Set(nodes.filter(n => n.hasLesson).map(n => n.id));
   const learned = lessons.filter(l => l.completed && lessonIds.has(l.id)).length;
   const study = catalog.status === 'study';
+  const lexemes = useLiveQuery(() => study ? db.lexemes.toArray() : [], [study]);
   const totals = catalogTotals(catalog);
   const history = useLiveQuery(() => loadLearningHistory(study ? 'study' : 'published').catch(() => undefined), [study]);
   const coverage = useMemo(() => topicProgress(catalog, history?.attempts ?? []), [catalog, history]);
@@ -196,7 +197,8 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
 
     {catalog.status === 'study' && <section className={`${card} mt-5 p-5`} aria-labelledby="project-progress">
       <h2 id="project-progress" className="mb-3 text-lg font-bold">Tiến độ nội dung</h2>
-      <ContentProgress catalog={catalog} progress={coverage} learned={learned} lessonGoal={lessonIds.size} />
+      <ContentProgress catalog={catalog} progress={coverage} learned={learned} lessonGoal={lessonIds.size}
+        vocab={vocabularyProgress(lexemes ?? [])} />
       <dl className="grid gap-3 sm:grid-cols-3">
         <div><dt className="font-semibold">Giáo trình</dt>
           <dd>{lessonIds.size} bài đã mở trên web</dd>
@@ -213,6 +215,9 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
       </dl>
     </section>}
     {study && coverage.rows.length > 0 && <TopicBreakdown rows={coverage.rows} />}
+    {study && catalog.vocabNodes.length > 0 && lexemes && <VocabularyBreakdown
+      chapters={nodes.filter(node => catalog.vocabNodes.includes(node.id))}
+      mastered={new Set(lexemes.filter(isMastered).map(s => s.id))} />}
     <section aria-labelledby="today" className="mt-8">
       <h2 id="today" className="mb-3 text-xl font-bold">Lộ trình hôm nay</h2>
       <div className="grid gap-3 md:grid-cols-3">{steps.map(({ to, title, detail, Icon }) => <Link key={to} to={to}

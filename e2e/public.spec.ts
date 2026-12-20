@@ -121,6 +121,44 @@ test('public vocabulary numbers the Word topics from one', async ({ page }) => {
   await expect(entry.getByText('ứng viên', { exact: true })).toBeVisible();
 });
 
+test('tracks each vocabulary deck and opens its mastered and remaining cards on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./#/');
+  const decks = page.getByRole('region', { name: 'Tiến độ từng chủ đề từ vựng' });
+  await decks.getByRole('button', { name: 'Xem tất cả 34 chủ đề' }).click();
+  await expect(decks.getByRole('listitem')).toHaveCount(34);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await decks.getByLabel('Tìm chủ đề từ vựng').fill('tuyen dung');
+  const first = decks.getByRole('listitem').filter({ hasText: '1. Tuyển dụng và nhân sự' });
+  await expect(first).toContainText('Đã thuộc 0/40');
+  await first.getByRole('link', { name: 'Chưa thuộc 40' }).click();
+  const filter = page.getByRole('combobox', { name: 'Mức độ ghi nhớ' });
+  await expect(filter).toHaveValue('unmastered');
+  const mark = page.getByRole('checkbox', { name: 'Đã thuộc applicant', exact: true });
+  await mark.click();
+  await expect(page.getByText('39 mục trong bộ lọc')).toBeVisible();
+  await expect(mark).toHaveCount(0);
+  await page.getByRole('checkbox', { name: 'Đã thuộc onboarding', exact: true }).click();
+  await expect(page.getByText('Đã thuộc 2/40', { exact: true })).toBeVisible();
+  await page.goto('./#/');
+  await page.reload();
+  await expect(first.getByText('5,000%')).toBeVisible();
+  await expect(first).toContainText('Chưa thuộc 38');
+  await expect(decks.getByRole('listitem').nth(1)).toContainText('Đã thuộc 0/40');
+  await decks.getByLabel('Lọc tiến độ từ vựng').selectOption('active');
+  await expect(decks.getByRole('listitem')).toHaveCount(1);
+  await first.getByRole('link', { name: 'Đã thuộc 2/40' }).click();
+  await expect(filter).toHaveValue('mastered');
+  await expect(page.getByText('2 mục trong bộ lọc', { exact: true })).toBeVisible();
+  await mark.click();
+  await expect(page.getByText('Đã thuộc 1/40', { exact: true })).toBeVisible();
+  await filter.selectOption('unmastered');
+  await expect(mark).toBeVisible();
+  await expect(mark).not.toBeChecked();
+  await page.goto('./#/');
+  await expect(first).toContainText('Chưa thuộc 39');
+});
+
 test('marks words, quizzes only marked cards and updates the dashboard after submission', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./#/vocabulary/quiz');

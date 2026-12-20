@@ -235,6 +235,13 @@ function studyOrRelease<S extends z.ZodType>(version: string, path: string, sche
   return version === studyVersion ? load(path, schema, 'study') : load(`releases/${safeKey.parse(version)}/${path}`, schema);
 }
 export const loadVocab = (version: string, id: string) => studyOrRelease(version, `vocab/${safeKey.parse(id)}.json`, z.array(sense));
+export const loadVocabIndex = () => load('vocab-index.json', z.record(safeKey, z.array(safeKey)), 'study');
+
+export function vocabularyTitle(node: Node, index: number) {
+  const prefix = `${node.code}. `;
+  const title = node.code && node.title.startsWith(prefix) ? node.title.slice(prefix.length) : node.title;
+  return `${index + 1}. ${title}`;
+}
 export const loadQuestions = (version: string, skill: string) => studyOrRelease(version, `questions/${safeKey.parse(skill)}.json`, pack);
 export const loadAnswers = (version: string, skill: string) => studyOrRelease(version, `answers/${safeKey.parse(skill)}.json`, answerPack);
 export function loadExam(version: string, id: string) {

@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Search } from 'lucide-react';
-import { fold } from './content';
+import { fold, loadVocabIndex, vocabularyTitle, type Node } from './content';
 import { progressPercent, type TopicRow } from './learning-stats';
-import { card, inputStyle, secondary } from './ui';
+import { card, ErrorNotice, inputStyle, secondary, useResource } from './ui';
+import { VocabularyMeter } from './vocabulary-meter';
 
 function topicLink(id: string, test: boolean, resume: boolean) {
   const mode = test ? 'test' : 'practice';
@@ -40,49 +41,83 @@ function TopicPool({ row, test = false }: { row: TopicRow; test?: boolean }) {
 
 const previewSize = 5;
 
+type VocabularyRow = { id: string; title: string; total: number; known: number; left: number };
+
+export function VocabularyBreakdown({ chapters, mastered }: { chapters: Node[]; mastered: Set<string> }) {
+  const index = useResource('study-vocabulary-index', loadVocabIndex);
+  if (index.error) return <ErrorNotice error={index.error} retry={index.retry} />;
+  if (!index.value) return <p role="status">Đang tải tiến độ từ vựng…</p>;
+  const decks = index.value;
+  if (chapters.some(node => !decks[node.id]?.length)) {
+    return <ErrorNotice error={new Error('Thiếu danh sách thẻ của chủ đề từ vựng.')} />;
+  }
+  const rows = chapters.map((node, i) => {
+    const ids = decks[node.id];
+    const known = ids.filter(id => mastered.has(id)).length;
+    return { id: node.id, title: vocabularyTitle(node, i), total: ids.length, known, left: ids.length - known };
+  });
+  return <Breakdown rows={rows} vocabulary />;
+}
+
 export function TopicBreakdown({ rows }: { rows: TopicRow[] }) {
+  return <Breakdown rows={rows} />;
+}
+
+type Row = TopicRow | VocabularyRow;
+const done = (row: Row) => 'known' in row ? row.known : row.practice + row.tests;
+const pending = (row: Row) => row.left > 0 && done(row) > 0;
+
+function Breakdown({ rows, vocabulary = false }: { rows: Row[]; vocabulary?: boolean }) {
+  const heading = vocabulary ? 'vocabulary-breakdown' : 'topic-breakdown';
+  const noun = vocabulary ? 'chủ đề' : 'chuyên đề';
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('');
   const [expanded, setExpanded] = useState(false);
   const needle = fold(query);
-  const pending = (row: TopicRow) => row.left > 0 && row.practice + row.tests > 0;
   const visible = rows.filter(row => {
     if (needle && !fold(row.title).includes(needle)) return false;
     switch (filter) {
       case 'active': return pending(row);
-      case 'new': return !row.practice && !row.tests;
+      case 'new': return !done(row);
       case 'complete': return !row.left;
-      case 'practice': return row.practice < row.practiceGoal;
-      case 'test': return row.tests < row.testGoal;
+      case 'practice': return 'practice' in row && row.practice < row.practiceGoal;
+      case 'test': return 'tests' in row && row.tests < row.testGoal;
       default: return true;
     }
-  }).sort((a, b) => Number(!a.left) - Number(!b.left) || a.left - b.left);
+  }).sort((a, b) => Number(pending(b)) - Number(pending(a)) || Number(!a.left) - Number(!b.left)
+    || (pending(a) ? a.left - b.left : 0));
   const shown = expanded ? visible : visible.slice(0, previewSize);
-  return <section aria-labelledby="topic-breakdown" className={`${card} mt-5 p-4 sm:p-5`}>
+  const search = vocabulary ? 'Tìm chủ đề từ vựng' : 'Tìm chuyên đề';
+  return <section aria-labelledby={heading} className={`${card} mt-5 p-4 sm:p-5`}>
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h2 id="topic-breakdown" className="text-lg font-bold">Tiến độ từng chuyên đề</h2>
-        <p className="mt-1 text-sm text-muted">{rows.filter(pending).length} đang làm · {rows.filter(r => !r.left).length}/{rows.length} hoàn thành</p>
+        <h2 id={heading} className="text-lg font-bold">{vocabulary ? 'Tiến độ từng chủ đề từ vựng' : 'Tiến độ từng chuyên đề'}</h2>
+        <p className="mt-1 text-sm text-muted">{rows.filter(pending).length} {vocabulary ? 'đang học' : 'đang làm'} · {rows.filter(r => !r.left).length}/{rows.length} hoàn thành</p>
       </div>
       <div className="flex w-full flex-col gap-2 sm:flex-row xl:w-auto">
         <label className="relative flex-1">
           <Search size={16} aria-hidden="true" className="absolute top-3.5 left-3 text-muted" />
-          <input type="search" aria-label="Tìm chuyên đề" placeholder="Tìm chuyên đề" className={`${inputStyle} pl-9`}
+          <input type="search" aria-label={search} placeholder={search} className={`${inputStyle} pl-9`}
             value={query} onChange={e => { setQuery(e.target.value); setExpanded(false); }} />
         </label>
-        <select aria-label="Lọc tiến độ chuyên đề" className={`${inputStyle} sm:w-auto`} value={filter}
+        <select aria-label={vocabulary ? 'Lọc tiến độ từ vựng' : 'Lọc tiến độ chuyên đề'} className={`${inputStyle} sm:w-auto`} value={filter}
           onChange={e => { setFilter(e.target.value); setExpanded(false); }}>
-          <option value="">Tất cả chuyên đề</option>
-          <option value="active">Đang làm</option>
-          <option value="practice">Còn câu luyện</option>
-          <option value="test">Còn câu kiểm tra</option>
-          <option value="new">Chưa bắt đầu</option>
-          <option value="complete">Đã hoàn thành</option>
+          <option value="">Tất cả {noun}</option>
+          <option value="active">{vocabulary ? 'Đang học' : 'Đang làm'}</option>
+          {!vocabulary && <option value="practice">Còn câu luyện</option>}
+          {!vocabulary && <option value="test">Còn câu kiểm tra</option>}
+          <option value="new">{vocabulary ? 'Chưa thuộc từ nào' : 'Chưa bắt đầu'}</option>
+          <option value="complete">{vocabulary ? 'Đã thuộc hết' : 'Đã hoàn thành'}</option>
         </select>
       </div>
     </div>
     <ul className="mt-4 divide-y divide-line border-y border-line">
-      {shown.map(row => <li key={row.id} className="grid grid-cols-2 items-center gap-x-5 gap-y-2 py-3 lg:grid-cols-[1.4fr_1fr_1fr] lg:gap-x-8">
+      {shown.map(row => 'known' in row ? <li key={row.id} className="grid items-center gap-2 py-4 lg:grid-cols-[2fr_3fr] lg:gap-8">
+        <h3><Link to={`/vocabulary?node=${row.id}`} className="font-semibold hover:underline">
+          {row.title} <ArrowUpRight size={14} className="inline text-brand" aria-hidden="true" />
+        </Link></h3>
+        <VocabularyMeter known={row.known} total={row.total} nodeId={row.id} />
+      </li> : <li key={row.id} className="grid grid-cols-2 items-center gap-x-5 gap-y-2 py-3 lg:grid-cols-[1.4fr_1fr_1fr] lg:gap-x-8">
         <div className="col-span-2 lg:col-span-1">
           <h3 className="font-semibold">{row.title}</h3>
           <p className="mt-1 text-sm text-muted">
@@ -96,13 +131,13 @@ export function TopicBreakdown({ rows }: { rows: TopicRow[] }) {
     </ul>
     <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
       <p aria-live="polite" className="text-sm text-muted">
-        {visible.length ? `Hiển thị ${shown.length}/${visible.length} chuyên đề` : 'Không có chuyên đề phù hợp.'}
+        {visible.length ? `Hiển thị ${shown.length}/${visible.length} ${noun}` : `Không có ${noun} phù hợp.`}
       </p>
       {visible.length > previewSize && <button type="button" aria-expanded={expanded} className={secondary}
         onClick={() => {
-          if (expanded) document.getElementById('topic-breakdown')?.scrollIntoView({ block: 'center' });
+          if (expanded) document.getElementById(heading)?.scrollIntoView({ block: 'center' });
           setExpanded(!expanded);
-        }}>{expanded ? 'Thu gọn' : `Xem tất cả ${visible.length} chuyên đề`}</button>}
+        }}>{expanded ? 'Thu gọn' : `Xem tất cả ${visible.length} ${noun}`}</button>}
     </div>
   </section>;
 }
