@@ -27,3 +27,7 @@ content/media-src/
 /question-book/
 /MASTER_PROMPT.md
 /QUESTION_BANK_REPORT.md
+
+.next/
+next-env.d.ts
+out/

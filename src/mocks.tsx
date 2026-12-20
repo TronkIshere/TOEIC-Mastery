@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useRouteParams } from './common/navigation';
 import { ClipboardList, LockKeyhole } from 'lucide-react';
-import { authoring, canTakeMock, catalogTotals, loadExam } from './content';
+import { assetUrl, authoring, canTakeMock, catalogTotals, loadExam } from './content';
 import type { Catalog, ExamPack } from './content';
 import { listeningSessions, loadListening } from './listening';
 import type { ListeningMedia } from './listening';
@@ -40,7 +40,7 @@ export function Mocks({ catalog }: { catalog: Catalog }) {
 }
 
 export function MockSetup({ catalog }: { catalog: Catalog }) {
-  const { examId } = useParams();
+  const { examId } = useRouteParams();
   const mock = catalog.mocks.find(entry => entry.id === examId);
   if (!mock) return <Empty title="Không tìm thấy đề"><Link className={secondary} to="/mocks">Về thư viện đề</Link></Empty>;
   if (canTakeMock(mock, catalog.status)) return <ReadyMock key={mock.id} id={mock.id} version={catalog.version} study={catalog.status === 'study'} />;
@@ -108,7 +108,7 @@ function Preflight({ exam, version, study }: { exam: ExamPack; version: string; 
       }
       prepared.current = null;
       listeningSessions.set(attempt.id, media);
-      navigate(`/exam/${attempt.id}`, { replace: true });
+      navigate(`/exam/?id=${attempt.id}`, { replace: true });
     } catch (cause) {
       media.audio.pause();
       media.audio.currentTime = 0;
@@ -120,7 +120,7 @@ function Preflight({ exam, version, study }: { exam: ExamPack; version: string; 
     <section className={`${card} max-w-2xl space-y-4 p-5`}>
       <h2 className="text-lg font-bold">Kiểm tra tài nguyên và âm lượng</h2>
       <p className="text-sm text-muted">Tải tệp của đề và xác minh mã kiểm tra trước khi bắt đầu. Rời hoặc tải lại màn hình trong phần Listening sẽ đánh dấu phiên bị gián đoạn.</p>
-      {study && <p className="text-sm text-muted">Audio tổng hợp và ảnh tạo bằng AI. <a className="underline" href={`${import.meta.env.BASE_URL}study/mocks/credits.txt`}>Nguồn và giấy phép tư liệu</a></p>}
+      {study && <p className="text-sm text-muted">Audio tổng hợp và ảnh tạo bằng AI. <a className="underline" href={assetUrl('study/mocks/credits.txt')}>Nguồn và giấy phép tư liệu</a></p>}
       <div className="flex flex-wrap gap-2">
         <button className={secondary} disabled={ready || busy} onClick={() => void verify()}>{ready ? 'Đã xác minh tệp' : busy ? 'Đang chuẩn bị…' : 'Kiểm tra tài nguyên'}</button>
         <button className={secondary} disabled={!ready || busy} onClick={() => {

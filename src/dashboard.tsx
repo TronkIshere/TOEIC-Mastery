@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Link } from 'react-router-dom';
+import { Link } from './common/navigation';
 import { ArrowRight, BookOpen, ClipboardCheck, Crosshair, Flame, Repeat2, Target } from 'lucide-react';
 import type { Catalog, Node } from './content';
 import { authoring, catalogTotals } from './content';
@@ -192,7 +192,7 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
           : today.total ? `Bạn đã trả lời đúng ${today.correct} trong ${today.total} câu hôm nay.`
             : 'Thử sức với 20 câu hôm nay để duy trì thói quen học.'}</p>
         <div className="mt-5 flex flex-wrap gap-3">
-          <Link to={active ? `/${active.exam ? 'exam' : 'session'}/${active.id}` : progress === 1 && due.length ? '/review' : catalog.skills.length ? '/practice' : '/structure?mode=structure-study'}
+          <Link to={active ? `/${active.exam ? 'exam' : 'session'}/?id=${active.id}` : progress === 1 && due.length ? '/review' : catalog.skills.length ? '/practice' : '/structure?mode=structure-study'}
             className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-teal-300 px-4 font-bold text-navy hover:bg-teal-200">
             {active ? 'Tiếp tục buổi học' : progress === 1 && due.length ? 'Ôn câu sai' : 'Luyện ngay'}<ArrowRight size={17} aria-hidden="true" />
           </Link>
@@ -273,7 +273,7 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
     <div className="mt-5">
       <section className={`${card} p-5`}><h2 className="text-lg font-bold">Kết quả gần đây</h2>
         {recent.length ? <ul className="mt-3 divide-y divide-line">{recent.map(a => <li key={a.id} className="py-2">
-          <Link to={`/results/${a.id}`} className="flex flex-wrap justify-between gap-2 text-brand hover:underline">
+          <Link to={`/results/?id=${a.id}`} className="flex flex-wrap justify-between gap-2 text-brand hover:underline">
             <span>{a.exam ? 'Thi thử' : catalog.skills.find(s => s.id === a.questions[0]?.skill)?.title ?? 'Luyện tập'}</span>
             {new Date(a.updatedAt).toLocaleDateString('vi-VN')} · {Object.values(a.results).filter(r => r.correct).length}/{a.questions.length}{a.draft ? ' · Nháp' : ''}
           </Link>

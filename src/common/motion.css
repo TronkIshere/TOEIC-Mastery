@@ -18,7 +18,7 @@
 @keyframes shine { 40% { box-shadow: 0 0 28px #5eead477 } }
 @keyframes rise { 70% { opacity: 1 } to { opacity: 0; transform: translateY(-16px) } }
 @keyframes tick { from { stroke-dashoffset: 28 } }
-@keyframes timeline { from { left: var(--from, 50%) } }
+@keyframes timeline { from { left: var(--last-tense, 50%) } }
 @keyframes sprinkle {
   0% { transform: translateY(-12px) rotate(0deg); opacity: 0 }
   15% { opacity: 1 }

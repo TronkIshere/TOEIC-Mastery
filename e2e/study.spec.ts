@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 test('finds theory passages and resumes a bookmarked lesson', async ({ page }) => {
-  await page.goto('./#/learn/3.5');
+  await page.goto('./learn/3.5/');
   const outline = page.getByRole('navigation', { name: 'Mục nhanh trong bài' });
   await outline.getByRole('button', { name: 'Đối chiếu' }).click();
   const body = page.getByRole('region', { name: 'Nội dung lý thuyết' });
@@ -24,13 +24,13 @@ test('finds theory passages and resumes a bookmarked lesson', async ({ page }) =
   const bookmark = page.getByRole('button', { name: /[Ll]ưu dấu trang/ });
   await bookmark.click();
   await expect(bookmark).toHaveAttribute('aria-pressed', 'true');
-  await page.goto('./#/learn');
+  await page.goto('./learn/');
   await page.getByText('Các mục đã đánh dấu (1)').click();
   await expect(page.getByRole('link', { name: '3.5 Quá khứ đơn', exact: true })).toBeVisible();
   await page.getByRole('link', { name: /Đọc tiếp · 3.5/ }).click();
   await page.getByRole('link', { name: /Mục tiếp · 3.6/ }).click();
   await expect(page.getByRole('heading', { name: '3.6 Quá khứ tiếp diễn' })).toBeVisible();
-  await page.goto('./#/learn/32A.1');
+  await page.goto('./learn/32A.1/');
   const table = page.getByRole('table', { name: /Bảng tham khảo trong 32A.1/ });
   await expect(table.getByRole('row')).toHaveCount(36);
   await page.getByRole('searchbox', { name: 'Tìm trong bài' }).fill('acceptable terms');
@@ -39,13 +39,13 @@ test('finds theory passages and resumes a bookmarked lesson', async ({ page }) =
   await table.getByRole('button', { name: 'accept', exact: true }).click();
   await expect(table.getByRole('button', { name: 'accept', exact: true })).toHaveAttribute('aria-expanded', 'true');
   await expect(table.getByRole('row')).toHaveCount(3);
-  await page.goto('./#/learn/32A');
+  await page.goto('./learn/32A/');
   await page.getByRole('searchbox', { name: 'Tìm trong tất cả họ từ' }).fill('widely available');
   await expect(page.getByRole('link', { name: /Nguồn Word.*32A.7/ })).toBeVisible();
 });
 
 test('40B plays a local demonstration and keeps the transcript accessible', async ({ page }) => {
-  await page.goto('./#/learn/40B.5');
+  await page.goto('./learn/40B.5/');
   const section = page.locator('#lesson-audio');
   await expect(section.getByRole('heading', { name: 'Nghe minh họa' })).toBeVisible();
   await expect(section.getByRole('table', { name: 'Lịch tàu trong đoạn hội thoại' })).toContainText('9:40');
@@ -59,7 +59,7 @@ test('40B plays a local demonstration and keeps the transcript accessible', asyn
 });
 
 test('starts practice from a chapter and keeps the selected scope', async ({ page }) => {
-  await page.goto('./#/learn/3');
+  await page.goto('./learn/3/');
   await page.getByRole('link', { name: 'Luyện theo chương' }).click();
   const topic = page.getByLabel('Chuyên đề');
   await expect(topic.locator('option')).toHaveCount(12);
@@ -74,7 +74,7 @@ test('starts practice from a chapter and keeps the selected scope', async ({ pag
 });
 
 test('past-simple lesson, first check, persisted error and result', async ({ page }) => {
-  await page.goto('./#/learn/3.5');
+  await page.goto('./learn/3.5/');
   await expect(page.getByRole('heading', { name: '3.5 Quá khứ đơn' })).toBeVisible();
   await page.getByRole('link', { name: 'Luyện áp dụng' }).click();
   await page.getByLabel('Số câu').selectOption('1');
@@ -107,7 +107,7 @@ test('past-simple lesson, first check, persisted error and result', async ({ pag
 test('structure test withholds answer requests until submission', async ({ page }) => {
   const paths: string[] = [];
   page.on('request', request => { if (request.url().includes('/answers/')) paths.push(request.url()); });
-  await page.goto('./#/structure?mode=structure-test&skill=structure-svoc');
+  await page.goto('./structure/?mode=structure-test&skill=structure-svoc');
   await page.getByLabel('Số câu').selectOption('1');
   await page.getByRole('button', { name: 'Bắt đầu', exact: true }).click();
   const option = page.getByRole('radio').first();
@@ -124,7 +124,7 @@ test('structure test withholds answer requests until submission', async ({ page 
 
 test('mobile vocabulary, empty exam gate and accessibility scan', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto('./#/vocabulary?node=h1416');
+  await page.goto('./vocabulary/?node=h1416');
   await page.getByLabel('Tìm từ hoặc nghĩa').fill('applicant');
   await page.getByText('applicant', { exact: true }).click();
   await page.getByRole('button', { name: 'Đã nhớ' }).click();
@@ -132,14 +132,14 @@ test('mobile vocabulary, empty exam gate and accessibility scan', async ({ page 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   const a11y = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(a11y.violations).toEqual([]);
-  await page.goto('./#/mocks/mock-01/setup');
+  await page.goto('./mocks/mock-01/setup/');
   await expect(page.getByText('Chưa sẵn sàng', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Bắt đầu thi' })).toHaveCount(0);
 });
 
 test('topic test expires after background time and rejects further responses', async ({ page }) => {
   await page.clock.install();
-  await page.goto('./#/tests?skill=tense-past-simple');
+  await page.goto('./tests/?skill=tense-past-simple');
   await page.getByLabel('Số câu').selectOption('1');
   await page.getByLabel('Giới hạn thời gian').selectOption('5');
   await page.getByRole('button', { name: 'Bắt đầu', exact: true }).click();
@@ -155,7 +155,7 @@ test('topic test expires after background time and rejects further responses', a
 });
 
 test('exports a backup and restores lesson progress into a new browser context', async ({ page, browser }, testInfo) => {
-  await page.goto('./#/learn/3.5');
+  await page.goto('./learn/3.5/');
   await page.getByRole('button', { name: 'Đánh dấu đã học' }).click();
   await expect(page.getByRole('button', { name: 'Đã học xong' })).toHaveAttribute('aria-pressed', 'true');
   await page.reload();
@@ -171,18 +171,18 @@ test('exports a backup and restores lesson progress into a new browser context',
   const fresh = await browser.newContext({ baseURL: testInfo.project.use.baseURL });
   try {
     const restored = await fresh.newPage();
-    await restored.goto('./#/settings');
+    await restored.goto('./settings/');
     await restored.getByLabel('Chọn bản sao để nhập').setInputFiles(path);
     await expect(restored.getByText(/1 bài học/)).toBeVisible();
     await restored.getByRole('button', { name: 'Hợp nhất bản sao lưu' }).click();
     await expect(restored.getByText('Đã nhập 1 mục. 0 phiên xung đột giữ bản trên thiết bị.')).toBeVisible();
-    await restored.goto('./#/learn/3.5');
+    await restored.goto('./learn/3.5/');
     await expect(restored.getByRole('button', { name: 'Đã học xong' })).toHaveAttribute('aria-pressed', 'true');
   } finally { await fresh.close(); }
 });
 
 test('structure practice grades selected spans independently', async ({ page }) => {
-  await page.goto('./#/structure?mode=structure-practice&skill=structure-svoc');
+  await page.goto('./structure/?mode=structure-practice&skill=structure-svoc');
   await page.getByLabel('Số câu').selectOption('1');
   await page.getByRole('button', { name: 'Bắt đầu', exact: true }).click();
   await page.getByLabel('The committee').selectOption('subject');
@@ -196,11 +196,11 @@ test('structure practice grades selected spans independently', async ({ page }) 
 test('dashboard and Word tables fit key viewport widths', async ({ page }) => {
   for (const width of [360, 768, 1366, 1920]) {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto('./#/');
+    await page.goto('./');
     await expect(page.getByRole('heading', { name: 'Buổi học hôm nay' })).toBeVisible();
     await expect(page.getByText('Bản biên tập cục bộ · Nội dung nháp', { exact: false })).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    await page.goto('./#/learn/4A.2');
+    await page.goto('./learn/4A.2/');
     await expect(page.getByRole('table').first()).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }

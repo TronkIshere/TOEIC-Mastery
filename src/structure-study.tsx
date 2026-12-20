@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from './common/navigation';
 import { card, inputStyle, secondary } from './common/ui';
 
 const patterns = [

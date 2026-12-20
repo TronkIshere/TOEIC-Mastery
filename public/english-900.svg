@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="English 900 Study Lab">
+  <defs>
+    <linearGradient id="cover" x1="5" y1="0" x2="54" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2966d7"/>
+      <stop offset="1" stop-color="#102f73"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="55" y1="15" x2="34" y2="49" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8effe6"/>
+      <stop offset="1" stop-color="#2ed4bb"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#cover)"/>
+  <path fill="#fff" d="M10 14Q22 14 30 20V27Q24 23 17 22V27Q24 28 29 31V38Q23 35 17 34V39Q24 40 30 44V51Q22 45 10 45Z"/>
+  <path fill="url(#leaf)" d="M34 20Q42 14 54 14V17L41 32L34 26ZM34 33L41 39L54 24V45Q42 45 34 51Z"/>
+</svg>

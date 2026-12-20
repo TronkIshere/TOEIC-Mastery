@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
-declare const __AUTHORING__: boolean;
-export const authoring = __AUTHORING__;
+export const authoring = process.env.NEXT_PUBLIC_AUTHORING === 'true';
 
 const safeKey = z.string().regex(/^[a-z0-9][a-z0-9-]*$/);
 const studyGroup = z.enum(['part-1', 'part-2', 'part-3', 'part-4', 'part-5']);
@@ -173,7 +172,7 @@ const emptyCatalog: Catalog = {
 const cache = new Map<string, Promise<unknown>>();
 
 export function assetUrl(path: string) {
-  return `${import.meta.env.BASE_URL}${path}`;
+  return `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/${path}`;
 }
 
 async function load<S extends z.ZodType>(relative: string, schema: S, root = 'content'): Promise<z.output<S>> {
@@ -198,7 +197,7 @@ export async function loadCatalog(): Promise<Catalog> {
     }
     return result;
   } catch (error) {
-    if (authoring || import.meta.env.VITE_REQUIRE_RELEASE === 'true') throw error;
+    if (authoring || process.env.NEXT_PUBLIC_REQUIRE_RELEASE === 'true') throw error;
     try {
       return await load('manifest.json', catalog.refine(data => data.status === 'study' && data.version === studyVersion
         && data.skills.every(skill => skill.approved === 0) && data.mocks.every(mock => !mock.ready)), 'study');

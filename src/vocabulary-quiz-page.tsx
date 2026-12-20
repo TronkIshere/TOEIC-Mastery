@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Link } from 'react-router-dom';
+import { Link } from './common/navigation';
 import { ScoreMedal } from './common/motion';
 import { Shuffle } from 'lucide-react';
 import { loadVocab } from './content';

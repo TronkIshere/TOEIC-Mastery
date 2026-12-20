@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from './navigation';
 import { progressPercent, type LessonGroup } from '../learning-stats';
 
 export function ProgressBar({ value, total, color, compact = false }: {

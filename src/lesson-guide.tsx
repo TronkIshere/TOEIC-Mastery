@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from './common/navigation';
 import { assetUrl } from './content';
 import type { LessonGuide, Node } from './content';
 import { card, DataTable } from './common/ui';

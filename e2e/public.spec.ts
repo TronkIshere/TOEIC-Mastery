@@ -2,19 +2,34 @@ import { expect, test } from '@playwright/test';
 
 test('recovers once when a deployed practice module fails to load', async ({ page }) => {
   let failures = 0;
-  await page.route('**/assets/practice-*.js', async route => {
+  await page.route('**/_next/static/chunks/pages/practice-*.js', async route => {
     if (!failures++) await route.abort('failed');
     else await route.continue();
   });
-  await page.goto('./#/practice');
-  await expect(page.getByRole('heading', { name: 'Luyện tập', exact: true })).toBeVisible();
+  await page.goto('./practice/');
+  await expect(page.getByRole('combobox', { name: 'Chuyên đề', exact: true })).toBeVisible();
   expect(failures).toBe(2);
   expect(page.url()).toContain('_refresh=');
 });
 
+test('exports lesson HTML, preserves old bookmarks and reloads without a hash', async ({ page, request }) => {
+  const html = await request.get('./learn/3.5/');
+  expect(html.ok()).toBe(true);
+  const source = (await html.text()).replace(/<script[^>]*>[\s\S]*?<\/script>/g, '');
+  expect(source).toContain('3.5 Quá khứ đơn');
+  expect(source).toMatch(/rel="canonical" href="https:[^"]+\/learn\/3\.5\/"/);
+  await page.goto('./#/learn/3.5');
+  await expect(page).toHaveURL(/\/learn\/3\.5\/$/);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Lưu dấu trang' })).toBeVisible();
+  await page.goto('./#/practice?skill=tense-past-simple');
+  await expect(page.getByRole('combobox', { name: 'Chuyên đề', exact: true })).toHaveValue('tense-past-simple');
+  expect(new URL(page.url()).hash).toBe('');
+});
+
 test('public checkout opens without any authoring corpus', async ({ page }) => {
   await page.route('**/study/manifest.json', route => route.fulfill({ status: 404 }));
-  await page.goto('./#/');
+  await page.goto('./');
   await expect(page.getByRole('heading', { name: 'Buổi học hôm nay' })).toBeVisible();
   await page.getByRole('region', { name: 'Lộ trình hôm nay' }).getByRole('link', { name: /Phân tích câu/ }).click();
   await expect(page.getByRole('heading', { name: 'Từ loại và vai trò cú pháp' })).toBeVisible();
@@ -23,7 +38,7 @@ test('public checkout opens without any authoring corpus', async ({ page }) => {
   await patterns.selectOption('SVOA');
   await page.locator('summary', { hasText: 'beside the intake desk' }).press('Space');
   await expect(page.getByText('A · Thành phần chỉ nơi chốn')).toBeVisible();
-  await page.goto('./#/mocks');
+  await page.goto('./mocks/');
   const examStatus = page.getByRole('heading', { name: 'Đề thi thử đang được kiểm định' });
   await expect(examStatus).toBeVisible();
   await expect(page.getByRole('button', { name: 'Bắt đầu thi' })).toHaveCount(0);
@@ -35,7 +50,12 @@ test('public checkout opens without any authoring corpus', async ({ page }) => {
 });
 
 test('public study library shows the lesson, audio and mock progress', async ({ page }) => {
-  await page.goto('./#/');
+  await page.goto('./');
+  const brand = page.getByRole('link', { name: 'English 900 Study Lab', exact: true });
+  await expect(brand.locator('img')).toHaveJSProperty('naturalWidth', 64);
+  const icon = await page.locator('link[rel="icon"]').getAttribute('href');
+  expect(icon).toBeTruthy();
+  await expect(brand.locator('img')).toHaveAttribute('src', icon!);
   await expect(page.getByRole('heading', { name: 'Tiến độ nội dung' })).toBeVisible();
   await expect(page.getByText('364 bài đã mở trên web')).toBeVisible();
   const overall = page.getByRole('progressbar', { name: 'Toàn bộ website' });
@@ -48,24 +68,26 @@ test('public study library shows the lesson, audio and mock progress', async ({ 
   await expect(page.getByRole('heading', { name: 'Dòng thời gian của 12 thì' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Ví dụ đối chiếu' })).toBeVisible();
   await expect(page.getByText('The courier dropped off the samples at noon yesterday.', { exact: true })).toBeVisible();
-  await page.goto('./#/learn/40B.5');
+  await brand.click();
+  await expect(page.getByRole('heading', { name: 'Tiến độ nội dung' })).toBeVisible();
+  await page.goto('./learn/40B.5/');
   const audio = page.locator('#lesson-audio audio');
   await expect(audio).toHaveAttribute('src', /\/study\/audio\/h3145\.mp3$/);
   expect((await page.request.get(await audio.getAttribute('src') ?? '')).ok()).toBe(true);
-  await page.goto('./#/mocks');
+  await page.goto('./mocks/');
   await expect(page.getByText('Đã biên soạn 200 câu')).toHaveCount(20);
   await expect(page.getByRole('link', { name: 'Chuẩn bị thi' })).toHaveCount(20);
   for (const form of ['mock-01', 'mock-03', 'mock-05', 'mock-20']) {
-    await page.goto(`./#/mocks/${form}/setup`);
+    await page.goto(`./mocks/${form}/setup/`);
     await expect(page.getByRole('button', { name: 'Kiểm tra tài nguyên' })).toBeVisible();
   }
-  await page.goto('./#/sources');
+  await page.goto('./sources/');
   await expect(page.getByText(/28\.510 câu luyện và kiểm tra · 20 đề có thể làm bài/)).toBeVisible();
 });
 
 test('browses and filters all 93 main topics, including structure and listening on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('./#/');
+  await page.goto('./');
   const topics = page.getByRole('region', { name: 'Tiến độ từng chuyên đề' });
   await expect(topics.getByRole('listitem')).toHaveCount(5);
   await topics.getByRole('button', { name: 'Xem tất cả 93 chuyên đề' }).click();
@@ -79,7 +101,7 @@ test('browses and filters all 93 main topics, including structure and listening 
   const chosenTopic = page.getByRole('combobox', { name: 'Chuyên đề', exact: true });
   await expect(chosenTopic).toHaveValue('structure-sv');
   await expect(page.getByText('100 câu khả dụng.')).toBeVisible();
-  await page.goto('./#/');
+  await page.goto('./');
   await topics.getByLabel('Tìm chuyên đề').fill('part 3');
   await topics.getByRole('link', { name: /^Luyện · Part 3/ }).click();
   await expect(chosenTopic).toHaveValue('part-3');
@@ -88,7 +110,7 @@ test('browses and filters all 93 main topics, including structure and listening 
 
 test('chapter progress follows lesson marks, navigation headings and the next unread lesson', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('./#/');
+  await page.goto('./');
   const chapters = page.getByRole('region', { name: 'Tiến độ từng chương', exact: true });
   await chapters.getByRole('button', { name: 'Xem tất cả 85 chương' }).click();
   await expect(chapters.getByRole('listitem')).toHaveCount(85);
@@ -103,7 +125,7 @@ test('chapter progress follows lesson marks, navigation headings and the next un
   await row.getByRole('link', { name: 'Bắt đầu' }).click();
   await page.getByRole('button', { name: 'Đánh dấu đã học' }).click();
   await expect(page.getByRole('article')).toContainText('Chưa học 12 bài');
-  await page.goto('./#/learn');
+  await page.goto('./learn/');
   await page.reload();
   await chapters.getByLabel('Lọc tiến độ chương').selectOption('active');
   await expect(row).toContainText('Đã học 1/13 bài');
@@ -114,31 +136,31 @@ test('chapter progress follows lesson marks, navigation headings and the next un
   await expect(page.getByRole('article')).toContainText('Chưa học 11 bài');
   await page.getByRole('button', { name: 'Đã học xong' }).click();
   await expect(page.getByRole('article')).toContainText('Chưa học 12 bài');
-  await page.goto('./#/');
+  await page.goto('./');
   await expect(row).toContainText('Đã học 1/13 bài');
 });
 
 test('public lesson completion survives reload independently of bookmarks', async ({ page }) => {
-  await page.goto('./#/learn/3.1');
+  await page.goto('./learn/3.1/');
   await page.getByRole('button', { name: 'Lưu dấu trang' }).click();
   await expect(page.getByRole('button', { name: 'Đã lưu dấu trang' })).toBeVisible();
   await page.getByRole('button', { name: 'Đánh dấu đã học' }).click();
   await expect(page.getByRole('button', { name: 'Đã học xong' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('navigation', { name: 'Cây giáo trình' }).locator('[aria-current=page]')).toContainText('Đã học');
-  await page.goto('./#/');
+  await page.goto('./');
   await expect(page.getByRole('progressbar', { name: 'Toàn bộ website' })).toHaveText('0,003%');
   await expect(page.getByRole('progressbar', { name: 'Câu chuyên đề' })).toHaveText('0,000%');
-  await page.goto('./#/progress');
+  await page.goto('./progress/');
   await expect(page.getByText('Bài đã đánh dấu học xong').locator('..')).toContainText('1');
-  await page.goto('./#/learn/3.1');
+  await page.goto('./learn/3.1/');
   await page.getByRole('button', { name: 'Đã học xong' }).click();
   await expect(page.getByRole('button', { name: 'Đánh dấu đã học' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Đã lưu dấu trang' })).toBeVisible();
 });
 
 test('public vocabulary numbers the Word topics from one', async ({ page }) => {
-  await page.goto('./#/vocabulary');
+  await page.goto('./vocabulary/');
   const topics = page.getByLabel('Chủ đề');
   await expect(topics.locator('option')).toHaveCount(34);
   await expect(topics.locator('option').first()).toHaveText('1. Tuyển dụng và nhân sự');
@@ -155,10 +177,10 @@ test('public vocabulary numbers the Word topics from one', async ({ page }) => {
 
 test('flips a filtered vocabulary card and reports the new word on the dashboard', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('./#/');
+  await page.goto('./');
   const awards = page.getByRole('region', { name: 'Huy hiệu học tập' });
   await expect(awards.getByRole('listitem')).toHaveCount(8);
-  await page.goto('./#/vocabulary');
+  await page.getByRole('link', { name: 'Đánh dấu từ đã thuộc' }).click();
   await page.getByRole('button', { name: 'Lật thẻ', exact: true }).click();
   const deck = page.getByRole('region', { name: 'Lật thẻ từ vựng' });
   await deck.getByRole('button', { name: 'Thẻ tiếp' }).click();
@@ -173,20 +195,20 @@ test('flips a filtered vocabulary card and reports the new word on the dashboard
   await expect(deck.getByRole('button', { name: 'Bỏ dấu đã thuộc' })).toBeVisible();
   await page.getByRole('button', { name: 'Về danh sách' }).click();
   await expect(page.getByLabel('Đã thuộc applicant', { exact: true })).toBeChecked();
-  await page.goto('./#/');
+  await page.getByRole('link', { name: 'English 900 Study Lab' }).click();
   await expect(page.getByText('Tiến bộ từ lần xem trước').locator('..')).toContainText('Từ vựng đã thuộc · 0 → 1');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-  await page.goto('./#/learn/3.1');
+  await page.getByRole('link', { name: 'Xem bài 3.5 Quá khứ đơn' }).click();
   await page.getByRole('button', { name: 'Đánh dấu đã học' }).click();
   await expect(page.getByRole('button', { name: 'Đã học xong' })).toBeVisible();
-  await page.goto('./#/');
+  await page.getByRole('link', { name: 'English 900 Study Lab' }).click();
   await expect(awards.getByRole('listitem').first()).toContainText('Đã đạt');
   await expect(page.getByText('Tiến bộ từ lần xem trước').locator('..')).not.toContainText('Từ vựng đã thuộc');
 });
 
 test('respects reduced motion and the saved display setting without disabling card flips', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('./#/vocabulary');
+  await page.goto('./vocabulary/');
   await page.getByRole('button', { name: 'Lật thẻ', exact: true }).click();
   const inner = page.locator('.flip-inner');
   await expect(inner).toHaveCSS('transition-duration', '0.36s');
@@ -195,20 +217,20 @@ test('respects reduced motion and the saved display setting without disabling ca
   await page.getByRole('button', { name: /Lật xem nghĩa/ }).click();
   await expect(page.getByRole('button', { name: /Lật về mặt trước/ })).toBeVisible();
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('./#/settings');
+  await page.goto('./settings/');
   const motion = page.getByRole('checkbox', { name: /Hiệu ứng chuyển động/ });
   await motion.click();
   await expect(motion).not.toBeChecked();
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'off');
   await page.reload();
   await expect(page.getByRole('checkbox', { name: /Hiệu ứng chuyển động/ })).not.toBeChecked();
-  await page.goto('./#/');
+  await page.goto('./');
   await expect(page.locator('.activity-bar').first()).toHaveCSS('animation-name', 'none');
 });
 
 test('tracks each vocabulary deck and opens its mastered and remaining cards on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('./#/');
+  await page.goto('./');
   const decks = page.getByRole('region', { name: 'Tiến độ từng chủ đề từ vựng' });
   await decks.getByRole('button', { name: 'Xem tất cả 34 chủ đề' }).click();
   await expect(decks.getByRole('listitem')).toHaveCount(34);
@@ -225,7 +247,7 @@ test('tracks each vocabulary deck and opens its mastered and remaining cards on 
   await expect(mark).toHaveCount(0);
   await page.getByRole('checkbox', { name: 'Đã thuộc onboarding', exact: true }).click();
   await expect(page.getByText('Đã thuộc 2/40', { exact: true })).toBeVisible();
-  await page.goto('./#/');
+  await page.goto('./');
   await page.reload();
   await expect(first.getByText('5,000%')).toBeVisible();
   await expect(first).toContainText('Chưa thuộc 38');
@@ -240,13 +262,13 @@ test('tracks each vocabulary deck and opens its mastered and remaining cards on 
   await filter.selectOption('unmastered');
   await expect(mark).toBeVisible();
   await expect(mark).not.toBeChecked();
-  await page.goto('./#/');
+  await page.goto('./');
   await expect(first).toContainText('Chưa thuộc 39');
 });
 
 test('marks words, quizzes only marked cards and updates the dashboard after submission', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('./#/vocabulary/quiz');
+  await page.goto('./vocabulary/quiz/');
   await expect(page.getByText('Chưa có từ đã thuộc')).toBeVisible();
   await page.getByRole('link', { name: 'Chọn từ trong kho' }).click();
   const mark = page.getByRole('checkbox', { name: 'Đã thuộc applicant', exact: true });
@@ -256,7 +278,7 @@ test('marks words, quizzes only marked cards and updates the dashboard after sub
   await expect(mark).toBeChecked();
   await page.getByLabel('Mức độ ghi nhớ').selectOption('mastered');
   await expect(page.getByText('1 mục trong bộ lọc')).toBeVisible();
-  await page.goto('./#/');
+  await page.goto('./');
   const bar = page.getByRole('progressbar', { name: 'Từ vựng đã thuộc' });
   await expect(bar).toHaveAttribute('aria-valuenow', '1');
   await expect(bar).toHaveAttribute('aria-valuemax', '2877');
@@ -271,16 +293,16 @@ test('marks words, quizzes only marked cards and updates the dashboard after sub
   await expect(page.getByText('Chính xác tuyệt đối!')).toBeVisible();
   await page.getByRole('link', { name: 'Xem tiến độ' }).click();
   await expect(page.getByText('Lần kiểm tra từ gần nhất đúng 1/1')).toBeVisible();
-  await page.goto('./#/vocabulary');
+  await page.goto('./vocabulary/');
   await mark.click();
   await expect(mark).not.toBeChecked();
-  await page.goto('./#/');
+  await page.goto('./');
   await expect(bar).toHaveAttribute('aria-valuenow', '0');
   await expect(page.getByRole('link', { name: 'Đánh dấu từ đã thuộc' })).toBeVisible();
 });
 
 test('public study practice saves an answer and opens its explanation', async ({ page }) => {
-  await page.goto('./#/practice?skill=tense-past-simple');
+  await page.goto('./practice/?skill=tense-past-simple');
   await expect(page.getByLabel('Chuyên đề')).toHaveValue('tense-past-simple');
   await page.getByLabel('Số câu').selectOption('1');
   await page.getByRole('button', { name: 'Bắt đầu', exact: true }).click();
@@ -291,8 +313,8 @@ test('public study practice saves an answer and opens its explanation', async ({
   await expect(page.getByText(/Đúng · Đáp án|Chưa đúng · Đáp án/)).toBeVisible();
   await page.getByRole('button', { name: 'Nộp bài', exact: true }).click();
   await page.getByRole('button', { name: 'Xác nhận nộp', exact: true }).click();
-  await expect(page).toHaveURL(/#\/results\//);
-  await page.goto('./#/');
+  await expect(page).toHaveURL(/\/results\/\?id=/);
+  await page.goto('./');
   await expect(page.getByRole('progressbar', { name: 'Câu luyện', exact: true })).toHaveAttribute('aria-valuenow', '1');
   await expect(page.getByRole('progressbar', { name: 'Câu chuyên đề' })).toHaveText('0,004%');
   await expect(page.getByRole('progressbar', { name: 'Toàn bộ website' })).toHaveText('0,003%');
@@ -307,12 +329,12 @@ test('public study practice saves an answer and opens its explanation', async ({
   await pending.click();
   await expect(pending).not.toBeChecked();
   await expect(page.getByText('200 câu khả dụng.')).toBeVisible();
-  await page.goto('./#/vocabulary');
+  await page.goto('./vocabulary/');
   await expect(page.getByText('onboarding', { exact: true })).toBeVisible();
 });
 
 test('opens complete Present Simple practice and a separate test', async ({ page }) => {
-  await page.goto('./#/practice?skill=tense-present-simple');
+  await page.goto('./practice/?skill=tense-present-simple');
   await expect(page.getByText('200 câu khả dụng.')).toBeVisible();
   await page.getByLabel('Số câu').selectOption('200');
   await page.getByRole('button', { name: 'Bắt đầu', exact: true }).click();
@@ -323,7 +345,7 @@ test('opens complete Present Simple practice and a separate test', async ({ page
   await page.getByRole('button', { name: 'Câu 200, bỏ trống', exact: true }).click();
   await expect(page.getByText('Câu 200 / 200', { exact: true })).toBeVisible();
 
-  await page.goto('./#/tests?skill=tense-present-simple');
+  await page.goto('./tests/?skill=tense-present-simple');
   await expect(page.getByText(/100 câu khả dụng/)).toBeVisible();
   await page.getByLabel('Số câu').selectOption('100');
   await page.getByRole('button', { name: 'Bắt đầu', exact: true }).click();
@@ -332,8 +354,8 @@ test('opens complete Present Simple practice and a separate test', async ({ page
   await expect(page.getByText(/Đúng · Đáp án|Chưa đúng · Đáp án/)).toHaveCount(0);
   await page.getByRole('button', { name: 'Nộp bài', exact: true }).click();
   await page.getByRole('button', { name: 'Xác nhận nộp', exact: true }).click();
-  await expect(page).toHaveURL(/#\/results\//);
-  await page.goto('./#/');
+  await expect(page).toHaveURL(/\/results\/\?id=/);
+  await page.goto('./');
   await expect(page.getByRole('progressbar', { name: 'Câu luyện', exact: true })).toHaveAttribute('aria-valuenow', '0');
   await expect(page.getByRole('progressbar', { name: 'Câu kiểm tra', exact: true })).toHaveAttribute('aria-valuenow', '1');
   await page.reload();
@@ -345,7 +367,7 @@ test('opens complete Present Simple practice and a separate test', async ({ page
 });
 
 test('opens practice and a separate check from the first Word vocabulary topic', async ({ page }) => {
-  await page.goto('./#/vocabulary?node=h1416');
+  await page.goto('./vocabulary/?node=h1416');
   await page.getByRole('link', { name: 'Luyện 200 câu' }).click();
   await expect(page.getByLabel('Chuyên đề')).toHaveValue('vocab-15');
   await expect(page.getByText('200 câu khả dụng.')).toBeVisible();
@@ -356,7 +378,7 @@ test('opens practice and a separate check from the first Word vocabulary topic',
   await page.getByRole('button', { name: 'Kiểm tra', exact: true }).click();
   await expect(page.getByText(/Đúng · Đáp án|Chưa đúng · Đáp án/)).toBeVisible();
 
-  await page.goto('./#/vocabulary?node=h1416');
+  await page.goto('./vocabulary/?node=h1416');
   await page.getByRole('link', { name: 'Kiểm tra 100 câu' }).click();
   await expect(page.getByLabel('Chuyên đề')).toHaveValue('vocab-15');
   await expect(page.getByText(/100 câu khả dụng/)).toBeVisible();
@@ -364,7 +386,7 @@ test('opens practice and a separate check from the first Word vocabulary topic',
 });
 
 test('offers each of the seven core sentence patterns for independent checks', async ({ page }) => {
-  await page.goto('./#/structure?mode=structure-test&skill=structure-svoc');
+  await page.goto('./structure/?mode=structure-test&skill=structure-svoc');
   await expect(page.getByLabel('Chuyên đề')).toHaveValue('structure-svoc');
   for (const id of ['sv', 'svo', 'svc', 'sva', 'svoo', 'svoc', 'svoa', 'lab', 'patterns']) {
     await expect(page.getByLabel('Chuyên đề').locator(`option[value="structure-${id}"]`)).toHaveCount(1);
@@ -377,11 +399,11 @@ test('offers each of the seven core sentence patterns for independent checks', a
 
 test('shows 200 practice and 100 separate check items in the seven completed Word topics', async ({ page }) => {
   for (const skill of ['polysemy', 'word-family', 'irregular-verbs', 'vocab-32l', 'paraphrase', 'pos-noun', 'pos-adjective']) {
-    await page.goto(`./#/practice?skill=${skill}`);
+    await page.goto(`./practice/?skill=${skill}`);
     await expect(page.getByLabel('Chuyên đề')).toHaveValue(skill);
     await expect(page.getByText('200 câu khả dụng.')).toBeVisible();
     await expect(page.getByLabel('Số câu').locator('option[value="200"]')).toHaveCount(1);
-    await page.goto(`./#/tests?skill=${skill}`);
+    await page.goto(`./tests/?skill=${skill}`);
     await expect(page.getByLabel('Chuyên đề')).toHaveValue(skill);
     await expect(page.getByText(/100 câu khả dụng/)).toBeVisible();
     await expect(page.getByLabel('Số câu').locator('option[value="100"]')).toHaveCount(1);
@@ -393,7 +415,7 @@ test('shows 200 practice and 100 separate check items in the seven completed Wor
   await expect(page.getByText(/Đúng · Đáp án|Chưa đúng · Đáp án/)).toHaveCount(0);
   await page.getByRole('button', { name: 'Nộp bài', exact: true }).click();
   await page.getByRole('button', { name: 'Xác nhận nộp', exact: true }).click();
-  await expect(page).toHaveURL(/#\/results\//);
+  await expect(page).toHaveURL(/\/results\/\?id=/);
 });
 
 test('opens an approved lesson under a navigation-only chapter', async ({ page }) => {
@@ -411,7 +433,7 @@ test('opens an approved lesson under a navigation-only chapter', async ({ page }
   ] }));
   const unpublishedLessonRequests: string[] = [];
   page.on('request', request => { if (request.url().endsWith('/lessons/h0016.json')) unpublishedLessonRequests.push(request.url()); });
-  await page.goto('./#/learn/h0016');
+  await page.goto('./learn/h0016/');
   await expect(page.getByRole('heading', { name: 'Phần học mẫu' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Đánh dấu đã học' })).toHaveCount(0);
   await page.getByRole('article').getByRole('link', { name: '3.1 Hiện tại đơn 0/1 bài', exact: true }).click();
@@ -445,7 +467,7 @@ test('review highlights the cited text in both documents and shows a readable ta
         A: ['chose counter B'], B: ['Show the receipt'],
       } },
   } }));
-  await page.goto('./#/skills/reading');
+  await page.goto('./skills/reading/');
   await page.getByLabel('Số câu').selectOption('1');
   await page.getByRole('button', { name: 'Bắt đầu', exact: true }).click();
   await expect(page.getByRole('table', { name: 'Counter hours' })).toBeVisible();

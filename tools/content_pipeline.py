@@ -12,6 +12,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 from editorial_part2 import load_replacements, matching_draft_media
 from editorial_talks import load_groups, matching_assets, stimulus_words
 from editorial_visuals import load_visual_replacements, matching_visual_drafts
@@ -821,10 +822,28 @@ def audit_dist():
     bytes_total = sum(p.stat().st_size for p in files)
     if bytes_total > 750_000_000:
         raise ValueError(f"Pages build exceeds the 750 MB budget: {bytes_total} bytes")
-    built_index = (dist / "index.html").read_text(encoding="utf-8")
-    for url in re.findall(r'(?:src|href)="([^"]+)"', built_index):
-        base = os.environ.get("VITE_BASE_PATH", "/")
-        if not url.startswith(base) or not (dist / url.removeprefix(base)).is_file():
+    base = os.environ.get("SITE_BASE_PATH", "/").rstrip("/") + "/"
+    site = os.environ.get("SITE_URL", "https://tronkishere.github.io/TOEIC-Mastery").rstrip("/") + "/"
+    links, canonical = set(), set()
+    for page in (p for p in files if p.name == "index.html"):
+        html = page.read_text(encoding="utf-8")
+        links.update(re.findall(r'(?:src|href)="([^"]+)"', html))
+        canonical.update(re.findall(r'<link rel="canonical" href="([^"]+)"', html))
+    sitemap = {entry.text for entry in ET.parse(dist / "sitemap.xml").findall(".//{*}loc")}
+    if not sitemap or sitemap != canonical:
+        raise ValueError("Sitemap does not match exported canonical pages.")
+    for url in links:
+        if url.startswith("#"):
+            continue
+        if url in canonical:
+            if not url.startswith(site):
+                raise ValueError(f"Unexpected canonical URL: {url}")
+            url = base + url.removeprefix(site)
+        path = unquote(urlsplit(url).path)
+        asset = dist / path.removeprefix(base)
+        if asset.is_dir():
+            asset /= "index.html"
+        if not url.startswith(base) or ".." in asset.parts or not asset.is_file():
             raise ValueError(f"Broken build asset path: {url}")
     receipt_path = AUDIT / "release-receipt.json"
     receipt = read(receipt_path) if receipt_path.exists() else {}
@@ -902,7 +921,7 @@ def audit_dist():
             if receipt.get(name) != sha256(path):
                 raise ValueError(f"Unverified release asset: {name}")
             checked.add(name)
-    if os.environ.get("VITE_REQUIRE_RELEASE") == "true" and (not receipt or checked != receipt.keys()):
+    if os.environ.get("NEXT_PUBLIC_REQUIRE_RELEASE") == "true" and (not receipt or checked != receipt.keys()):
         raise ValueError("The Pages build is missing one or more approved release files.")
     print(f"Distribution paths and budget verified: {len(files)} files, {bytes_total} bytes.")
 

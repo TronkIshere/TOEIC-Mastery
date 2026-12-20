@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useRouteParams, useSearchParams } from './common/navigation';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ArrowLeft, ArrowRight, Check, Flag, Timer } from 'lucide-react';
 import { assetUrl, authoring, chapterScope, loadAnswers, loadExamAnswers, loadQuestions, validateAnswer } from './content';
@@ -163,7 +163,7 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
       const stimuli = Object.fromEntries(questions.flatMap(q =>
         q.stimulusId && pack.value?.stimuli[q.stimulusId] ? [[q.stimulusId, pack.value.stimuli[q.stimulusId]]] : []));
       const attempt = await createAttempt({ version: catalog.version, draft: authoring, mode, questions, stimuli, minutes: test ? minutes : 0 });
-      navigate(`/session/${attempt.id}`);
+      navigate(`/session/?id=${attempt.id}`);
     } catch (cause) { setError(cause); } finally { setBusy(false); }
   }
 
@@ -406,7 +406,7 @@ function Player({ attempt }: { attempt: Attempt }) {
         const current = attempt.selections[change.questionId] ?? null;
         setRetry(evaluate(q, change.answer, current, attempt.spanSelections[change.questionId]));
       }
-      if (saved.status === 'completed') navigate(`/results/${saved.id}`, { replace: true });
+      if (saved.status === 'completed') navigate(`/results/?id=${saved.id}`, { replace: true });
       if (saved.status === 'abandoned') navigate(attempt.exam ? '/mocks' : '/tests', { replace: true });
       return true;
     } catch (cause) { setError(cause); return false; } finally {
@@ -632,12 +632,12 @@ function Player({ attempt }: { attempt: Attempt }) {
 }
 
 export function Session() {
-  const { sessionId } = useParams();
+  const { sessionId } = useRouteParams();
   const attempt = useLiveQuery(() => db.attempts.get(sessionId ?? '').then(a => a ?? null), [sessionId]);
   if (attempt === undefined) return <p role="status">Đang khôi phục phiên…</p>;
   if (!attempt || (!authoring && attempt.draft) || attempt.status === 'abandoned') return <Empty title="Không tìm thấy phiên đang hoạt động"><Link className={secondary} to="/practice">Về luyện tập</Link></Empty>;
   if (attempt.status === 'interrupted') return <Empty title="Phiên thi bị gián đoạn"><Link className={secondary} to="/mocks">Về thư viện đề</Link></Empty>;
-  if (attempt.status === 'completed') return <Empty title="Phiên đã nộp"><Link className={primary} to={`/results/${attempt.id}`}>Mở kết quả</Link></Empty>;
+  if (attempt.status === 'completed') return <Empty title="Phiên đã nộp"><Link className={primary} to={`/results/?id=${attempt.id}`}>Mở kết quả</Link></Empty>;
   return <Player key={attempt.id} attempt={attempt} />;
 }
 
@@ -659,7 +659,7 @@ function ResultMedal({ attempt, correct }: { attempt: Attempt; correct: number }
 }
 
 export function Results() {
-  const { attemptId } = useParams();
+  const { attemptId } = useRouteParams();
   const [search] = useSearchParams();
   const attempt = useLiveQuery(() => db.attempts.get(attemptId ?? '').then(a => a ?? null), [attemptId]);
   const [filter, setFilter] = useState('all');

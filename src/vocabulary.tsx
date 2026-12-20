@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from './common/navigation';
 import { Layers, LayoutGrid } from 'lucide-react';
 import { AudioIcon, Flashcards } from './flashcards';
 import { useReward } from './common/motion';

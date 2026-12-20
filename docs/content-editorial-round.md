@@ -84,7 +84,7 @@ Tệp trong `public/study/audio/vocab/` dùng giọng Mỹ LibriTTS-R của Pipe
 
 1. Chạy `python tools/vocabulary_audio.py` để tạo các bản ghi còn thiếu. Thêm `--force` để dựng lại toàn bộ.
 2. Chạy `python tools/export_vocabulary.py` để đối chiếu nguồn, bổ sung IPA, ví dụ và ghi lại danh mục checksum. Nếu thay đổi thứ tự nguồn, đối chiếu các ánh xạ theo dòng, nhất là 32D và 32E.
-3. Chạy `npm run build` và `npm run audit:dist` cùng giá trị `VITE_BASE_PATH`. Kiểm tra các tệp âm thanh dư hoặc thiếu trước khi triển khai.
+3. Chạy `npm run build` và `npm run audit:dist` cùng giá trị `SITE_BASE_PATH`. Kiểm tra các tệp âm thanh dư hoặc thiếu trước khi triển khai.
 
 ## Lời giải cho 93 chuyên đề
 
@@ -113,7 +113,7 @@ Trước khi bật `include_release`, đối chiếu với nguồn Word, kiểm 
 
 ## Kiểm tra lại
 
-Từ thư mục dự án, chạy `npm run lint`, `npm test`, `npm run build` rồi `npm run audit:dist`. Đặt cùng `VITE_BASE_PATH=/TOEIC-Mastery/` cho hai lệnh cuối khi dựng GitHub Pages. Quy trình CI và các bài kiểm thử trình duyệt được cấu hình tại [validate.yml](../.github/workflows/validate.yml).
+Từ thư mục dự án, chạy `npm run lint`, `npm test`, `npm run build` rồi `npm run audit:dist`. Đặt cùng `SITE_BASE_PATH=/TOEIC-Mastery/` cho hai lệnh cuối khi dựng GitHub Pages. Quy trình CI và các bài kiểm thử trình duyệt được cấu hình tại [validate.yml](../.github/workflows/validate.yml).
 
 Các lệnh dưới đây dành cho máy biên tập có đủ nguồn và công cụ nghe. Bước ghép tạo lại tệp cục bộ.
 

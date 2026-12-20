@@ -69,8 +69,8 @@ jobs:
         id: pages
       - run: npm run build && npm run audit:dist
         env:
-          VITE_BASE_PATH: ${{ steps.pages.outputs.base_path && format('{0}/', steps.pages.outputs.base_path) || '/' }}
-          VITE_REQUIRE_RELEASE: ${{ inputs.include_release && 'true' || 'false' }}
+          SITE_BASE_PATH: ${{ steps.pages.outputs.base_path && format('{0}/', steps.pages.outputs.base_path) || '/' }}
+          NEXT_PUBLIC_REQUIRE_RELEASE: ${{ inputs.include_release && 'true' || 'false' }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

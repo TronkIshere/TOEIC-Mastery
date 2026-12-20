@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from './common/navigation';
 import { ArrowUpRight, Search } from 'lucide-react';
 import { fold, loadVocabIndex, vocabularyTitle, type Node } from './content';
 import { progressPercent, type curriculumProgress, type LessonGroup, type TopicRow } from './learning-stats';

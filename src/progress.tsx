@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from './common/navigation';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { authoring, catalogTotals, loadQuestions, loadAnswers, studyVersion } from './content';
 import type { Catalog } from './content';
@@ -54,7 +54,7 @@ function ReviewItem({ row }: { row: ReviewRow }) {
       const stimulus = next.stimulusId && pack.stimuli[next.stimulusId];
       const attempt = await createAttempt({ version: original.version, draft: row.draft, mode: 'review',
         reviewId: row.id, questions: [next], minutes: 0, stimuli: stimulus ? { [stimulus.id]: stimulus } : {} });
-      navigate(`/session/${attempt.id}`);
+      navigate(`/session/?id=${attempt.id}`);
     } catch (cause) { setError(cause); }
     finally { setStarting(false); }
   }
@@ -226,7 +226,7 @@ export function Progress({ catalog }: { catalog: Catalog }) {
               <td className="p-3">{new Date(a.submittedAt ?? a.updatedAt).toLocaleString('vi-VN')}</td>
               <td className="p-3">{Object.values(a.results).filter(g => g.correct).length}/{a.questions.length}</td>
               <td className="p-3">{a.draft ? 'Nháp' : a.questions[0]?.status === 'study' ? 'Tự học' : 'Đã phát hành'}</td>
-              <td className="p-3"><Link className="font-medium text-brand underline" to={`/results/${a.id}`}>Mở kết quả</Link></td>
+              <td className="p-3"><Link className="font-medium text-brand underline" to={`/results/?id=${a.id}`}>Mở kết quả</Link></td>
             </tr>)}</tbody>
         </table>
       </div>}

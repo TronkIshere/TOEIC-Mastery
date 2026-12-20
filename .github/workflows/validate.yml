@@ -23,7 +23,7 @@ jobs:
       - run: npm run lint && npm run typecheck && npm test
       - run: npm run build && npm run audit:dist
         env:
-          VITE_BASE_PATH: /${{ github.event.repository.name }}/
+          SITE_BASE_PATH: /${{ github.event.repository.name }}/
       - run: npx playwright install --with-deps chromium firefox
       - run: npm run test:e2e
         env:

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useRouteParams, useSearchParams } from './common/navigation';
 import { Bookmark, Check, ChevronRight, Search } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { chapterScope, fold, loadLesson } from './content';
@@ -37,16 +37,18 @@ const timelineNotes = [
 
 function TenseTimeline({ tenses, selected }: { tenses: Node[]; selected?: string }) {
   const index = tenses.findIndex(node => node.id === selected);
-  const { state } = useLocation();
   const time = Math.floor(index / 4);
-  const origin = [0, 1, 2].includes(state?.time) ? state.time : 1;
   const [compare, setCompare] = useState('');
+  useEffect(() => {
+    const root = document.documentElement;
+    return () => root.style.setProperty('--last-tense', `${(time < 0 ? 1.5 : time + .5) * 100 / 3}%`);
+  }, [time]);
   return <section className={`${card} mb-6 p-4 sm:p-6`}>
     <h2 className="mb-3 text-lg font-bold">Dòng thời gian của 12 thì</h2>
     <div className="grid gap-3 sm:grid-cols-3">{times.map((time, group) =>
       <div key={time} className="rounded-lg bg-canvas p-2"><h3 className="px-2 py-1 font-semibold">{time}</h3>
         {tenses.slice(group * 4, group * 4 + 4).map((node, aspect) =>
-          <Link key={node.id} to={`/learn/${node.id}`} state={{ time }} aria-current={selected === node.id ? 'page' : undefined}
+          <Link key={node.id} to={`/learn/${node.id}`} aria-current={selected === node.id ? 'page' : undefined}
             className={`block min-h-11 rounded px-2 py-2.5 text-sm ${selected === node.id ? 'bg-tint font-semibold text-brand' : 'hover:bg-panel'}`}>
             {node.code} {tenseLabels[aspect]}
           </Link>)}
@@ -56,7 +58,7 @@ function TenseTimeline({ tenses, selected }: { tenses: Node[]; selected?: string
       <div aria-hidden="true" className="relative my-3 grid grid-cols-3 items-center before:absolute before:inset-x-[15%] before:h-0.5 before:bg-line">
         {times.map(label => <span key={label} className="relative mx-auto size-3 rounded-full bg-muted" />)}
         <span className="timeline-marker absolute size-3 -translate-x-1/2 rounded-full bg-brand ring-4 ring-brand/20"
-          style={{ left: `${(time + .5) * 100 / 3}%`, '--from': `${(origin + .5) * 100 / 3}%` } as React.CSSProperties} />
+          style={{ left: `${(time + .5) * 100 / 3}%` }} />
       </div>
       <p className="text-sm"><strong>Mốc minh họa</strong> {timeMarkers[index]}. {timelineNotes[index]}</p>
       <label className="mt-3 block text-sm font-medium">So sánh với
@@ -339,7 +341,7 @@ function Lesson({ catalog, nodes, node, progress, groups: lessonGroups }: Props 
 }
 
 export function Learn(props: Props) {
-  const { nodeId } = useParams();
+  const { nodeId } = useRouteParams();
   const [params, setParams] = useSearchParams();
   const node = props.nodes.find(n => n.id === nodeId || n.code === nodeId);
   const saved = useLiveQuery(() => db.lessons.orderBy('visitedAt').reverse().toArray());
