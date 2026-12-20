@@ -8,6 +8,7 @@ import type { Answer, Catalog, Node, Question, Skill, Stimulus } from './content
 import { changeAttempt, createAttempt, db, evaluate, exposedFamilies, hasResponse, isAnswered, isTest, remaining } from './storage';
 import type { Attempt, Grade, Mode } from './storage';
 import { listeningSessions } from './listening';
+import { submittedQuestions } from './learning-stats';
 import { StructureStudy } from './structure-study';
 import { challenge, questionType, types } from './study-filters';
 import { Shelf } from './study-shelf';
@@ -91,6 +92,7 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
   const scope = chapterId ? chapterScope(nodes, chapterId) : undefined;
   const test = mode !== 'structure-study' && isTest(mode);
   const freshOnly = (test && !study) || search.get('fresh') === 'yes';
+  const pendingOnly = study && !freshOnly && search.get('pending') === 'yes';
   const level = search.get('level') ?? '';
   const format = search.get('format') ?? '';
   function filter(name: string, value: string) {
@@ -98,6 +100,8 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
     if (value) next.set(name, value);
     else next.delete(name);
     if (name === 'skill' || name === 'mode') next.delete('format');
+    if (name === 'pending') next.delete('fresh');
+    if (name === 'fresh') next.delete('pending');
     setSearch(next);
   }
   const matching = catalog.skills.filter(s => permitted(area, mode, s)
@@ -119,8 +123,15 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
       && q.status === (study ? 'study' : authoring ? 'draft' : 'published')));
     return { questions: bySkill.flat(), stimuli: Object.assign({}, ...sets.map(s => s.stimuli)) as Record<string, Stimulus> };
   });
-  const history = useLiveQuery(() => freshOnly ? db.attempts.toArray() : [], [freshOnly]);
-  const used = exposedFamilies(history ?? [], authoring);
+  const historyFilter = freshOnly ? 'fresh' : pendingOnly ? 'pending' : '';
+  const history = useLiveQuery(async () => {
+    if (!historyFilter) return;
+    const attempts = await db.attempts.toArray();
+    const used = historyFilter === 'fresh' ? exposedFamilies(attempts, authoring)
+      : new Set(Array.from(submittedQuestions(attempts, catalog.version), q => q.id));
+    return { filter: historyFilter, used };
+  }, [historyFilter, catalog.version]);
+  const waiting = Boolean(historyFilter && history?.filter !== historyFilter);
   const groups = questionGroups(pack.value?.questions ?? []);
   const stimulusFor = (q: Question) => q.stimulusId ? pack.value?.stimuli[q.stimulusId] : undefined;
   const formats = new Set(groups.map(([q]) => questionType(q, stimulusFor(q))));
@@ -128,7 +139,8 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
     const stimulus = stimulusFor(group[0]);
     return (!level || level === challenge(group, stimulus))
       && (!format || format === questionType(group[0], stimulus))
-      && (!freshOnly || group.every(q => !used.has(q.family)));
+      && (!freshOnly || group.every(q => !history?.used.has(q.family)))
+      && (!pendingOnly || group.some(q => !history?.used.has(q.id)));
   });
   const eligibleCount = eligible.reduce((count, group) => count + group.length, 0);
   const shortSizes = study ? [1, 2, 3, 4] : [1];
@@ -143,7 +155,7 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
 
   async function begin(event: FormEvent) {
     event.preventDefault();
-    if (!pack.value || questions.length !== selectedQuantity || mode === 'structure-study') return;
+    if (waiting || !pack.value || questions.length !== selectedQuantity || mode === 'structure-study') return;
     setBusy(true);
     setError(undefined);
     try {
@@ -219,17 +231,22 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
             </select>
           </label>
         </div>
+        {study && <label className="flex min-h-10 items-center gap-2 text-sm font-semibold">
+          <input type="checkbox" checked={pendingOnly} onChange={e => filter('pending', e.target.checked ? 'yes' : '')} />
+          Chỉ lấy nhóm còn câu chưa làm
+        </label>}
         {(!test || study) && <label className="flex min-h-10 items-center gap-2 text-sm font-semibold">
           <input type="checkbox" checked={freshOnly} onChange={e => filter('fresh', e.target.checked ? 'yes' : '')} />
           Chỉ lấy câu chưa gặp
         </label>}
         {pack.error ? <ErrorNotice error={pack.error} retry={pack.retry} /> : <p className="text-sm text-muted" aria-live="polite">
-          {pack.value ? `${eligibleCount} câu khả dụng${authoring ? ' trong bản nháp' : ''}.${freshOnly ? ' Đã loại các nhóm câu từng đưa vào phiên.' : ''}` : 'Đang kiểm tra số câu…'}
+          {pack.value && !waiting ? `${eligibleCount} câu khả dụng${authoring ? ' trong bản nháp' : ''}.${freshOnly ? ' Đã loại các nhóm câu từng đưa vào phiên.' : ''}` : 'Đang kiểm tra số câu…'}
+          {pendingOnly && !waiting && ' Giữ cả nhóm nếu còn câu chưa trả lời trong cùng bài đọc hoặc đoạn nghe.'}
         </p>}
         {pack.value && !eligibleCount ? <p className="text-sm text-warn">Không có câu phù hợp. Hãy đổi bộ lọc hoặc chọn chuyên đề khác.</p>
           : pack.value && questions.length !== selectedQuantity && <p className="text-sm text-warn">Chọn số câu khác. Câu dùng chung văn bản được giữ trong cùng một nhóm.</p>}
         {error ? <ErrorNotice error={error} /> : null}
-        <button disabled={busy || questions.length !== selectedQuantity || (freshOnly && history === undefined)} className={`${primary} w-fit`}>{busy ? 'Đang lưu phiên…' : 'Bắt đầu'}</button>
+        <button disabled={busy || questions.length !== selectedQuantity || waiting} className={`${primary} w-fit`}>{busy ? 'Đang lưu phiên…' : 'Bắt đầu'}</button>
       </form>}
   </>;
 }

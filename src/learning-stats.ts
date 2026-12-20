@@ -11,48 +11,56 @@ export function progressPercent(value: number, goal: number) {
   return `${percent.format(goal ? 100 * value / goal : 0)}%`;
 }
 
+export type TopicRow = {
+  id: string; title: string; practice: number; practiceGoal: number;
+  tests: number; testGoal: number; left: number;
+};
+
+export function* submittedQuestions(attempts: Attempt[], version: string) {
+  for (const a of attempts) {
+    if (a.status !== 'completed' || a.draft || a.version !== version || a.exam) continue;
+    for (const q of a.questions) {
+      if (q.status === 'study' && a.results[q.id] && hasResponse(a.results[q.id])) yield q;
+    }
+  }
+}
+
 export function topicProgress(catalog: Pick<Catalog, 'topicIds' | 'version' | 'skills' | 'mocks' | 'status'>, attempts: Attempt[]) {
-  const ids = new Set(catalog.topicIds);
+  const order = new Map(catalog.topicIds?.map((id, i) => [id, i]));
   const counts = new Map(catalog.skills.map(s => [s.id, {
+    title: s.title,
     practice: new Set<string>(), 'topic-test': new Set<string>(),
     practiceGoal: s.studyPractice ?? 0, testGoal: s.studyCheck ?? 0,
   }]));
   const exams = new Map(catalog.mocks.filter(m => canTakeMock(m, catalog.status))
     .map(m => [m.id, { goal: m.candidateRecords, answered: new Set<string>() }]));
   for (const a of attempts) {
-    if (a.status !== 'completed' || a.draft || a.version !== catalog.version) continue;
-    if (a.exam) {
-      const exam = exams.get(a.exam.id);
-      if (exam) {
-        for (const q of a.questions) {
-          if (a.results[q.id] && hasResponse(a.results[q.id])) exam.answered.add(q.id);
-        }
-      }
-      continue;
-    }
+    if (!a.exam || a.status !== 'completed' || a.draft || a.version !== catalog.version) continue;
+    const exam = exams.get(a.exam.id);
+    if (!exam) continue;
     for (const q of a.questions) {
-      const topic = counts.get(q.skill);
-      if (topic && q.status === 'study' && a.results[q.id] && hasResponse(a.results[q.id])) {
-        topic[q.pool].add(q.id);
-      }
+      if (a.results[q.id] && hasResponse(a.results[q.id])) exam.answered.add(q.id);
     }
   }
+  for (const q of submittedQuestions(attempts, catalog.version)) counts.get(q.skill)?.[q.pool].add(q.id);
+  const rows: TopicRow[] = [];
   let practice = 0, tests = 0, practiceGoal = 0, testGoal = 0, complete = 0;
-  let extra = 0, extraGoal = 0, topics = 0;
+  let extra = 0, extraGoal = 0;
   for (const [id, t] of counts) {
     const practiced = Math.min(t.practice.size, t.practiceGoal);
     const tested = Math.min(t['topic-test'].size, t.testGoal);
-    if (!ids.has(id)) {
+    if (!order.has(id)) {
       extra += practiced + tested;
       extraGoal += t.practiceGoal + t.testGoal;
       continue;
     }
-    topics++;
+    const left = t.practiceGoal - practiced + t.testGoal - tested;
+    rows.push({ id, title: t.title, practice: practiced, practiceGoal: t.practiceGoal, tests: tested, testGoal: t.testGoal, left });
     practice += practiced;
     tests += tested;
     practiceGoal += t.practiceGoal;
     testGoal += t.testGoal;
-    if (t.practiceGoal && t.testGoal && t.practice.size >= t.practiceGoal && t['topic-test'].size >= t.testGoal) complete++;
+    if (!left) complete++;
   }
   let mocks = 0, examQuestions = 0, examGoal = 0;
   for (const { goal, answered } of exams.values()) {
@@ -60,7 +68,8 @@ export function topicProgress(catalog: Pick<Catalog, 'topicIds' | 'version' | 's
     examQuestions += Math.min(answered.size, goal);
     examGoal += goal;
   }
-  return { practice, tests, practiceGoal, testGoal, complete, topics, extra, extraGoal, mocks, examQuestions, examGoal };
+  rows.sort((a, b) => order.get(a.id)! - order.get(b.id)!);
+  return { rows, practice, tests, practiceGoal, testGoal, complete, topics: rows.length, extra, extraGoal, mocks, examQuestions, examGoal };
 }
 
 const tally = (): Tally => ({ correct: 0, total: 0 });

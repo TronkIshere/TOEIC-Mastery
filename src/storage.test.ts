@@ -35,8 +35,12 @@ describe('IndexedDB session transactions', () => {
     expect(topicProgress(catalog, [completed, completed, exam, exam, { ...all, draft: true }, { ...all, version: 'old' },
       { ...all, status: 'active' }])).toMatchObject({ practice: 1, tests: 1, complete: 0, mocks: 1, examQuestions: 3, examGoal: 200 });
     expect(topicProgress(catalog, [completed, all])).toMatchObject({ practice: 2, tests: 1, complete: 1 });
+    expect(topicProgress(catalog, [completed, completed, exam]).rows).toEqual([
+      { id: 'part-5', title: 'Part 5', practice: 1, practiceGoal: 2, tests: 1, testGoal: 1, left: 1 },
+    ]);
+    expect(topicProgress(catalog, [completed, all]).rows[0].left).toBe(0);
     expect(topicProgress({ ...catalog, topicIds: [] }, [completed, completed, exam])).toMatchObject({
-      practice: 0, tests: 0, extra: 2, extraGoal: 3, examQuestions: 3, topics: 0,
+      practice: 0, tests: 0, extra: 2, extraGoal: 3, examQuestions: 3, topics: 0, rows: [],
     });
   });
 

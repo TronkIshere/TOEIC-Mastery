@@ -5,6 +5,7 @@ import { ArrowRight, BookOpen, ClipboardCheck, Crosshair, Flame, Repeat2, Target
 import type { Catalog, Node } from './content';
 import { authoring, catalogTotals } from './content';
 import { ActivityChart } from './activity-chart';
+import { TopicBreakdown } from './topic-breakdown';
 import { activityWindow, dailyGoal, loadLearningHistory, progressPercent, topicProgress } from './learning-stats';
 import { db, vocabularyProgress } from './storage';
 import { card, TextLink } from './ui';
@@ -211,6 +212,7 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
         </div>
       </dl>
     </section>}
+    {study && coverage.rows.length > 0 && <TopicBreakdown rows={coverage.rows} />}
     <section aria-labelledby="today" className="mt-8">
       <h2 id="today" className="mb-3 text-xl font-bold">Lộ trình hôm nay</h2>
       <div className="grid gap-3 md:grid-cols-3">{steps.map(({ to, title, detail, Icon }) => <Link key={to} to={to}

@@ -33,6 +33,8 @@ English 900 Study Lab là website tự học TOEIC Listening & Reading bằng ti
 - **Tiến độ nội dung** hiển thị hai vòng tròn và sáu thanh ngang. Tỷ lệ có ba chữ số thập phân để bạn thấy cả thay đổi nhỏ. Chọn **Cách tính tiến độ** để xem quy tắc ngay trên trang.
 - **Toàn bộ website** gồm 35.751 mục. Mỗi bài đã học xong, thẻ từ đã thuộc hoặc câu đã trả lời và nộp tính một mục. Kho hiện có 364 bài học, 2.877 thẻ từ, 18.600 câu luyện, 9.300 câu kiểm tra, 610 câu bổ sung và 4.000 câu thi thử. Câu bỏ trống không tính. Làm lại cùng câu chỉ tính một lần.
 - **Câu chuyên đề** theo dõi riêng 27.900 câu luyện và kiểm tra của 93 chuyên đề. Một chuyên đề hoàn thành khi đã trả lời và nộp đủ 200 câu luyện và 100 câu kiểm tra. Câu đầu tiên tương ứng 0,004% chuyên đề và 0,003% toàn web.
+- **Tiến độ từng chuyên đề** hiển thị số câu đã làm, số còn thiếu ở từng phần Luyện và Kiểm tra, tổng còn thiếu và phần trăm hoàn thành. Trang chủ ưu tiên 5 chuyên đề gần xong. Chọn **Xem tất cả**, tìm tên không dấu hoặc lọc theo trạng thái để xem những chuyên đề khác.
+- Bấm **Luyện** hoặc **Kiểm tra** trên từng dòng để mở đúng bộ. Nếu phần đó đang làm dở, trang tự chọn **Chỉ lấy nhóm còn câu chưa làm**. Câu bỏ trống vẫn có thể làm tiếp. Các nhóm dùng chung đoạn nghe hoặc bài đọc được giữ nguyên nên số câu mở có thể lớn hơn số còn thiếu. Mỗi câu đã trả lời và nộp chỉ được tính một lần.
 - Chọn **Kiểm tra từ đã thuộc** để trộn từ giữa các chủ đề. Trang chủ hiển thị điểm lượt kiểm tra từ gần nhất.
 
 Ảnh bên dưới dùng lịch sử học minh họa để bạn dễ xem các biểu đồ. Trang công khai đọc dữ liệu học của bạn từ trình duyệt trên thiết bị.
