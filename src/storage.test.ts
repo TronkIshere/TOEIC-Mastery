@@ -1,7 +1,9 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { changeAttempt, clearProgress, createAttempt, db, evaluate, exportBackup, mergeBackup, parseBackup, recordLesson, remaining, setLessonCompletion } from './storage';
-import { activityWindow, localDay, summarizeLearning } from './learning-stats';
+import { changeAttempt, clearProgress, createAttempt, db, evaluate, exportBackup, isMastered, mergeBackup,
+  parseBackup, recordLesson, recordLexeme, remaining, saveVocabularyQuiz, setLessonCompletion, vocabularyProgress } from './storage';
+import { activityWindow, localDay, summarizeLearning, topicProgress } from './learning-stats';
+import { makeQuiz } from './vocabulary-quiz';
 import { studyVersion } from './content';
 import type { Answer, Question } from './content';
 
@@ -16,6 +18,54 @@ const key: Answer = { answerId: 'B', rationale: { A: 'Sau mốc.', B: 'Đúng m�
 beforeEach(async () => { vi.restoreAllMocks(); await clearProgress(); });
 
 describe('IndexedDB session transactions', () => {
+  it('counts submitted answers once per topic pool and excludes unfinished, blank and exam items', async () => {
+    const catalog = { version: studyVersion, topicIds: ['part-5'], skills: [{
+      id: 'part-5', title: 'Part 5', kind: 'grammar', nodeIds: [], approved: 0, target: 3, families: 3,
+      draftPractice: 0, draftTest: 0, studyPractice: 2, studyCheck: 1,
+    }] };
+    const questions = ['first', 'second', 'check'].map((id, i): Question => ({
+      ...question, id, status: 'study', pool: i === 2 ? 'topic-test' : 'practice',
+    }));
+    const active = await createAttempt({ version: studyVersion, draft: false, mode: 'practice', questions, stimuli: {}, minutes: 0 });
+    const completed = { ...active, status: 'completed' as const,
+      results: { first: evaluate(questions[0], key, 'A'), second: evaluate(questions[1], key, null), check: evaluate(questions[2], key, 'B') } };
+    const all = { ...completed, results: { ...completed.results, second: evaluate(questions[1], key, 'B') } };
+    const exam = { ...all, exam: { id: 'mock-01', section: 'reading' as const, sectionStartedAt: 1 } };
+    expect(topicProgress(catalog, [completed, completed, exam, { ...all, draft: true }, { ...all, version: 'old' },
+      { ...all, status: 'active' }])).toMatchObject({ practice: 1, tests: 1, complete: 0, mocks: 1 });
+    expect(topicProgress(catalog, [completed, all])).toMatchObject({ practice: 2, tests: 1, complete: 1 });
+  });
+
+  it('shuffles only marked cards and keeps the correct choice unique, even with just one marked word', () => {
+    const words = ['a', 'b', 'c', 'd', 'e'].map(id => ({
+      id, term: id, meaningVi: 'meaning-' + id, sourceNodeId: 'node', chapterCodes: [], example: '',
+    }));
+    for (const marked of [words.slice(0, 1), words.slice(0, 3)]) {
+      const quiz = makeQuiz(marked, words, 10);
+      expect(quiz.map(item => item.word.id).sort()).toEqual(marked.map(w => w.id));
+      for (const { word, choices } of quiz) {
+        expect(new Set(choices).size).toBe(4);
+        expect(choices).toContain(word.meaningVi);
+      }
+    }
+  });
+
+  it('keeps mastery and latest quiz score across a backup, unmark and later review', async () => {
+    const legacy = { id: 'old', dueAt: 1, step: 0, updatedAt: 1 };
+    expect(isMastered(legacy)).toBe(false);
+    expect(isMastered({ ...legacy, step: 1 })).toBe(true);
+    await recordLexeme('one', true);
+    await recordLexeme('two', true);
+    await saveVocabularyQuiz([{ id: 'one', correct: true }, { id: 'two', correct: false }]);
+    await recordLexeme('two', false);
+    const backup = await exportBackup();
+    await clearProgress();
+    await mergeBackup(await parseBackup(JSON.stringify(backup)));
+    expect(vocabularyProgress(await db.lexemes.toArray())).toEqual({ mastered: 1, correct: 1, total: 2 });
+    await saveVocabularyQuiz([{ id: 'one', correct: true }]);
+    expect(vocabularyProgress(await db.lexemes.toArray())).toEqual({ mastered: 1, correct: 1, total: 1 });
+  });
+
   it('keeps bookmarks and lesson completion independent across visits and chapter updates', async () => {
     await recordLesson('lesson-one', { bookmarked: true });
     await setLessonCompletion(['lesson-one', 'lesson-two'], true);

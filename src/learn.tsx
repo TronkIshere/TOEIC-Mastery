@@ -5,7 +5,8 @@ import { useVocabularyTts, type VoiceMode } from './vocabulary-tts';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { chapterScope, fold, loadLesson, loadVocab } from './content';
 import type { Block, Catalog, Node } from './content';
-import { db, recordLesson, recordLexeme, setLessonCompletion } from './storage';
+import { db, isMastered, recordLesson, recordLexeme, setLessonCompletion } from './storage';
+import { vocabularyTerm } from './vocabulary-quiz';
 import type { LessonState } from './storage';
 import { card, Confirm, DataTable, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary, TextLink, useResource } from './ui';
 import { focusLessonSection, StudyContents, StudyExamples } from './lesson-guide';
@@ -363,6 +364,7 @@ export function Vocabulary({ catalog, nodes }: Props) {
       : id ? loadVocab(catalog.version, id) : []);
   const states = useLiveQuery(() => db.lexemes.toArray().catch(() => [])) ?? [];
   const reviewById = new Map(states.map(state => [state.id, state]));
+  const mastered = states.filter(isMastered).length;
   const now = Date.now();
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(24);
@@ -374,6 +376,7 @@ export function Vocabulary({ catalog, nodes }: Props) {
     const review = reviewById.get(s.id);
     if (pos && !s.partOfSpeech?.split(' / ').includes(pos)) return false;
     if (mastery === 'new' && review) return false;
+    if (mastery === 'mastered' && !isMastered(review)) return false;
     if (mastery === 'due' && (!review || review.dueAt > now)) return false;
     if (mastery === 'learning' && (!review || review.step >= 3)) return false;
     if (mastery === 'familiar' && (!review || review.step < 3)) return false;
@@ -386,7 +389,9 @@ export function Vocabulary({ catalog, nodes }: Props) {
   return <>
     <PageHeader title="Ngân hàng từ vựng" description={catalog.vocabCount
       ? `${catalog.vocabCount.toLocaleString('vi-VN')} mục từ trong ${chapters.length} chủ đề.`
-      : 'Tra từ theo chủ đề và lên lịch ôn lại.'} />
+      : 'Tra từ theo chủ đề và lên lịch ôn lại.'}>
+      {id && <Link className={primary} to="/vocabulary/quiz">Kiểm tra từ đã thuộc ({mastered})</Link>}
+    </PageHeader>
     {!id ? <Empty title="Các bộ từ vựng đang được rà soát">
       <TextLink to="/sources">Xem hướng dẫn tự học</TextLink>
     </Empty> : <>
@@ -413,6 +418,7 @@ export function Vocabulary({ catalog, nodes }: Props) {
         <label className="min-w-0 text-sm font-semibold">Mức độ ghi nhớ
           <select className={`${inputStyle} mt-1`} value={mastery} onChange={e => { setMastery(e.target.value); setLimit(24); }}>
             <option value="">Tất cả thẻ</option>
+            <option value="mastered">Đã thuộc</option>
             <option value="new">Chưa học</option><option value="learning">Đang học</option>
             <option value="familiar">Đã quen</option><option value="due">Đến hạn ôn</option>
           </select>
@@ -450,7 +456,8 @@ export function Vocabulary({ catalog, nodes }: Props) {
             const review = reviewById.get(s.id);
             const playing = tts.playing === s.id;
             const spoken = s.spokenText ?? s.term;
-            const term = s.partOfSpeech ? s.term.replace(/\s*\((?:n|v|adv|adj)(?:\/(?:n|v|adj|adv|V3))?\)$/, '') : s.term;
+            const term = vocabularyTerm(s);
+            const known = isMastered(review);
             return <article key={s.id} className={`${card} relative min-w-0 p-4 [overflow-wrap:anywhere] ${playing ? 'border-brand ring-1 ring-brand' : ''}`}>
               <button type="button" aria-label={`${playing ? 'Dừng đọc' : 'Nghe'} ${spoken}`} aria-pressed={playing}
                 title={playing ? 'Dừng đọc' : 'Nghe phát âm'} onClick={() => tts.toggle({ id: s.id, text: spoken, audio: s.audio })}
@@ -481,11 +488,18 @@ export function Vocabulary({ catalog, nodes }: Props) {
                 <button className={secondary} onClick={() => recordLexeme(s.id, false).catch(setError)}>Cần ôn</button>
                 <button className={primary} onClick={() => recordLexeme(s.id, true).catch(setError)}>Đã nhớ</button>
               </div>
-              {review && <p className="mt-2 text-xs text-muted">Ôn tiếp {new Date(review.dueAt).toLocaleDateString('vi-VN')}</p>}
               </details>
               {s.ipa && <div className="mt-2 text-sm text-muted" lang="en-US">
                 {spoken !== term && <span className="mr-2 font-medium text-ink">{spoken}</span>}{s.ipa}
               </div>}
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2 border-t border-line pt-1">
+                <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold has-checked:text-good">
+                  <input type="checkbox" aria-label={`Đã thuộc ${term}`} checked={known} className="size-4 accent-brand-solid"
+                    onChange={e => recordLexeme(s.id, e.target.checked).catch(setError)} />
+                  Đã thuộc
+                </label>
+                {review && <span className="text-xs text-muted">Ôn tiếp {new Date(review.dueAt).toLocaleDateString('vi-VN')}</span>}
+              </div>
             </article>;
           })}</div>
           {found.length > limit && <button className={`${secondary} mt-4`} onClick={() => setLimit(n => n + 24)}>Hiện thêm</button>}

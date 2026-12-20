@@ -90,6 +90,39 @@ test('public vocabulary numbers the Word topics from one', async ({ page }) => {
   await expect(entry.getByText('ứng viên', { exact: true })).toBeVisible();
 });
 
+test('marks words, quizzes only marked cards and updates the dashboard after submission', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./#/vocabulary/quiz');
+  await expect(page.getByText('Chưa có từ đã thuộc')).toBeVisible();
+  await page.getByRole('link', { name: 'Chọn từ trong kho' }).click();
+  const mark = page.getByRole('checkbox', { name: 'Đã thuộc applicant', exact: true });
+  await mark.click();
+  await expect(mark).toBeChecked();
+  await page.reload();
+  await expect(mark).toBeChecked();
+  await page.getByLabel('Mức độ ghi nhớ').selectOption('mastered');
+  await expect(page.getByText('1 mục trong bộ lọc')).toBeVisible();
+  await page.goto('./#/');
+  const bar = page.getByRole('progressbar', { name: 'Từ vựng đã thuộc' });
+  await expect(bar).toHaveAttribute('aria-valuenow', '1');
+  await expect(bar).toHaveAttribute('aria-valuemax', '2877');
+  await page.getByRole('link', { name: 'Kiểm tra từ đã thuộc', exact: true }).click();
+  await page.getByRole('button', { name: 'Trộn và bắt đầu' }).click();
+  await expect(page.getByText('applicant', { exact: true })).toBeVisible();
+  await expect(page.getByRole('radio')).toHaveCount(4);
+  await page.getByRole('radio', { name: 'ứng viên', exact: true }).check();
+  await page.getByRole('button', { name: 'Nộp bài' }).click();
+  await expect(page.getByText('Đúng 1/1 câu')).toBeVisible();
+  await page.getByRole('link', { name: 'Xem tiến độ' }).click();
+  await expect(page.getByText('Lần kiểm tra từ gần nhất đúng 1/1')).toBeVisible();
+  await page.goto('./#/vocabulary');
+  await mark.click();
+  await expect(mark).not.toBeChecked();
+  await page.goto('./#/');
+  await expect(bar).toHaveAttribute('aria-valuenow', '0');
+  await expect(page.getByRole('link', { name: 'Đánh dấu từ đã thuộc' })).toBeVisible();
+});
+
 test('public study practice saves an answer and opens its explanation', async ({ page }) => {
   await page.goto('./#/practice?skill=tense-past-simple');
   await expect(page.getByLabel('Chuyên đề')).toHaveValue('tense-past-simple');
@@ -100,6 +133,11 @@ test('public study practice saves an answer and opens its explanation', async ({
   await expect(option).toBeChecked();
   await page.getByRole('button', { name: 'Kiểm tra', exact: true }).click();
   await expect(page.getByText(/Đúng · Đáp án|Chưa đúng · Đáp án/)).toBeVisible();
+  await page.getByRole('button', { name: 'Nộp bài', exact: true }).click();
+  await page.getByRole('button', { name: 'Xác nhận nộp', exact: true }).click();
+  await expect(page).toHaveURL(/#\/results\//);
+  await page.goto('./#/');
+  await expect(page.getByRole('progressbar', { name: 'Câu luyện', exact: true })).toHaveAttribute('aria-valuenow', '1');
   await page.goto('./#/vocabulary');
   await expect(page.getByText('onboarding', { exact: true })).toBeVisible();
 });
@@ -126,6 +164,9 @@ test('opens complete Present Simple practice and a separate test', async ({ page
   await page.getByRole('button', { name: 'Nộp bài', exact: true }).click();
   await page.getByRole('button', { name: 'Xác nhận nộp', exact: true }).click();
   await expect(page).toHaveURL(/#\/results\//);
+  await page.goto('./#/');
+  await expect(page.getByRole('progressbar', { name: 'Câu luyện', exact: true })).toHaveAttribute('aria-valuenow', '0');
+  await expect(page.getByRole('progressbar', { name: 'Câu kiểm tra', exact: true })).toHaveAttribute('aria-valuenow', '1');
 });
 
 test('opens practice and a separate check from the first Word vocabulary topic', async ({ page }) => {

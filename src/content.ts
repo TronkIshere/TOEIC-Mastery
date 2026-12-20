@@ -135,6 +135,7 @@ const examSchema = pack.extend({
 });
 
 export type Catalog = z.infer<typeof catalog>;
+export type Sense = z.infer<typeof sense>;
 export type Skill = z.infer<typeof skillSchema>;
 export type Node = z.infer<typeof node>;
 export type Block = z.infer<typeof theoryBlock>;

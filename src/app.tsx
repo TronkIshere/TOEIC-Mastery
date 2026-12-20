@@ -14,6 +14,7 @@ import { Dashboard } from './dashboard';
 
 const Learn = lazy(() => import('./learn').then(m => ({ default: m.Learn })));
 const Vocabulary = lazy(() => import('./learn').then(m => ({ default: m.Vocabulary })));
+const VocabularyQuiz = lazy(() => import('./vocabulary-quiz-page'));
 const Setup = lazy(() => import('./practice').then(m => ({ default: m.Setup })));
 const Session = lazy(() => import('./practice').then(m => ({ default: m.Session })));
 const Results = lazy(() => import('./practice').then(m => ({ default: m.Results })));
@@ -162,6 +163,7 @@ export function App() {
     <Route path="session/:sessionId" element={<Session />} />
     <Route path="results/:attemptId" element={<Results />} />
     <Route path="vocabulary" element={<Vocabulary catalog={catalog} nodes={nodes} />} />
+    <Route path="vocabulary/quiz" element={<VocabularyQuiz catalog={catalog} />} />
     <Route path="mocks" element={<Mocks catalog={catalog} />} />
     <Route path="mocks/:examId/setup" element={<MockSetup catalog={catalog} />} />
     <Route path="exam/:sessionId" element={<Session />} />

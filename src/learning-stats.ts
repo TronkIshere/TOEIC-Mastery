@@ -1,8 +1,40 @@
 import { db, hasResponse, isTest } from './storage';
 import type { AnswerEvent, Attempt } from './storage';
+import type { Catalog } from './content';
 
 type Tally = { correct: number; total: number };
 export const dailyGoal = 20;
+
+export function topicProgress(catalog: Pick<Catalog, 'topicIds' | 'version' | 'skills'>, attempts: Attempt[]) {
+  const ids = new Set(catalog.topicIds);
+  const counts = new Map(catalog.skills.filter(s => ids.has(s.id)).map(s => [s.id, {
+    practice: new Set<string>(), 'topic-test': new Set<string>(),
+    practiceGoal: s.studyPractice ?? 0, testGoal: s.studyCheck ?? 0,
+  }]));
+  const mocks = new Set<string>();
+  for (const a of attempts) {
+    if (a.status !== 'completed' || a.draft || a.version !== catalog.version) continue;
+    if (a.exam) {
+      if (Object.values(a.results).some(hasResponse)) mocks.add(a.exam.id);
+      continue;
+    }
+    for (const q of a.questions) {
+      const topic = counts.get(q.skill);
+      if (topic && q.status === 'study' && a.results[q.id] && hasResponse(a.results[q.id])) {
+        topic[q.pool].add(q.id);
+      }
+    }
+  }
+  let practice = 0, tests = 0, practiceGoal = 0, testGoal = 0, complete = 0;
+  for (const t of counts.values()) {
+    practice += Math.min(t.practice.size, t.practiceGoal);
+    tests += Math.min(t['topic-test'].size, t.testGoal);
+    practiceGoal += t.practiceGoal;
+    testGoal += t.testGoal;
+    if (t.practiceGoal && t.testGoal && t.practice.size >= t.practiceGoal && t['topic-test'].size >= t.testGoal) complete++;
+  }
+  return { practice, tests, practiceGoal, testGoal, complete, topics: counts.size, mocks: mocks.size };
+}
 
 const tally = (): Tally => ({ correct: 0, total: 0 });
 export function localDay(at: number, offset = 0) {

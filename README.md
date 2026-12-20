@@ -30,7 +30,8 @@ English 900 Study Lab là website tự học TOEIC Listening & Reading bằng ti
 - **Vòng tròn hôm nay** cho biết bạn đã làm được bao nhiêu câu trong mục tiêu 20 câu. Chuỗi ngày học tính các ngày liên tiếp có câu trả lời đã chấm. Bạn có thể tiếp nối chuỗi của hôm qua đến hết hôm nay.
 - **Nhịp học của bạn** cho phép đổi giữa 7 và 14 ngày. Chọn một cột để xem số câu đúng, tổng số câu và tỉ lệ đúng của ngày đó. Màu xanh biểu thị câu đúng, màu cam biểu thị câu sai. Biểu đồ tính các lượt làm chuyên đề có câu trả lời, bỏ qua câu để trống và phiên thi thử.
 - **Ưu tiên ôn lại** đưa bạn đến các câu đã tới hạn ôn trong sổ lỗi. Tỉ lệ đúng lần đầu hiển thị sau khi có ít nhất 20 câu khác nhau.
-- **Tiến độ nội dung** đo số chuyên đề đã đủ 200 câu luyện và 100 câu kiểm tra. Hai thanh bên cạnh tính riêng từng loại câu. Tổng 96 bộ học gồm 93 chuyên đề, hai bộ bổ sung và một bộ minh họa 10 câu.
+- **Tiến độ nội dung** tính các câu bạn đã trả lời trong phiên đã nộp của 93 chuyên đề. Vòng tròn đo tổng số câu đã làm trên 27.900 câu. Mỗi câu chỉ tính một lần, kể cả khi làm lại. Mỗi chuyên đề hoàn thành khi đã trả lời đủ 200 câu luyện và 100 câu kiểm tra. Đề thi thử có số đếm riêng.
+- Ba thanh ngang theo dõi câu luyện, câu kiểm tra và từ vựng đã thuộc. Chọn **Kiểm tra từ đã thuộc** để trộn từ giữa các chủ đề. Trang chủ hiển thị điểm lượt kiểm tra từ gần nhất.
 
 Ảnh bên dưới dùng lịch sử học minh họa để bạn dễ xem các biểu đồ. Trang công khai đọc dữ liệu học của bạn từ trình duyệt trên thiết bị.
 
@@ -110,12 +111,16 @@ Chọn **Kiểm tra chủ đề**, **Kiểm tra hỗn hợp** hoặc **Kiểm tr
 - Bấm **loa** trên thẻ để nghe hoặc dừng. Mặc định dùng bản ghi Mỹ được tổng hợp sẵn. Có thể chọn giọng TTS Mỹ hoặc Anh trên thiết bị và chỉnh tốc độ từ 0,75× đến 1,25×. Nếu máy thiếu giọng tương ứng, trang dùng bản ghi Mỹ.
 - IPA Mỹ được tạo tự động để tham khảo. Khi nội dung đọc khác tiêu đề, thẻ hiển thị rõ phần tiếng Anh tương ứng với IPA. Với tiền tố, hậu tố và gốc từ, bạn sẽ nghe một từ minh họa.
 - Nghĩa tiếng Việt hiện ngay dưới mỗi từ. Bấm vào từ để xem ví dụ và bài gốc. Thẻ có dữ liệu đối chiếu từ Word sẽ hiện họ từ hoặc các cụm liên quan. Chọn một cụm để tra trong toàn kho.
-- Chọn **Cần ôn** hoặc **Đã nhớ** để cập nhật lịch ôn. Lọc **Đến hạn ôn** để xem lại. Bộ lọc **Đã quen** gồm thẻ đạt lịch ôn 14 hoặc 30 ngày. Khi xem từng chủ đề, nút **Luyện** và **Kiểm tra** mở bộ câu hỏi tương ứng nếu có.
+- Tích **Đã thuộc** trên thẻ hoặc chọn **Đã nhớ** để đưa từ vào danh sách kiểm tra và cập nhật lịch ôn. Bỏ tích hoặc chọn **Cần ôn** để đưa từ ra khỏi danh sách. Để xem mọi từ đã đánh dấu, bật **Tìm trong toàn kho** và chọn **Mức độ ghi nhớ → Đã thuộc**.
+- [Kiểm tra từ đã thuộc](https://tronkishere.github.io/TOEIC-Mastery/#/vocabulary/quiz) trộn các thẻ đã đánh dấu từ mọi chủ đề. Chọn số từ rồi bấm **Trộn và bắt đầu**. Chọn nghĩa tiếng Việt và nộp để xem điểm, từ sai và nghĩa đúng. Nếu chưa đủ lựa chọn, trang dùng thêm nghĩa khác trong kho làm phương án nhiễu. Bấm **Trộn lại** để làm lượt mới.
+- Lọc **Đến hạn ôn** để xem lại. Bộ lọc **Đã quen** gồm thẻ đạt lịch ôn 14 hoặc 30 ngày. Khi xem từng chủ đề, nút **Luyện** và **Kiểm tra** mở bộ câu hỏi tương ứng nếu có.
 
 <details>
-<summary>Ảnh chủ đề Tuyển dụng và nhân sự và một thẻ đã mở</summary>
+<summary>Ảnh thẻ từ vựng và bài kiểm tra từ đã thuộc</summary>
 
 ![Thẻ applicant với nút nghe, IPA, cụm từ liên quan, họ từ và bộ lọc](docs/screenshots/tu-vung.png)
+
+![Chọn nghĩa tiếng Việt trong bài kiểm tra trộn từ đã thuộc](docs/screenshots/kiem-tra-tu-vung.png)
 
 </details>
 

@@ -68,6 +68,8 @@ const lessonSchema = z.object({
 });
 const lexemeSchema = z.object({
   id: z.string(), dueAt: timestamp, step: z.number().int().min(0).max(4), updatedAt: timestamp,
+  mastered: z.boolean().optional(),
+  lastQuiz: z.object({ at: timestamp, correct: z.boolean() }).optional(),
 });
 const settingsSchema = z.object({
   id: z.literal('settings'), updatedAt: timestamp, theme: z.enum(['light', 'dark']),
@@ -292,13 +294,43 @@ export async function recordLesson(id: string, change: Partial<Pick<LessonState,
   });
 }
 
+// In older backups, step zero could mean either a first success or a lapse.
+export const isMastered = (state?: LexemeState) => state?.mastered ?? (state?.step ?? 0) > 0;
+
 export async function recordLexeme(id: string, remembered: boolean) {
   await db.transaction('rw', db.lexemes, async () => {
     const existing = await db.lexemes.get(id);
     const step = remembered ? Math.min((existing?.step ?? -1) + 1, intervals.length - 1) : 0;
     const now = Date.now();
-    await db.lexemes.put({ id, step, updatedAt: now, dueAt: now + day * intervals[step] });
+    await db.lexemes.put({ ...existing, id, mastered: remembered, step, updatedAt: now, dueAt: now + day * intervals[step] });
   });
+}
+
+export async function saveVocabularyQuiz(results: { id: string; correct: boolean }[]) {
+  await db.transaction('rw', db.lexemes, async () => {
+    const rows = await db.lexemes.bulkGet(results.map(r => r.id));
+    const at = Date.now();
+    if (rows.some(row => !row)) throw new Error('Dữ liệu từ đã thay đổi. Hãy mở lại bài kiểm tra.');
+    await db.lexemes.bulkPut(rows.map((row, i) => ({
+      ...row!, lastQuiz: { at, correct: results[i].correct },
+    })));
+  });
+}
+
+export function vocabularyProgress(states: LexemeState[]) {
+  let mastered = 0, correct = 0, total = 0, latest = 0;
+  for (const state of states) {
+    if (isMastered(state)) mastered++;
+    const quiz = state.lastQuiz;
+    if (!quiz || quiz.at < latest) continue;
+    if (quiz.at > latest) {
+      latest = quiz.at;
+      total = correct = 0;
+    }
+    total++;
+    if (quiz.correct) correct++;
+  }
+  return { mastered, total, correct };
 }
 
 const tables = [db.attempts, db.events, db.reviews, db.lessons, db.lexemes, db.settings];
