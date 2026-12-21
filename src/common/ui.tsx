@@ -1,3 +1,4 @@
+import { useLoading } from './loading';
 import { Fragment, useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from './navigation';
@@ -88,6 +89,7 @@ export function useResource<T>(key: string, load: () => Promise<T>) {
   const loader = useRef(load);
   loader.current = load;
   const token = `${key}:${request}`;
+  useLoading(state.token !== token);
   useEffect(() => {
     let active = true;
     loader.current().then(value => {

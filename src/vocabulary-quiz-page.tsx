@@ -1,3 +1,4 @@
+import { useLoading } from './common/loading';
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from './common/navigation';
@@ -12,6 +13,7 @@ import type { QuizItem } from './vocabulary-quiz';
 
 export default function VocabularyQuiz({ catalog }: { catalog: Catalog }) {
   const states = useLiveQuery(() => db.lexemes.toArray());
+  useLoading(states === undefined);
   const bank = useResource(catalog.version, async () =>
     (await Promise.all(catalog.vocabNodes.map(id => loadVocab(catalog.version, id)))).flat());
   const [items, setItems] = useState<QuizItem[]>([]);
@@ -61,8 +63,7 @@ export default function VocabularyQuiz({ catalog }: { catalog: Catalog }) {
       <TextLink to="/vocabulary">Về kho từ vựng</TextLink>
     </PageHeader>
     {error ? <ErrorNotice error={error} /> : null}
-    {bank.error ? <ErrorNotice error={bank.error} retry={bank.retry} /> : !bank.value || !states
-      ? <p role="status">Đang tải từ đã thuộc…</p>
+    {bank.error ? <ErrorNotice error={bank.error} retry={bank.retry} /> : !bank.value || !states ? null
       : finished ? <>
         <div className="mb-3"><ScoreMedal correct={items.length - wrong.length} total={items.length} /></div>
         <section className={`${card} grid gap-4 p-5`}>

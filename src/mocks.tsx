@@ -1,3 +1,4 @@
+import { useLoading } from './common/loading';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useRouteParams } from './common/navigation';
 import { ClipboardList, LockKeyhole } from 'lucide-react';
@@ -65,7 +66,7 @@ export function MockSetup({ catalog }: { catalog: Catalog }) {
 function ReadyMock({ id, version, study }: { id: string; version: string; study: boolean }) {
   const data = useResource(id, () => loadExam(version, id));
   if (data.error) return <ErrorNotice error={data.error} retry={data.retry} />;
-  if (!data.value) return <p role="status">Đang tải cấu hình đề…</p>;
+  if (!data.value) return null;
   if (data.value.id !== id) return <ErrorNotice error={new Error('Mã nội dung không khớp đề đã chọn.')} />;
   return <Preflight exam={data.value} version={version} study={study} />;
 }
@@ -77,6 +78,7 @@ function Preflight({ exam, version, study }: { exam: ExamPack; version: string; 
   const [ready, setReady] = useState(false);
   const [tested, setTested] = useState(false);
   const [busy, setBusy] = useState(false);
+  useLoading(busy);
   const [error, setError] = useState<unknown>();
   useEffect(() => {
     mounted.current = true;

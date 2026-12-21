@@ -1,3 +1,4 @@
+import { useLoading } from './common/loading';
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from './common/navigation';
 import { Layers, LayoutGrid } from 'lucide-react';
@@ -31,6 +32,7 @@ export default function Vocabulary({ catalog, nodes }: { catalog: Catalog; nodes
     all ? (await Promise.all(chapters.map(n => loadVocab(catalog.version, n.id)))).flat()
       : id ? loadVocab(catalog.version, id) : []);
   const states = useLiveQuery(() => db.lexemes.toArray().catch(() => []));
+  useLoading(states === undefined);
   const reviewById = useMemo(() => new Map(states?.map(state => [state.id, state])), [states]);
   const mastered = useMemo(() => states?.filter(isMastered).length ?? 0, [states]);
   const knownInScope = useMemo(() => list.value?.filter(word => isMastered(reviewById.get(word.id))).length ?? 0,
@@ -147,8 +149,7 @@ export default function Vocabulary({ catalog, nodes }: { catalog: Catalog; nodes
         </>}
       </div>
       {error ? <ErrorNotice error={error} /> : null}
-      {list.error ? <ErrorNotice error={list.error} retry={list.retry} /> : !list.value
-        ? <p role="status">Đang tải từ vựng…</p>
+      {list.error ? <ErrorNotice error={list.error} retry={list.retry} /> : !list.value ? null
         : !found.length ? <Empty title="Không có thẻ phù hợp" /> : <>
           <p className="mb-3 text-sm text-muted" aria-live="polite">{found.length} mục trong bộ lọc</p>
           {tts.notice && <p className="mb-3 text-sm text-warn" role="status">{tts.notice}</p>}

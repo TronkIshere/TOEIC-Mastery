@@ -1,6 +1,17 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
+
+async function expectCenteredLoader(status: Locator) {
+  await expect(status).toBeVisible();
+  const offset = await status.locator('[aria-hidden]').evaluate(el => {
+    const box = el.getBoundingClientRect();
+    return Math.max(Math.abs(box.left + box.width / 2 - document.documentElement.clientWidth / 2),
+      Math.abs(box.top + box.height / 2 - document.documentElement.clientHeight / 2));
+  });
+  expect(offset).toBeLessThan(1);
+}
 
 test('shows a circular loader until the curriculum is ready', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   let resume!: () => void;
   const pending = new Promise<void>(resolve => { resume = resolve; });
@@ -11,7 +22,7 @@ test('shows a circular loader until the curriculum is ready', async ({ page }) =
   await page.goto('./', { waitUntil: 'commit' });
   const status = page.getByRole('status').filter({ hasText: 'Đang tải…' });
   try {
-    await expect(status).toBeVisible();
+    await expectCenteredLoader(status);
     await expect(status.locator('[aria-hidden]')).toHaveCSS('animation-name', 'spin');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect(status.locator('[aria-hidden]')).toHaveCSS('animation-name', 'none');
@@ -20,6 +31,36 @@ test('shows a circular loader until the curriculum is ready', async ({ page }) =
   }
   await expect(page.getByRole('heading', { name: 'Tiến độ nội dung' })).toBeVisible();
   await expect(status).toHaveCount(0);
+});
+
+test('centers a single loader during navigation, lessons, vocabulary and mock setup', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 850 });
+  await page.goto('./');
+  const status = page.locator('.page-loader');
+  const link = (name: string) => page.getByRole('link', { name, exact: true });
+  const check = async (path: string, trigger: Locator) => {
+    let resume!: () => void;
+    const pending = new Promise<void>(resolve => { resume = resolve; });
+    await page.route(path, async route => {
+      await pending;
+      await route.continue();
+    });
+    try {
+      await Promise.all([page.waitForRequest(path), trigger.click()]);
+      await expectCenteredLoader(status);
+    } finally {
+      resume();
+    }
+    await expect(status).toHaveCount(0);
+    await page.unroute(path);
+  };
+  await expect(link('Xem bài 3.5 Quá khứ đơn')).toBeVisible();
+  await check('**/study/lessons/*.json', link('Xem bài 3.5 Quá khứ đơn'));
+  await check('**/_next/static/chunks/pages/progress-*.js', link('Thống kê'));
+  await check('**/study/vocab/*.json', link('Từ vựng'));
+  await link('Thi thử').click();
+  await check('**/study/mocks/mock-01/exam.json', link('Chuẩn bị thi').first());
+  await expect(page.getByRole('button', { name: 'Kiểm tra tài nguyên' })).toBeVisible();
 });
 
 test('recovers once when a deployed practice module fails to load', async ({ page }) => {

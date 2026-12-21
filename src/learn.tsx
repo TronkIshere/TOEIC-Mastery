@@ -1,3 +1,4 @@
+import { useLoading } from './common/loading';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useRouteParams, useSearchParams } from './common/navigation';
 import { Bookmark, Check, ChevronRight, Search } from 'lucide-react';
@@ -311,8 +312,7 @@ function Lesson({ catalog, nodes, node, brief, progress, groups: lessonGroups }:
         {brief && <LessonBriefCard brief={brief} />}
         {(!guide || blocks.value?.source.length) && <section id="lesson-theory" tabIndex={-1}
           className={`${card} scroll-mt-24 space-y-4 p-5 sm:p-6`} aria-label="Nội dung lý thuyết">
-      {blocks.error ? <ErrorNotice error={blocks.error} retry={blocks.retry} /> : !blocks.value
-        ? <p role="status">Đang tải bài học…</p>
+      {blocks.error ? <ErrorNotice error={blocks.error} retry={blocks.retry} /> : !blocks.value ? null
         : blocks.value.source.length ? <LessonText blocks={blocks.value.source} title={node.title}
             wordFamily={node.code?.startsWith('32A.') ?? false} query={query} setQuery={setQuery} />
           : <p className="text-muted">Chọn một mục bên dưới để đọc nội dung.</p>}
@@ -369,7 +369,8 @@ export function Learn(props: Props) {
   const [params, setParams] = useSearchParams();
   const node = props.nodes.find(n => n.id === nodeId || n.code === nodeId);
   const saved = useLiveQuery(() => db.lessons.orderBy('visitedAt').reverse().toArray());
-  if (!saved) return <p role="status">Đang mở tiến độ học…</p>;
+  useLoading(!saved);
+  if (!saved) return null;
   const progress = new Map(saved.map(item => [item.id, item]));
   const curriculum = curriculumProgress(props.nodes, new Set(saved.filter(item => item.completed).map(item => item.id)));
   const lessonLinks = new Map(props.nodes.filter(n => n.hasLesson).map(n => [n.id, n]));

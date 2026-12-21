@@ -1,3 +1,4 @@
+import { useLoading } from './common/loading';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { Link, useNavigate, useRouteParams, useSearchParams } from './common/navigation';
@@ -133,6 +134,7 @@ export function Setup({ catalog, area, nodes }: { catalog: Catalog; area: Area; 
     return { filter: historyFilter, used };
   }, [historyFilter, catalog.version]);
   const waiting = Boolean(historyFilter && history?.filter !== historyFilter);
+  useLoading(busy || waiting);
   const groups = questionGroups(pack.value?.questions ?? []);
   const stimulusFor = (q: Question) => q.stimulusId ? pack.value?.stimuli[q.stimulusId] : undefined;
   const formats = new Set(groups.map(([q]) => questionType(q, stimulusFor(q))));
@@ -634,7 +636,8 @@ function Player({ attempt }: { attempt: Attempt }) {
 export function Session() {
   const { sessionId } = useRouteParams();
   const attempt = useLiveQuery(() => db.attempts.get(sessionId ?? '').then(a => a ?? null), [sessionId]);
-  if (attempt === undefined) return <p role="status">Đang khôi phục phiên…</p>;
+  useLoading(attempt === undefined);
+  if (attempt === undefined) return null;
   if (!attempt || (!authoring && attempt.draft) || attempt.status === 'abandoned') return <Empty title="Không tìm thấy phiên đang hoạt động"><Link className={secondary} to="/practice">Về luyện tập</Link></Empty>;
   if (attempt.status === 'interrupted') return <Empty title="Phiên thi bị gián đoạn"><Link className={secondary} to="/mocks">Về thư viện đề</Link></Empty>;
   if (attempt.status === 'completed') return <Empty title="Phiên đã nộp"><Link className={primary} to={`/results/?id=${attempt.id}`}>Mở kết quả</Link></Empty>;
@@ -663,7 +666,8 @@ export function Results() {
   const [search] = useSearchParams();
   const attempt = useLiveQuery(() => db.attempts.get(attemptId ?? '').then(a => a ?? null), [attemptId]);
   const [filter, setFilter] = useState('all');
-  if (attempt === undefined) return <p role="status">Đang tải kết quả…</p>;
+  useLoading(attempt === undefined);
+  if (attempt === undefined) return null;
   if (!attempt || attempt.status !== 'completed' || (!authoring && attempt.draft)) return <Empty title="Chưa có kết quả cho phiên này"><Link className={secondary} to="/progress">Mở lịch sử</Link></Empty>;
   const all = Object.values(attempt.results);
   const correct = all.filter(r => r.correct).length;

@@ -32,9 +32,9 @@
 }
 
 @media (scripting: none) {
-  .startup-loader { display: none; }
+  .page-loader { display: none; }
 }
-:root[data-motion="off"] .startup-loader > span { animation: none; }
+:root[data-motion="off"] .page-loader [aria-hidden] { animation: none; }
 
 .counter:has([data-rolling]) > :first-child { opacity: 0; }
 .rolling::after { content: attr(data-rolling); position: absolute; inset: 0; }
