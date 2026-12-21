@@ -1,53 +1,100 @@
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Award, Trophy } from 'lucide-react';
+import { PageLoading } from './loading';
 
-const listeners = new WeakMap<Element, (visible: boolean) => void>();
 let observer: IntersectionObserver | undefined;
-let chartObserver: IntersectionObserver | undefined;
 
-function observe(element: HTMLElement, update: (visible: boolean) => void, chart = false) {
+export function revealOnScroll(element: HTMLElement | null) {
+  if (!element) return;
+  if (!window.IntersectionObserver) {
+    element.toggleAttribute('data-reveal', true);
+    return;
+  }
+  observer ??= new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) entry.target.removeAttribute('data-reveal');
+      else if (entry.intersectionRatio >= 0.2) entry.target.toggleAttribute('data-reveal', true);
+    }
+  }, { threshold: [0, 0.2] });
+  observer.observe(element);
+  return () => observer?.unobserve(element);
+}
+
+// Only measure charts in the viewport, once scrolling has settled.
+const charts = new Map<Element, (active: boolean) => void>();
+const inView = new Set<Element>();
+let chartObserver: IntersectionObserver | undefined;
+let settleTimer: number | undefined;
+
+function settleCharts() {
+  window.clearTimeout(settleTimer);
+  settleTimer = window.setTimeout(() => {
+    const height = document.documentElement.clientHeight;
+    const atEnd = window.scrollY + height >= document.documentElement.scrollHeight - 1;
+    for (const chart of inView) {
+      const { top, bottom } = chart.getBoundingClientRect();
+      const middle = (top + bottom) / 2;
+      // Rearm at the edges, even when a tall screen never completely hides the chart.
+      if (document.hidden || middle < height * 0.1 || (!atEnd && middle > height * 0.81)) {
+        charts.get(chart)?.(false);
+      } else if (middle <= height * 0.77 || atEnd) {
+        charts.get(chart)?.(true);
+      }
+    }
+  }, 120);
+}
+
+function observeChart(element: HTMLElement, update: (active: boolean) => void) {
   if (!window.IntersectionObserver) {
     update(true);
     return;
   }
-  function createObserver(threshold: number, rootMargin: string) {
-    return new IntersectionObserver(entries => {
+  if (!chartObserver) {
+    chartObserver = new IntersectionObserver(entries => {
       for (const entry of entries) {
-        if (!entry.isIntersecting) listeners.get(entry.target)?.(false);
-        else if (entry.intersectionRatio >= threshold) listeners.get(entry.target)?.(true);
+        if (entry.intersectionRatio >= 0.5) inView.add(entry.target);
+        else {
+          inView.delete(entry.target);
+          charts.get(entry.target)?.(false);
+        }
       }
-    }, { threshold: [0, threshold], rootMargin });
+      settleCharts();
+    }, { threshold: 0.5 });
+    window.addEventListener('scroll', settleCharts, { passive: true });
+    window.addEventListener('resize', settleCharts);
+    document.addEventListener('visibilitychange', settleCharts);
   }
-  // Wait until the baseline or bottom arc has cleared the edge of the viewport.
-  const target = chart
-    ? chartObserver ??= createObserver(0.99, '-48px 0px')
-    : observer ??= createObserver(0.2, '0px');
-  listeners.set(element, update);
-  target.observe(element);
+  charts.set(element, update);
+  chartObserver.observe(element);
   return () => {
-    target.unobserve(element);
-    listeners.delete(element);
+    chartObserver?.unobserve(element);
+    charts.delete(element);
+    inView.delete(element);
+    if (charts.size) return;
+    chartObserver?.disconnect();
+    chartObserver = undefined;
+    window.clearTimeout(settleTimer);
+    window.removeEventListener('scroll', settleCharts);
+    window.removeEventListener('resize', settleCharts);
+    document.removeEventListener('visibilitychange', settleCharts);
   };
-}
-
-export function revealOnScroll(element: HTMLElement | null) {
-  if (element) return observe(element, visible => element.toggleAttribute('data-reveal', visible));
 }
 
 const ChartActive = createContext(false);
 
 export function useChartMotion(ready = true) {
   const ref = useRef<HTMLDivElement>(null);
+  const loading = useContext(PageLoading);
   const [visible, setVisible] = useState(false);
   const [run, setRun] = useState(0);
   useEffect(() => {
-    if (ready && ref.current) return observe(ref.current, setVisible, true);
+    if (ready && ref.current) return observeChart(ref.current, setVisible);
   }, [ready]);
   function replay() {
     setVisible(true);
     setRun(n => n + 1);
   }
-  return { ref, active: ready && visible, run, replay };
+  return { ref, active: ready && !loading && visible, run, replay };
 }
 
 export function ReplayChart({ label, className = '', ready = true, children }: {

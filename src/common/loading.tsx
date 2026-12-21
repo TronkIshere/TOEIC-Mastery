@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/router';
 
+export const PageLoading = createContext(false);
 const LoadingContext = createContext<(() => () => void) | null>(null);
 
 export function useLoading(pending: boolean) {
@@ -48,14 +49,15 @@ export function LoadingProvider({ initial, children }: { initial: boolean; child
     };
   }, [events]);
 
+  const loading = initial || navigating || pending > 0;
   return <LoadingContext.Provider value={begin}>
-    {(initial || navigating || pending > 0) && <div role="status"
+    {loading && <div role="status"
       className="page-loader pointer-events-none fixed inset-0 z-50 grid place-items-center bg-navy/10">
       <div className="grid size-20 place-items-center rounded-full border border-line bg-panel shadow-lg">
         <span aria-hidden="true" className="size-12 rounded-full border-[5px] border-line border-r-brand border-t-brand motion-safe:animate-spin" />
         <span className="sr-only">Đang tải…</span>
       </div>
     </div>}
-    {children}
+    <PageLoading.Provider value={loading}>{children}</PageLoading.Provider>
   </LoadingContext.Provider>;
 }

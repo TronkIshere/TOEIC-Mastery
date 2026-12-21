@@ -391,6 +391,43 @@ test('waits for the vocabulary track and replays the fill on demand', async ({ p
   await expect(track.locator('.bar-fill')).toHaveCSS('animation-name', 'none');
 });
 
+test('reload waits for loading to finish and replays a chart scrolled up from the bottom edge', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await page.goto('./');
+  await expect(page.locator('.activity-plot')).toBeVisible();
+  let resume!: () => void;
+  const pending = new Promise<void>(resolve => { resume = resolve; });
+  await page.route('**/study/vocab-index.json', async route => {
+    await pending;
+    await route.continue();
+  });
+  const day = page.locator('.activity-bar').last();
+  const track = page.getByRole('progressbar', { name: 'Từ vựng đã thuộc' });
+  const fill = track.locator('.bar-fill');
+  try {
+    await Promise.all([page.waitForRequest('**/study/vocab-index.json'), page.reload()]);
+    await expect(page.locator('.page-loader')).toBeVisible();
+    await expect(day).toHaveCSS('animation-name', 'none');
+  } finally {
+    resume();
+  }
+  await expect(day).toHaveCSS('animation-name', 'grow-y');
+  await expect(track).toBeInViewport();
+  await expect(fill).toHaveCSS('animation-name', 'none');
+  const distance = await track.evaluate(el => el.getBoundingClientRect().top - innerHeight / 2);
+  await page.mouse.wheel(0, distance);
+  await expect(fill).toHaveCSS('animation-name', 'grow-x');
+  await page.mouse.wheel(0, -distance);
+  await expect(fill).toHaveCSS('animation-name', 'none');
+  await expect(track).toBeInViewport();
+  await page.mouse.wheel(0, distance);
+  await expect(fill).toHaveCSS('animation-name', 'grow-x');
+  await page.setViewportSize({ width: 850, height: 230 });
+  await page.locator('.activity-plot').evaluate(el => el.scrollIntoView({ block: 'center' }));
+  await expect(day).toHaveCSS('animation-name', 'grow-y');
+});
+
 test('replays rings and daily plots without losing day selection', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize({ width: 390, height: 700 });
