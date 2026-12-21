@@ -10,6 +10,7 @@ import { useRouter } from 'next/router';
 import { assetUrl, loadCatalog, loadNodes } from './content';
 import type { Catalog, Node } from './content';
 import { db } from './storage';
+import { ChartTiming, chartTimings } from './common/motion';
 import { LoadingProvider } from './common/loading';
 import { AchievementNotice } from './achievement-notice';
 import { ErrorNotice, inputStyle, primary, useResource } from './common/ui';
@@ -127,7 +128,9 @@ function AppShell({ storageError, children }: { storageError: string; children: 
       </aside>}
       <main id="page" tabIndex={-1} className="min-h-[80vh] min-w-0 px-4 py-7 outline-none md:px-7 xl:px-10">
         {storageError && <div className="mb-4"><ErrorNotice error={new Error(storageError)} /></div>}
-        <Boundary key={pathname}>{children}</Boundary>
+        <ChartTiming.Provider value={chartTimings[settings?.chartSpeed ?? 'normal']}>
+          <Boundary key={pathname}>{children}</Boundary>
+        </ChartTiming.Provider>
       </main>
     </div>
   </>;

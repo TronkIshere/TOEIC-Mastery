@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from './common/navigation';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { authoring, catalogTotals, loadQuestions, loadAnswers, studyVersion } from './content';
 import type { Catalog } from './content';
-import { ArrowRight, Flame, Target } from 'lucide-react';
+import { ArrowRight, Flame, RotateCcw, Target } from 'lucide-react';
 import { CountUp, ReplayChart } from './common/motion';
 import { ActivityChart } from './common/activity-chart';
 import { activityWindow, dailyGoal, loadLearningHistory } from './learning-stats';
@@ -272,8 +272,11 @@ export function Sources({ catalog }: { catalog: Catalog }) {
   </>;
 }
 
+const chartSpeedLabels = { slow: 'Chậm', normal: 'Bình thường', fast: 'Nhanh' } as const;
+
 export function Preferences() {
   const settings = useLiveQuery(() => db.settings.get('settings'));
+  const chartSpeed = settings?.chartSpeed ?? 'normal';
   const [backup, setBackup] = useState<Backup>();
   const [reset, setReset] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -323,6 +326,28 @@ export function Preferences() {
             <span className="text-muted">Tự tắt khi thi thử hoặc khi thiết bị bật chế độ giảm chuyển động.</span>
           </span>
         </label>
+        <fieldset disabled={busy || settings?.motion === false} className="min-w-0 text-sm sm:col-span-3">
+          <legend className="font-semibold">Tốc độ hiệu ứng biểu đồ</legend>
+          <p className="mt-1 text-muted">Áp dụng cho biểu đồ và số đếm ở Trang chủ và Thống kê.</p>
+          <div className="mt-2 grid grid-cols-3 gap-1 rounded-xl bg-canvas p-1">
+            {(Object.keys(chartSpeedLabels) as (keyof typeof chartSpeedLabels)[]).map(speed =>
+              <label key={speed} className="flex">
+                <input type="radio" name="chartSpeed" value={speed} className="peer sr-only"
+                  checked={chartSpeed === speed} onChange={() => save({ chartSpeed: speed })} />
+                <span className="grid min-h-11 flex-1 cursor-pointer place-items-center rounded-lg px-1 text-center font-semibold hover:bg-tint peer-checked:bg-brand-solid peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand peer-disabled:cursor-default peer-disabled:opacity-60">
+                  {chartSpeedLabels[speed]}
+                </span>
+              </label>)}
+          </div>
+        </fieldset>
+        <ReplayChart key={chartSpeed} label="biểu đồ mẫu" className="chart-preview hidden min-h-11 items-center gap-3 rounded-lg sm:col-span-3">
+          <span className="flex items-center gap-1.5 text-sm font-semibold text-brand">
+            <RotateCcw aria-hidden="true" size={16} />Xem thử
+          </span>
+          <div className="bar-track h-2.5 flex-1 overflow-hidden rounded-full bg-line" aria-hidden="true">
+            <div className="bar-fill h-full w-4/5 rounded-full bg-brand" />
+          </div>
+        </ReplayChart>
       </section>
       <section className={`${card} space-y-3 p-5`}>
         <h2 className="text-xl font-bold">Sao lưu tiến độ</h2>

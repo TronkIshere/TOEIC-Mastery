@@ -74,6 +74,7 @@ const lexemeSchema = z.object({
 const settingsSchema = z.object({
   id: z.literal('settings'), updatedAt: timestamp, theme: z.enum(['light', 'dark']),
   font: z.enum(['normal', 'large']), reading: z.enum(['sans', 'serif']), motion: z.boolean().optional(),
+  chartSpeed: z.enum(['slow', 'normal', 'fast']).optional(),
 });
 const backupData = z.object({
   format: z.literal('english900-progress'), schemaVersion: z.literal(1), exportedAt: timestamp,

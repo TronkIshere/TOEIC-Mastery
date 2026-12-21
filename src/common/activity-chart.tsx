@@ -12,7 +12,7 @@ export function ActivityChart({ days, onPeriodChange, showTrend }: {
   const [selectedDay, setSelectedDay] = useState<number>();
   const [trend, setTrend] = useState(false);
   const period = days.length;
-  const { ref, active, run, replay } = useChartMotion();
+  const { ref, active, run, replay, timing } = useChartMotion();
   const plotKey = `${period}-${trend}-${run}`;
   const today = days[period - 1];
   const selected = days.find(d => d.day === selectedDay) ?? today;
@@ -42,7 +42,7 @@ export function ActivityChart({ days, onPeriodChange, showTrend }: {
       <span className="flex items-center gap-1.5"><i className="size-2.5 rounded-sm bg-brand" />{correct} đúng</span>
       <span className="flex items-center gap-1.5"><i className="size-2.5 rounded-sm bg-orange-400" />{total - correct} sai</span>
     </div>
-    <div ref={ref} data-reveal={active ? '' : undefined} className="activity-plot relative mt-4 ml-9 flex">
+    <div ref={ref} style={timing.style} data-reveal={active ? '' : undefined} className="activity-plot relative mt-4 ml-9 flex">
       <div key={plotKey} aria-hidden="true" className="absolute inset-x-0 top-0 flex h-32 flex-col justify-between">
         {ticks.map(tick => <div key={tick} className="relative">
           <div className="trace border-t border-dashed border-line" />
@@ -64,10 +64,10 @@ export function ActivityChart({ days, onPeriodChange, showTrend }: {
           aria-label={`${date.toLocaleDateString('vi-VN')}, đúng ${correct} trên ${total} câu`}
           className="relative flex min-w-0 flex-1 flex-col items-center gap-2 rounded-md hover:bg-brand/5">
           {trend ? <span key={plotKey} className="relative h-32 w-full">
-            {total > 0 && <span style={{ bottom: `${100 * correct / total}%`, animationDelay: `${i * 900 / period}ms` }}
+            {total > 0 && <span style={{ bottom: `${100 * correct / total}%`, animationDelay: `${i * 900 * timing.scale / period}ms` }}
               className={`trend-dot absolute left-1/2 size-3 -translate-x-1/2 translate-y-1/2 rounded-full border-2 border-panel bg-brand ${day === selected.day ? 'ring-2 ring-brand' : ''}`} />}
           </span> : <span key={plotKey} className="flex h-32 w-3/5 max-w-10 flex-col justify-end">
-            <span style={{ height: `${100 * total / peak}%`, animationDelay: `${120 + i * 360 / period}ms` }} className="activity-bar flex min-h-1 flex-col justify-end overflow-hidden rounded-t-md bg-line">
+            <span style={{ height: `${100 * total / peak}%`, animationDelay: `${(120 + i * 360 / period) * timing.scale}ms` }} className="activity-bar flex min-h-1 flex-col justify-end overflow-hidden rounded-t-md bg-line">
               <span style={{ height: `${100 * (total - correct) / (total || 1)}%` }} className="bg-orange-400" />
               <span style={{ height: `${100 * correct / (total || 1)}%` }} className="bg-brand" />
             </span>

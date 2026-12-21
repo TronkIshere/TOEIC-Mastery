@@ -52,21 +52,22 @@
     & .lift:hover { transform: translateY(-2px); box-shadow: 0 6px 16px #12375e14; }
     & .scroll-in[data-reveal] { animation: enter-view .55s ease-out backwards; }
     & [data-reveal] .sweep { animation: sweep var(--progress-timing) ease-in-out backwards; }
-    & [data-reveal] .ring-value { animation: pop .7s .12s ease-out backwards; }
+    & [data-reveal] .ring-value { animation: pop calc(.7s * var(--chart-scale)) calc(.12s * var(--chart-scale)) ease-out backwards; }
     & [data-reveal] .medal { animation: pop .55s .12s ease-out backwards; }
-    & [data-reveal] .trend-dot { animation: arrive .45s ease-out backwards; }
+    & [data-reveal] .trend-dot { animation: arrive calc(.45s * var(--chart-scale)) ease-out backwards; }
     & :is(.reveal, [data-reveal]) .draw { animation: draw var(--progress-timing, 1.2s .15s) ease-in-out backwards; }
-    & .replay-chart[data-reveal] .bar-track { animation: trace 1.05s ease-out backwards; }
+    & .replay-chart[data-reveal] .bar-track { animation: trace calc(1.05s * var(--chart-scale)) ease-out backwards; }
     & .replay-chart[data-reveal] :is(.bar-fill, .meter-fill) {
       transform-origin: left;
       animation: grow-x var(--progress-timing) ease-in-out both;
     }
     & .replay-meter { display: block; }
+    & .chart-preview { display: flex; }
     & .compact-meter .replay-meter { inset-block: -6px; }
     & .replay-chart:has(.replay-meter:hover) .bar-track { outline: 2px solid var(--color-line); outline-offset: 2px; }
-    & [data-reveal] .activity-bar { transform-origin: bottom; animation: grow-y 1.3s ease-in-out both; }
-    & [data-reveal] .trace { animation: trace 1.05s ease-out both; }
-    & .meter-fill, & .bar-fill { transition: width .36s ease-out; }
+    & [data-reveal] .activity-bar { transform-origin: bottom; animation: grow-y calc(1.3s * var(--chart-scale)) ease-in-out both; }
+    & [data-reveal] .trace { animation: trace calc(1.05s * var(--chart-scale)) ease-out both; }
+    & .meter-fill, & .bar-fill { transition: width calc(.36s * var(--chart-scale, 1)) ease-out; }
     & .pop, & .flag[aria-pressed="true"] svg, & .marked:checked { animation: pop .26s ease-out; }
     & .kindle { transform-origin: bottom; animation: kindle .55s ease-out 2; }
     & .shine { animation: shine 1.1s ease-out; }

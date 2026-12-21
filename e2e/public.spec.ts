@@ -501,6 +501,36 @@ test('replays chart motion with one answer on reload and navigation', async ({ p
   await verify(false);
 });
 
+test('saves chart speed, previews it and applies it to home and statistics', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./settings/');
+  const speed = page.getByRole('group', { name: 'Tốc độ hiệu ứng biểu đồ' });
+  const preview = page.locator('.chart-preview .bar-fill');
+  const motion = page.getByRole('checkbox', { name: /Hiệu ứng chuyển động/ });
+  await expect(speed.getByRole('radio', { name: 'Bình thường' })).toBeChecked();
+  await expect(preview).toHaveCSS('animation-duration', '1.45s');
+  await speed.getByText('Chậm', { exact: true }).click();
+  await expect(preview).toHaveCSS('animation-duration', '2.03s');
+  await page.reload();
+  await expect(speed.getByRole('radio', { name: 'Chậm' })).toBeChecked();
+  await motion.click();
+  await expect(speed.getByRole('radio', { name: 'Nhanh' })).toBeDisabled();
+  await expect(preview).toBeHidden();
+  await motion.click();
+  await expect(preview).toHaveCSS('animation-duration', '2.03s');
+  await page.goto('./');
+  await expect(page.locator('main .draw').first()).toHaveCSS('animation-duration', '2.03s');
+  await page.goto('./settings/');
+  await speed.getByText('Nhanh', { exact: true }).click();
+  await expect(preview).toHaveCSS('animation-duration', '1.015s');
+  await page.goto('./progress/');
+  await expect(page.locator('[aria-labelledby="accuracy"] .draw').first()).toHaveCSS('animation-duration', '1.015s');
+  const plot = page.locator('.activity-plot');
+  await plot.evaluate(el => el.scrollIntoView({ block: 'center' }));
+  await expect(plot.locator('.activity-bar').first()).toHaveCSS('animation-duration', '0.91s');
+});
+
 test('respects reduced motion and the saved display setting without disabling card flips', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('./vocabulary/');

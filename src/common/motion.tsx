@@ -32,6 +32,11 @@ function settleCharts() {
     const height = document.documentElement.clientHeight;
     const atEnd = window.scrollY + height >= document.documentElement.scrollHeight - 1;
     for (const chart of inView) {
+      // A preview or a chart the learner is interacting with can play near the edge.
+      if (chart.matches('.chart-preview, :focus-within')) {
+        charts.get(chart)?.(!document.hidden);
+        continue;
+      }
       const { top, bottom } = chart.getBoundingClientRect();
       const middle = (top + bottom) / 2;
       // Rearm at the edges, even when a tall screen never completely hides the chart.
@@ -81,13 +86,21 @@ function observeChart(element: HTMLElement, update: (active: boolean) => void) {
 }
 
 const ChartActive = createContext(false);
-const progressDuration = 1450;
-const progressDelay = 160;
-const progressStyle = { '--progress-timing': `${progressDuration}ms ${progressDelay}ms` } as CSSProperties;
+
+function chartTiming(scale: number) {
+  const duration = Math.round(1450 * scale);
+  const delay = Math.round(160 * scale);
+  const style = { '--chart-scale': scale, '--progress-timing': `${duration}ms ${delay}ms` } as CSSProperties;
+  return { scale, duration, delay, style };
+}
+
+export const chartTimings = { slow: chartTiming(1.4), normal: chartTiming(1), fast: chartTiming(0.7) };
+export const ChartTiming = createContext(chartTimings.normal);
 
 export function useChartMotion(ready = true) {
   const ref = useRef<HTMLDivElement>(null);
   const loading = useContext(PageLoading);
+  const timing = useContext(ChartTiming);
   const [visible, setVisible] = useState(false);
   const [run, setRun] = useState(0);
   useEffect(() => {
@@ -97,14 +110,14 @@ export function useChartMotion(ready = true) {
     setVisible(true);
     setRun(n => n + 1);
   }
-  return { ref, active: ready && !loading && visible, run, replay };
+  return { ref, active: ready && !loading && visible, run, replay, timing };
 }
 
 export function ReplayChart({ label, className = '', ready = true, children }: {
   label: string; className?: string; ready?: boolean; children: ReactNode;
 }) {
-  const { ref, active, run, replay } = useChartMotion(ready);
-  return <div ref={ref} data-reveal={active ? '' : undefined} style={progressStyle}
+  const { ref, active, run, replay, timing } = useChartMotion(ready);
+  return <div ref={ref} data-reveal={active ? '' : undefined} style={timing.style}
     className={`replay-chart relative ${className}`}>
     <ChartActive.Provider key={run} value={active}>{children}</ChartActive.Provider>
     {ready && <button type="button" className="replay-meter absolute inset-0 hidden cursor-pointer rounded-[inherit]"
@@ -119,15 +132,16 @@ export function CountUp({ value, fractional = false }: { value: number; fraction
   const format = fractional ? decimal : number;
   const ref = useRef<HTMLSpanElement>(null);
   const active = useContext(ChartActive);
+  const { duration, delay } = useContext(ChartTiming);
   useEffect(() => {
     const el = ref.current;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (!el || !active || !value || reduced.matches || document.documentElement.dataset.motion !== 'on') return;
-    const start = performance.now() + progressDelay;
+    const start = performance.now() + delay;
     const counter = el.lastElementChild as HTMLElement;
     let id: number;
     function frame(now: number) {
-      const t = reduced.matches || document.documentElement.dataset.motion !== 'on' ? 1 : Math.min(1, Math.max(0, now - start) / progressDuration);
+      const t = reduced.matches || document.documentElement.dataset.motion !== 'on' ? 1 : Math.min(1, Math.max(0, now - start) / duration);
       const current = value * t * t * (3 - 2 * t);
       counter.dataset.rolling = format.format(fractional ? current : Math.round(current));
       if (t < 1) id = requestAnimationFrame(frame);
@@ -135,7 +149,7 @@ export function CountUp({ value, fractional = false }: { value: number; fraction
     }
     id = requestAnimationFrame(frame);
     return () => { cancelAnimationFrame(id); delete counter.dataset.rolling; };
-  }, [value, active, format, fractional]);
+  }, [value, active, format, fractional, duration, delay]);
   return <span ref={ref} className="counter relative inline-block tabular-nums">
     <span>{format.format(value)}</span><span aria-hidden="true" className="rolling" />
   </span>;

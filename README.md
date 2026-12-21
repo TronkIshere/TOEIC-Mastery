@@ -244,6 +244,8 @@ Xem tên giáo trình gốc, phạm vi nội dung công khai, hướng dẫn t�
 
 ### Cài đặt
 
+Trong **Cài đặt → Hiển thị → Tốc độ hiệu ứng biểu đồ**, chọn **Chậm**, **Bình thường** (mặc định) hoặc **Nhanh**. Bấm **Xem thử** để phát lại thanh mẫu. Lựa chọn được lưu trên thiết bị và áp dụng cho biểu đồ cùng số đếm ở Trang chủ và Thống kê.
+
 Tắt **Hiệu ứng chuyển động** nếu muốn xem kết quả ngay. Website cũng tự tắt các hiệu ứng khi thiết bị yêu cầu giảm chuyển động hoặc khi đang làm đề thi thử. Chế độ lật thẻ vẫn dùng được.
 
 Đổi giao diện sáng hoặc tối, cỡ chữ và kiểu chữ. Dùng **Xuất bản sao lưu** để tải dữ liệu học dưới dạng JSON. Trên trình duyệt khác, chọn tệp rồi bấm **Hợp nhất bản sao lưu**. Trang này cũng có tùy chọn kiểm tra dung lượng, xin lưu trữ lâu dài và xóa dữ liệu sau khi xác nhận. [Mở Cài đặt](https://tronkishere.github.io/TOEIC-Mastery/settings/)
@@ -251,7 +253,7 @@ Tắt **Hiệu ứng chuyển động** nếu muốn xem kết quả ngay. Websi
 <details>
 <summary>Ảnh tùy chỉnh hiển thị và quản lý bản sao lưu</summary>
 
-![Cài đặt giao diện, xuất và nhập bản sao lưu, quản lý lưu trữ trên thiết bị](docs/screenshots/cai-dat.png)
+![Cài đặt hiển thị, ba mức tốc độ hiệu ứng biểu đồ, thanh xem thử và các tùy chọn sao lưu](docs/screenshots/cai-dat.png)
 
 </details>
 

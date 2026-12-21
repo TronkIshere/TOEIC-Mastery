@@ -247,6 +247,18 @@ describe('IndexedDB session transactions', () => {
       .toMatchObject({ status: 'Cần ôn thêm', first: { correct: 20, total: 20 } });
   });
 
+  it('restores chart speed and accepts settings saved before it was added', async () => {
+    const settings = { id: 'settings', theme: 'light', font: 'normal', reading: 'sans', updatedAt: Date.now() } as const;
+    await db.settings.put(settings);
+    const legacy = await parseBackup(JSON.stringify(await exportBackup()));
+    expect(legacy.settings[0]).toEqual(settings);
+    await db.settings.put({ ...settings, chartSpeed: 'slow' });
+    const backup = await exportBackup();
+    await clearProgress();
+    await mergeBackup(await parseBackup(JSON.stringify(backup)));
+    expect((await db.settings.get('settings'))?.chartSpeed).toBe('slow');
+  });
+
   it('round-trips validated backup data and rejects tampering', async () => {
     const attempt = await createAttempt({ version: 'authoring-test', draft: true, mode: 'practice', questions: [question], stimuli: {}, minutes: 0 });
     const backup = await exportBackup();
