@@ -116,6 +116,22 @@ db.version(1).stores({
   settings: 'id',
 });
 
+export type StudyChange =
+  | { kind: 'lessons'; ids: string[] }
+  | { kind: 'word'; id: string }
+  | { kind: 'grade'; before: Attempt; after: Attempt };
+
+const progressListeners = new Set<(change: StudyChange) => void>();
+
+export function onStudyChange(listener: (change: StudyChange) => void) {
+  progressListeners.add(listener);
+  return () => { progressListeners.delete(listener); };
+}
+
+function notifyProgress(change: StudyChange) {
+  for (const listener of progressListeners) listener(change);
+}
+
 type Change =
   | { type: 'select'; questionId: string; optionId: string }
   | { type: 'select-span'; questionId: string; spanId: string; role: string }
@@ -172,12 +188,17 @@ export function evaluate(q: Question, answer: Answer, selected: string | null, s
 }
 
 export async function changeAttempt(id: string, sequence: number, change: Change, clockNow = Date.now()) {
-  return db.transaction('rw', db.attempts, db.events, db.reviews, async () => {
+  let before: Attempt | undefined;
+  const saved = await db.transaction('rw', db.attempts, db.events, db.reviews, async () => {
     const attempt = await db.attempts.get(id);
     if (!attempt) throw new Error('Không tìm thấy phiên.');
     if (attempt.status === 'completed' && change.type === 'submit') return attempt;
     if (attempt.status !== 'active') throw new Error('Phiên đã kết thúc.');
     if (sequence !== attempt.sequence) throw new Error('Phiên vừa thay đổi ở thẻ khác. Hãy thử lại sau khi đồng bộ.');
+    if (!attempt.draft && attempt.version === studyVersion &&
+        (change.type === 'submit' || (change.type === 'check' && !attempt.results[change.questionId]))) {
+      before = { ...attempt, results: { ...attempt.results } };
+    }
     const now = Math.max(attempt.updatedAt, clockNow, Date.now());
     if (change.type !== 'submit' && change.type !== 'abandon' && attempt.deadline !== undefined && now >= attempt.deadline) {
       throw new Error('Đã hết thời gian làm bài.');
@@ -275,16 +296,20 @@ export async function changeAttempt(id: string, sequence: number, change: Change
     await db.attempts.put(attempt);
     return attempt;
   });
+  if (before) notifyProgress({ kind: 'grade', before, after: saved });
+  return saved;
 }
 
 export async function setLessonCompletion(ids: string[], completed: boolean) {
   const visitedAt = Date.now();
-  await db.transaction('rw', db.lessons, async () => {
+  const added = await db.transaction('rw', db.lessons, async () => {
     const existing = await db.lessons.bulkGet(ids);
     await db.lessons.bulkPut(ids.map((id, i) => ({
       id, bookmarked: false, ...existing[i], completed, visitedAt,
     })));
+    return completed ? ids.filter((_, i) => !existing[i]?.completed) : [];
   });
+  if (added.length) notifyProgress({ kind: 'lessons', ids: added });
 }
 
 export async function recordLesson(id: string, change: Partial<Pick<LessonState, 'completed' | 'bookmarked'>> = {}) {
@@ -298,12 +323,14 @@ export async function recordLesson(id: string, change: Partial<Pick<LessonState,
 export const isMastered = (state?: LexemeState) => state?.mastered ?? (state?.step ?? 0) > 0;
 
 export async function recordLexeme(id: string, remembered: boolean) {
-  await db.transaction('rw', db.lexemes, async () => {
+  const added = await db.transaction('rw', db.lexemes, async () => {
     const existing = await db.lexemes.get(id);
     const step = remembered ? Math.min((existing?.step ?? -1) + 1, intervals.length - 1) : 0;
     const now = Date.now();
     await db.lexemes.put({ ...existing, id, mastered: remembered, step, updatedAt: now, dueAt: now + day * intervals[step] });
+    return remembered && !isMastered(existing);
   });
+  if (added) notifyProgress({ kind: 'word', id });
 }
 
 export async function saveVocabularyQuiz(results: { id: string; correct: boolean }[]) {

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { formNames, tenseFormula } from '../tense-patterns';
 import type { Catalog, Node, Block } from '../content';
 
 const source = process.env.NEXT_PUBLIC_AUTHORING === 'true' ? '.authoring/content'
@@ -35,6 +36,13 @@ export function lessonPage(id: string) {
   const node = nodes.find(entry => entry.id === id || entry.code === id)!;
   const blocks = lessonBlocks(node).filter(b => b.kind === 'table' || b.kind === 'paragraph');
   const text = blocks.map(b => b.kind === 'paragraph' ? b.text : b.rows.flat().join(' · ')).join(' ');
+  const tense = tenseFormula(node.code);
+  if (tense) {
+    const rows = tense.forms.map(([pattern, en, vi], i) => [formNames[i], pattern, en, vi]);
+    const be = tense.be?.map(([pattern, en, vi], i) => [`${formNames[i]} với be`, pattern, en, vi]) ?? [];
+    blocks.unshift({ id: 'lesson-formulas', kind: 'table',
+      rows: [['Dạng câu', 'Công thức câu', 'Ví dụ', 'Nghĩa tiếng Việt'], ...rows, ...be] });
+  }
   const excerpt = text.length > 156 ? text.slice(0, 156).replace(/\s+\S*$/, '') + '…' : text;
   return {
     title: node.title, canonical: lessonLink(node).to, blocks,

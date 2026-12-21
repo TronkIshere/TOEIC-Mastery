@@ -10,6 +10,7 @@ import { useRouter } from 'next/router';
 import { assetUrl, loadCatalog, loadNodes } from './content';
 import type { Catalog, Node } from './content';
 import { db } from './storage';
+import { AchievementNotice } from './achievement-notice';
 import { ErrorNotice, inputStyle, primary, useResource } from './common/ui';
 
 
@@ -150,8 +151,11 @@ export function App({ children, preview }: {
   });
   const lessonUrls = useMemo(() => new Map(content.value?.nodes.map(node =>
     [`/learn/${node.id}`, `/learn/${node.code || node.id}/`])), [content.value]);
-  return <AppShell storageError={storageError}>
-    {content.error ? <ErrorNotice error={content.error} retry={content.retry} />
-      : content.value ? <LessonUrls.Provider value={lessonUrls}>{children(content.value)}</LessonUrls.Provider> : preview}
-  </AppShell>;
+  return <>
+    {content.value?.catalog.status === 'study' && <AchievementNotice {...content.value} />}
+    <AppShell storageError={storageError}>
+      {content.error ? <ErrorNotice error={content.error} retry={content.retry} />
+        : content.value ? <LessonUrls.Provider value={lessonUrls}>{children(content.value)}</LessonUrls.Provider> : preview}
+    </AppShell>
+  </>;
 }

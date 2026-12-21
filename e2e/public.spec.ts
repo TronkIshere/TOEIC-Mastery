@@ -51,6 +51,34 @@ test('public checkout opens without any authoring corpus', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'ETS · Tài nguyên luyện thi' })).toBeVisible();
 });
 
+test('offers bilingual formulas for every tense and compares sentence patterns', async ({ page, request }) => {
+  for (let i = 1; i <= 12; i++) {
+    const response = await request.get(`./learn/3.${i}/`);
+    expect(response.ok()).toBe(true);
+    const html = (await response.text()).replace(/<script[^>]*>[\s\S]*?<\/script>/g, '');
+    for (const label of ['Công thức câu', 'Khẳng định', 'Phủ định', 'Nghi vấn', 'Nghĩa tiếng Việt']) {
+      expect(html).toContain(label);
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./learn/3/');
+  await page.getByText('Tra nhanh công thức 12 thì').click();
+  const overview = page.locator('details').filter({ hasText: 'Tra nhanh công thức 12 thì' });
+  await expect(overview.getByRole('link')).toHaveCount(12);
+  await overview.getByRole('link', { name: '3.12 Tương lai hoàn thành tiếp diễn' }).click();
+  await page.getByRole('button', { name: 'Công thức câu', exact: true }).click();
+  const formulas = page.getByRole('region', { name: 'Công thức câu' });
+  await expect(formulas).toBeFocused();
+  await expect(formulas.locator('[lang="en"]')).toHaveCount(3);
+  await expect(formulas).toContainText('Will + S + have + been + V-ing?');
+  await page.getByLabel('So sánh với').selectOption({ label: '3.5 Quá khứ đơn' });
+  await expect(page.getByText('Nghi vấn · Did + S + V?', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.goto('./learn/3.1/');
+  await expect(formulas.locator('[lang="en"]')).toHaveCount(6);
+  await expect(formulas).toContainText('Am/Is/Are + S + …?');
+});
+
 test('public study library shows the lesson, audio and mock progress', async ({ page }) => {
   await page.goto('./');
   const brand = page.getByRole('link', { name: 'English 900 Study Lab', exact: true });
@@ -196,6 +224,10 @@ test('flips a filtered vocabulary card and reports the new word on the dashboard
   await expect(deck.getByRole('button', { name: /Lật về mặt trước/ })).toHaveAccessibleName(/ứng viên/);
   await deck.getByRole('button', { name: 'Đã thuộc', exact: true }).click();
   await expect(deck.getByRole('button', { name: 'Bỏ dấu đã thuộc' })).toBeVisible();
+  const toast = page.locator('.achievement-toast');
+  await expect(toast).toContainText('Từ đầu tiên');
+  await toast.getByRole('button', { name: 'Đóng thông báo thành tựu' }).click();
+  await expect(toast).toHaveCount(0);
   await page.getByRole('button', { name: 'Về danh sách' }).click();
   await expect(page.getByLabel('Đã thuộc applicant', { exact: true })).toBeChecked();
   await page.getByRole('link', { name: 'English 900 Study Lab' }).click();
@@ -204,9 +236,11 @@ test('flips a filtered vocabulary card and reports the new word on the dashboard
   await page.getByRole('link', { name: 'Xem bài 3.5 Quá khứ đơn' }).click();
   await page.getByRole('button', { name: 'Đánh dấu đã học' }).click();
   await expect(page.getByRole('button', { name: 'Đã học xong' })).toBeVisible();
+  await expect(toast).toContainText('Khởi đầu');
+  await toast.getByRole('button').click();
   await page.getByRole('link', { name: 'English 900 Study Lab' }).click();
   await expect(awards.getByRole('listitem').first()).toContainText('Đã đạt');
-  await expect(page.getByText('Thành tựu mới!').locator('..')).toContainText('Khởi đầu');
+  await expect(toast).toHaveCount(0);
   await expect(awards).toContainText('2/32 thành tựu');
   await awards.getByRole('button', { name: /^Đã đạt/ }).click();
   await expect(awards.getByRole('listitem')).toHaveCount(2);
@@ -364,6 +398,28 @@ test('public study practice saves an answer and opens its explanation', async ({
   await expect(page.getByText('200 câu khả dụng.')).toBeVisible();
   await page.goto('./vocabulary/');
   await expect(page.getByText('onboarding', { exact: true })).toBeVisible();
+});
+
+test('shows the answer milestone on results and does not replay it on reload', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('./practice/?skill=tense-past-simple');
+  await page.getByLabel('Số câu').selectOption('20');
+  await page.getByRole('button', { name: 'Bắt đầu', exact: true }).click();
+  for (let i = 1; i <= 20; i++) {
+    await expect(page.getByText(`Câu ${i} / 20`, { exact: true })).toBeVisible();
+    await page.getByRole('radio').first().click();
+    if (i < 20) await page.getByRole('button', { name: 'Câu tiếp', exact: true }).click();
+  }
+  const toast = page.locator('.achievement-toast');
+  await expect(toast).toHaveCount(0);
+  await page.getByRole('button', { name: 'Nộp bài', exact: true }).click();
+  await page.getByRole('button', { name: 'Xác nhận nộp', exact: true }).click();
+  await expect(page).toHaveURL(/\/results\/\?id=/);
+  await expect(toast).toContainText('Khởi động');
+  await expect(toast).toHaveCSS('animation-name', 'unlock');
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Kết quả buổi học' })).toBeVisible();
+  await expect(toast).toHaveCount(0);
 });
 
 test('opens complete Present Simple practice and a separate test', async ({ page }) => {

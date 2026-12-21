@@ -6,7 +6,7 @@ English 900 Study Lab là website tự học TOEIC Listening & Reading bằng ti
 
 | Nội dung công khai | Quy mô hiện tại |
 | --- | --- |
-| Giáo trình | 364 bài trong 5 phần, 728 ví dụ song ngữ, dòng thời gian 12 thì, sơ đồ mẫu câu, 211 họ từ và 5 đoạn nghe minh họa. |
+| Giáo trình | 364 bài trong 5 phần, 728 ví dụ song ngữ, dòng thời gian và công thức 12 thì với 42 ví dụ Anh–Việt bổ sung, sơ đồ mẫu câu, 211 họ từ và 5 đoạn nghe minh họa. |
 | Luyện tập và tự kiểm tra | 93/93 chuyên đề, mỗi chuyên đề có 200 câu luyện và 100 câu kiểm tra riêng. Tổng cộng 18.600 câu luyện và 9.300 câu kiểm tra. Ngoài ra có 300 bài cấu trúc tương tác, 300 bài nghe hình độc lập và 10 câu minh họa. |
 | Từ vựng | 2.877 thẻ trong 34 chủ đề, có IPA Mỹ, phát âm, từ loại hoặc nhóm kiến thức, ví dụ và lịch ôn. |
 | Thi thử | 20 đề có thể làm, mỗi đề 200 câu Listening & Reading. |
@@ -33,7 +33,7 @@ English 900 Study Lab là website tự học TOEIC Listening & Reading bằng ti
 - **Tiến độ nội dung** hiển thị hai vòng tròn và sáu thanh ngang. Tỷ lệ có ba chữ số thập phân để bạn thấy cả thay đổi nhỏ. Chọn **Cách tính tiến độ** để xem quy tắc ngay trên trang.
 - **Tiến bộ từ lần xem trước** xuất hiện khi bạn trở lại Trang chủ trong cùng phiên mở web và có thêm câu đã nộp, từ đã thuộc hoặc bài đã học. Tải lại trang sẽ bắt đầu lượt so sánh mới. Lịch sử học vẫn được giữ trên thiết bị.
 - **Huy hiệu học tập** có 32 thành tựu theo 8 nhóm. Chọn **Nổi bật**, **Đã đạt**, **Chưa đạt** hoặc **Tất cả**. Khung **Mốc gần nhất** gợi ý mục tiêu theo tỷ lệ đã hoàn thành. Chọn **Học tiếp** để đến phần tương ứng.
-- Các mốc tính cả lịch sử đã lưu trên trình duyệt. Khi quay lại Trang chủ trong cùng phiên, bạn sẽ thấy thông báo nếu vừa mở khóa huy hiệu. Hai chuỗi dùng kỷ lục ngày học và số câu đúng liên tiếp ở lần trả lời đầu tiên của mỗi câu tự học. Các mốc khác theo tiến độ hiện tại.
+- Các mốc tính cả lịch sử đã lưu trên trình duyệt. Khi đạt mốc mới, bạn sẽ thấy thông báo ngay lúc học, khi kiểm tra đáp án hoặc sau khi nộp bài. Nếu đạt nhiều mốc cùng lúc, các huy hiệu lần lượt xuất hiện. Bấm **×** để đóng sớm. Trong phòng thi thử, thông báo chờ đến khi bạn ra khỏi phòng thi. Hai chuỗi dùng kỷ lục ngày học và số câu đúng liên tiếp ở lần trả lời đầu tiên của mỗi câu tự học. Các mốc khác theo tiến độ hiện tại.
 - Biểu đồ, thanh tiến độ và huy hiệu chuyển động khi cuộn tới. Cuộn khỏi một mục rồi quay lại để xem lại hiệu ứng. Có thể tắt trong **Cài đặt → Hiệu ứng chuyển động**.
 - **Tiến độ từng chương** hiển thị số bài đã học, chưa học và tỷ lệ hoàn thành của 85 chương. Tìm tên chương không dấu, lọc theo phần hoặc trạng thái, rồi chọn **Học tiếp** để mở bài đầu tiên chưa đánh dấu. Chọn **Xem tất cả 85 chương** để xem toàn bộ danh sách.
 - **Toàn bộ website** gồm 35.751 mục. Mỗi bài đã học xong, thẻ từ đã thuộc hoặc câu đã trả lời và nộp tính một mục. Kho hiện có 364 bài học, 2.877 thẻ từ, 18.600 câu luyện, 9.300 câu kiểm tra, 610 câu bổ sung và 4.000 câu thi thử. Câu bỏ trống không tính. Làm lại cùng câu chỉ tính một lần.
@@ -57,6 +57,8 @@ English 900 Study Lab là website tự học TOEIC Listening & Reading bằng ti
 ### Học theo chương
 
 Trang **Học theo chương** hiển thị tiến độ của 5 phần và từng chương. Trong 364 bài có 362 bài thuộc 85 chương và 2 bài mở đầu trực tiếp ở Phần III và Phần V. Các bài mở đầu này tính vào phần và tổng giáo trình. Mục chỉ dùng để điều hướng không tính là bài. Một chương có bài mở đầu riêng sẽ tính cả bài đó, ví dụ chương 3 có 13 bài gồm bài mở đầu và 12 thì.
+
+Trong [Chương 3](https://tronkishere.github.io/TOEIC-Mastery/learn/3/), mở **Tra nhanh công thức 12 thì**. Chọn một thì và bấm **Công thức câu** để xem ba dạng khẳng định, phủ định, nghi vấn cùng ví dụ Anh–Việt. Dùng **So sánh với** để đặt công thức của hai thì cạnh nhau.
 
 Duyệt giáo trình theo phần, chương và mã mục từ tài liệu Word. Dùng ô **Tìm bài học** để tra tên hoặc mã, chẳng hạn `3.5`. Trong mỗi bài, đọc mục tiêu, lý thuyết và ví dụ song ngữ. Bấm **Đánh dấu đã học** ở đầu bài hoặc **Hoàn thành bài học** ở cuối bài. Dấu ✓ xuất hiện trong cây giáo trình và số bài hoàn thành tăng ở Trang chủ và Thống kê. Bấm **Đã học xong** để bỏ trạng thái. Nút **Lưu dấu trang** dùng riêng để tìm lại bài. Ở mục điều hướng, **Hoàn thành cả mục** yêu cầu xác nhận trước khi cập nhật hàng loạt. [Mở giáo trình](https://tronkishere.github.io/TOEIC-Mastery/learn/) · [Xem bài 3.5 Quá khứ đơn](https://tronkishere.github.io/TOEIC-Mastery/learn/3.5/)
 

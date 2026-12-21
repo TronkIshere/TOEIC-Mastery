@@ -230,10 +230,15 @@ export function summarizeLearning(attempts: Attempt[], events: AnswerEvent[], ch
   }) };
 }
 
-export async function loadLearningHistory(channel: 'published' | 'study' = 'published') {
+export async function learningRecords() {
   return db.transaction('r', db.attempts, db.events, async () => {
     const attempts = await db.attempts.orderBy('updatedAt').reverse().toArray();
     const events = await db.events.filter(event => event.first).toArray();
-    return { attempts, ...summarizeLearning(attempts, events, channel) };
+    return { attempts, events };
   });
+}
+
+export async function loadLearningHistory(channel: 'published' | 'study' = 'published') {
+  const { attempts, events } = await learningRecords();
+  return { attempts, ...summarizeLearning(attempts, events, channel) };
 }

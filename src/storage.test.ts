@@ -1,9 +1,10 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { changeAttempt, clearProgress, createAttempt, db, evaluate, exportBackup, isMastered, mergeBackup,
-  parseBackup, recordLesson, recordLexeme, remaining, saveVocabularyQuiz, setLessonCompletion, vocabularyProgress } from './storage';
+  onStudyChange, parseBackup, recordLesson, recordLexeme, remaining, saveVocabularyQuiz, setLessonCompletion, vocabularyProgress } from './storage';
 import { activityWindow, curriculumProgress, localDay, longestStreak, progressPercent, summarizeLearning, topicProgress } from './learning-stats';
 import { makeQuiz } from './vocabulary-quiz';
+import { unlockedBy } from './study-awards';
 import { studyVersion } from './content';
 import type { Answer, Node, Question } from './content';
 
@@ -18,6 +19,32 @@ const key: Answer = { answerId: 'B', rationale: { A: 'Sau mốc.', B: 'Đúng m�
 beforeEach(async () => { vi.restoreAllMocks(); await clearProgress(); });
 
 describe('IndexedDB session transactions', () => {
+  it('notifies on the fifth correct check without replaying on retry or submit', async () => {
+    const catalog = { version: studyVersion, status: 'study' as const, topicIds: ['part-5'], vocabNodes: [],
+      mocks: [], skills: [{ id: 'part-5', title: 'Part 5', kind: 'grammar', nodeIds: [], approved: 0,
+        target: 300, families: 5, draftPractice: 0, draftTest: 0, studyPractice: 200, studyCheck: 100 }] };
+    const questions = Array.from({ length: 5 }, (_, i): Question => ({
+      ...question, id: `item-${i}`, family: `family-${i}`, status: 'study',
+    }));
+    let attempt = await createAttempt({ version: studyVersion, draft: false, mode: 'practice', questions, stimuli: {}, minutes: 0 });
+    const changes: Parameters<typeof unlockedBy>[0][] = [];
+    const unsubscribe = onStudyChange(change => changes.push(change));
+    try {
+      for (const q of questions) {
+        attempt = await changeAttempt(attempt.id, attempt.sequence, { type: 'select', questionId: q.id, optionId: 'B' });
+        attempt = await changeAttempt(attempt.id, attempt.sequence, { type: 'check', questionId: q.id, answer: key });
+        const titles = (await unlockedBy(changes.at(-1)!, catalog, [])).map(b => b.title);
+        expect(titles).toEqual(q === questions[4] ? ['Vào guồng'] : []);
+      }
+      attempt = await changeAttempt(attempt.id, attempt.sequence, { type: 'check', questionId: questions[4].id, answer: key });
+      expect(changes).toHaveLength(5);
+      await changeAttempt(attempt.id, attempt.sequence, { type: 'submit', answers: {} });
+      expect(await unlockedBy(changes[5], catalog, [])).toEqual([]);
+    } finally {
+      unsubscribe();
+    }
+  });
+
   it('counts chapter introductions and part lessons once, excluding navigational headings', () => {
     const node = (id: string, parentId: string | null, level: Node['level'], hasLesson = true): Node => ({
       id, parentId, level, hasLesson, title: id, code: null, ordinal: 0, assessmentPolicy: 'learn-only',

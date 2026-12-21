@@ -11,6 +11,8 @@ import type { Block, Catalog, Node } from './content';
 import { db, recordLesson, setLessonCompletion } from './storage';
 import type { LessonState } from './storage';
 import { card, Confirm, DataTable, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary, TextLink, useResource } from './common/ui';
+import { formNames, tenseFormula } from './tense-patterns';
+import { TenseFormulas } from './tense-formulas';
 import { focusLessonSection, StudyContents, StudyExamples } from './lesson-guide';
 import { StructureStudy } from './structure-study';
 
@@ -35,6 +37,14 @@ const timelineNotes = [
   'Thời lượng của một quá trình tính tới một mốc tương lai.',
 ];
 
+function FormulaSummary({ node }: { node: Node }) {
+  const tense = tenseFormula(node.code);
+  return tense && <div className="mt-2 space-y-1 text-sm">
+    {tense.forms.map(([pattern], i) => <p key={pattern}><strong>{formNames[i]}</strong> · {pattern}</p>)}
+    {tense.be && <p>Với be · {tense.be.map(([pattern]) => pattern).join(' · ')}</p>}
+  </div>;
+}
+
 function TenseTimeline({ tenses, selected }: { tenses: Node[]; selected?: string }) {
   const index = tenses.findIndex(node => node.id === selected);
   const time = Math.floor(index / 4);
@@ -54,6 +64,15 @@ function TenseTimeline({ tenses, selected }: { tenses: Node[]; selected?: string
           </Link>)}
       </div>)}
     </div>
+    {index < 0 && <details className="mt-4">
+      <summary className="cursor-pointer py-2 font-semibold text-brand">Tra nhanh công thức 12 thì</summary>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {tenses.map(item => <div key={item.id} className="rounded-lg bg-canvas p-3">
+          <Link className="font-semibold text-brand hover:underline" to={`/learn/${item.id}`}>{item.title}</Link>
+          <FormulaSummary node={item} />
+        </div>)}
+      </div>
+    </details>}
     {index >= 0 && <div className="mt-4">
       <div aria-hidden="true" className="relative my-3 grid grid-cols-3 items-center before:absolute before:inset-x-[15%] before:h-0.5 before:bg-line">
         {times.map(label => <span key={label} className="relative mx-auto size-3 rounded-full bg-muted" />)}
@@ -71,6 +90,7 @@ function TenseTimeline({ tenses, selected }: { tenses: Node[]; selected?: string
         {[tenses[index], tenses.find(n => n.id === compare)].map(item => item && <div key={item.id} className="rounded-lg bg-canvas p-3">
           <dt className="font-semibold"><Link className="text-brand hover:underline" to={`/learn/${item.id}`}>{item.title}</Link></dt>
           <dd className="mt-1 text-sm">{timelineNotes[tenses.indexOf(item)]} Mốc minh họa {timeMarkers[tenses.indexOf(item)]}.</dd>
+          <dd><FormulaSummary node={item} /></dd>
         </div>)}
       </dl>}
     </div>}
@@ -203,6 +223,7 @@ function Lesson({ catalog, nodes, node, progress, groups: lessonGroups }: Props 
     node.hasLesson ? loadLesson(catalog.version, node) : Promise.resolve(undefined));
   const [query, setQuery] = useState('');
   const guide = blocks.value?.guide;
+  const tense = tenseFormula(node.code);
   const state = progress.get(node.id);
   const [error, setError] = useState<unknown>();
   useEffect(() => { if (node.hasLesson) recordLesson(node.id).catch(setError); }, [node.id, node.hasLesson]);
@@ -285,6 +306,7 @@ function Lesson({ catalog, nodes, node, progress, groups: lessonGroups }: Props 
           <h2 className="mb-2 text-lg font-semibold">Mục tiêu bài học</h2>
           <p className="max-w-prose">{guide.goal}</p>
         </section>}
+        {tense && <TenseFormulas tense={tense} />}
         {(!guide || blocks.value?.source.length) && <section id="lesson-theory" tabIndex={-1}
           className={`${card} scroll-mt-24 space-y-4 p-5 sm:p-6`} aria-label="Nội dung lý thuyết">
       {blocks.error ? <ErrorNotice error={blocks.error} retry={blocks.retry} /> : !blocks.value

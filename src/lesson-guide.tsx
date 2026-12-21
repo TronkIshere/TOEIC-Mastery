@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { tenseFormula } from './tense-patterns';
 import { Link } from './common/navigation';
 import { assetUrl } from './content';
 import type { LessonGuide, Node } from './content';
@@ -17,6 +18,7 @@ export function StudyContents({ guide, node, nodes, onSource }: {
     <nav aria-label="Mục học" className="flex flex-wrap gap-2 text-sm 2xl:flex-col 2xl:items-start">
       {[
         ['lesson-goal', 'Mục tiêu'],
+        ...(tenseFormula(node.code) ? [['lesson-formulas', 'Công thức câu']] : []),
         ...(guide.sourceBlockId !== 'lesson-examples' ? [['lesson-theory', 'Lý thuyết']] : []),
         ['lesson-examples', 'Ví dụ đối chiếu'], ['lesson-trap', 'Phân tích lỗi'],
         ...(guide.audio ? [['lesson-audio', 'Nghe minh họa']] : []),

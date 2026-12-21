@@ -1,19 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from './common/navigation';
-import { ArrowRight, BookOpen, ClipboardCheck, Crosshair, Flame, Repeat2, Target, Trophy } from 'lucide-react';
+import { ArrowRight, BookOpen, ClipboardCheck, Crosshair, Flame, Repeat2, Target } from 'lucide-react';
 import type { Catalog, Node } from './content';
 import { authoring, catalogTotals } from './content';
-import { achievements } from './milestones';
+import { progressSeries, studyAwards } from './study-awards';
 import { Achievements } from './achievements';
 import { Confetti, CountUp, revealOnScroll } from './common/motion';
 import { ActivityChart } from './common/activity-chart';
 import { ChapterBreakdown, TopicBreakdown, VocabularyBreakdown } from './topic-breakdown';
-import { activityWindow, curriculumProgress, dailyGoal, loadLearningHistory, longestStreak, progressPercent, topicProgress } from './learning-stats';
+import { activityWindow, curriculumProgress, dailyGoal, loadLearningHistory, progressPercent, topicProgress } from './learning-stats';
 import { db, isMastered, vocabularyProgress } from './storage';
 import { card, TextLink } from './common/ui';
 
-type Visit = { version: string; day: number; today: number; streak: number; earned: string[]; counts: Record<string, number> };
+type Visit = { version: string; day: number; today: number; streak: number; counts: Record<string, number> };
 let lastVisit: Visit | undefined;
 
 function ProgressRing({ label, value, goal, color, unit, detail }: {
@@ -35,21 +35,6 @@ function ProgressRing({ label, value, goal, color, unit, detail }: {
       <p className="mt-1 text-xs text-muted">{detail}</p>
     </div>
   </div>;
-}
-
-function progressSeries(progress: ReturnType<typeof topicProgress>, learned: number, lessonGoal: number, mastered: number, vocabGoal: number) {
-  const { practice, tests, practiceGoal, testGoal, extra, extraGoal, examQuestions, examGoal } = progress;
-  const series = [
-    { label: 'Câu luyện', value: practice, goal: practiceGoal, color: 'bg-brand', to: '/practice' },
-    { label: 'Câu kiểm tra', value: tests, goal: testGoal, color: 'bg-good', to: '/tests' },
-    { label: 'Từ vựng đã thuộc', value: mastered, goal: vocabGoal, color: 'bg-violet-500', to: '/vocabulary' },
-    { label: 'Bài đã học xong', value: learned, goal: lessonGoal, color: 'bg-sky-500', to: '/learn' },
-    { label: 'Câu thi thử', value: examQuestions, goal: examGoal, color: 'bg-amber-500', to: '/mocks' },
-    { label: 'Câu bổ sung', value: extra, goal: extraGoal, color: 'bg-rose-500', to: '/practice' },
-  ];
-  const total = series.reduce((sum, row) => sum + row.goal, 0);
-  const completed = series.reduce((sum, row) => sum + row.value, 0);
-  return { series, total, completed, answered: practice + tests + extra + examQuestions };
 }
 
 function ContentProgress({ summary, progress, vocab, previous }: {
@@ -151,25 +136,19 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
   const goal = dailyGoal;
   const progress = Math.min(1, today.total / goal);
   const vocab = useMemo(() => vocabularyProgress(lexemes ?? []), [lexemes]);
-  const bestDays = useMemo(() => history ? longestStreak(history.daily) : 0, [history]);
   const [previous] = useState(() => lastVisit?.version === catalog.version ? lastVisit : undefined);
   const ready = !!(history && lessons && lexemes);
   const vocabGoal = catalog.vocabCount ?? 0;
   const mastered = Math.min(vocab.mastered, vocabGoal);
   const summary = useMemo(() => progressSeries(coverage, learned, lessonGoal, mastered, vocabGoal),
     [coverage, learned, lessonGoal, mastered, vocabGoal]);
-  const awards = useMemo(() => study && ready ? achievements({
-    learned, lessonGoal, days: bestDays, answered: summary.answered, mastered, vocabGoal,
-    chapters: curriculum.chapters.filter(c => !c.left).length, chapterGoal: curriculum.chapters.length,
-    bestRun: history.bestRun, exams: coverage.finishedExams, examGoal: totals.mocks,
-    topics: coverage.complete, topicGoal: coverage.topics, completed: summary.completed, goal: summary.total,
-  }) : undefined, [study, ready, learned, lessonGoal, bestDays, summary, mastered, vocabGoal,
-    curriculum, history, coverage, totals.mocks]);
-  const unlocked = previous && awards ? awards.earned.filter(b => !previous.earned.includes(b.title)) : [];
+  const awards = useMemo(() => study && ready
+    ? studyAwards(catalog, curriculum, coverage, history, summary, mastered)
+    : undefined, [study, ready, catalog, curriculum, coverage, history, summary, mastered]);
   useEffect(() => {
-    if (ready) lastVisit = { version: catalog.version, day: today.day, today: today.total, streak, earned: awards?.earned.map(b => b.title) ?? [],
+    if (ready) lastVisit = { version: catalog.version, day: today.day, today: today.total, streak,
       counts: Object.fromEntries(summary.series.map(row => [row.label, row.value])) };
-  }, [ready, catalog.version, today.day, today.total, streak, summary, awards]);
+  }, [ready, catalog.version, today.day, today.total, streak, summary]);
   const reachedGoal = ready && progress === 1 && previous && (previous.day !== today.day || previous.today < goal);
   const due = reviews.filter(r => authoring || !r.draft);
   const dueBySkill = new Map<string, number>();
@@ -228,11 +207,6 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
         <div><div className="text-sm text-muted">{label}</div><strong className="text-xl tracking-tight">{value}</strong></div>
       </Link>)}
     </div>
-    {unlocked.length > 0 && <div role="status" ref={revealOnScroll} className="scroll-in achievement-toast relative mt-4 flex items-center gap-3 rounded-xl border border-amber-400/50 bg-amber-400/10 p-4">
-      <Confetti />
-      <Trophy className="medal shrink-0 text-warn" aria-hidden="true" />
-      <p><strong>Thành tựu mới!</strong> {unlocked.map(b => b.title).join(' · ')}</p>
-    </div>}
     <div className="mt-4 grid gap-4 xl:grid-cols-[1.8fr_1fr]">
       <ActivityChart days={days} onPeriodChange={setPeriod} />
       <section className={`${card} flex flex-col gap-3 p-5`}>
