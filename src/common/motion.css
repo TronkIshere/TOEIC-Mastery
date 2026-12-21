@@ -31,6 +31,11 @@
   100% { transform: translate(var(--drift), 140px) rotate(300deg); opacity: 0 }
 }
 
+@media (scripting: none) {
+  .startup-loader { display: none; }
+}
+:root[data-motion="off"] .startup-loader > span { animation: none; }
+
 .counter:has([data-rolling]) > :first-child { opacity: 0; }
 .rolling::after { content: attr(data-rolling); position: absolute; inset: 0; }
 .flip-inner { display: grid; transform-style: preserve-3d; }

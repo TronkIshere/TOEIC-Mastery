@@ -1,5 +1,27 @@
 import { expect, test } from '@playwright/test';
 
+test('shows a circular loader until the curriculum is ready', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  let resume!: () => void;
+  const pending = new Promise<void>(resolve => { resume = resolve; });
+  await page.route('**/study/curriculum.json', async route => {
+    await pending;
+    await route.continue();
+  });
+  await page.goto('./', { waitUntil: 'commit' });
+  const status = page.getByRole('status').filter({ hasText: 'Đang tải…' });
+  try {
+    await expect(status).toBeVisible();
+    await expect(status.locator('[aria-hidden]')).toHaveCSS('animation-name', 'spin');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(status.locator('[aria-hidden]')).toHaveCSS('animation-name', 'none');
+  } finally {
+    resume();
+  }
+  await expect(page.getByRole('heading', { name: 'Tiến độ nội dung' })).toBeVisible();
+  await expect(status).toHaveCount(0);
+});
+
 test('recovers once when a deployed practice module fails to load', async ({ page }) => {
   let requests = 0;
   await page.route('**/_next/static/chunks/pages/practice-*.js', async route => {

@@ -63,7 +63,7 @@ class Boundary extends Component<{ children: ReactNode }, { error?: Error }> {
   }
 }
 
-function AppShell({ storageError, children }: { storageError: string; children: ReactNode }) {
+function AppShell({ storageError, loading, children }: { storageError: string; loading: boolean; children: ReactNode }) {
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState('');
   const router = useRouter();
@@ -93,6 +93,10 @@ function AppShell({ storageError, children }: { storageError: string; children: 
             <span className="mt-1 block text-[0.625rem] font-bold tracking-[0.27em] text-muted uppercase">Study Lab</span>
           </span>
         </Link>
+        {loading && <div role="status" className="startup-loader flex items-center gap-2 whitespace-nowrap text-sm font-semibold text-brand max-lg:ml-auto lg:order-last">
+          <span aria-hidden="true" className="size-6 rounded-full border-[3px] border-line border-t-brand border-r-brand motion-safe:animate-spin" />
+          <span className="sr-only min-[380px]:not-sr-only">Đang tải…</span>
+        </div>}
         {!exam && <><button className="ml-auto inline-flex size-11 items-center justify-center rounded-lg border border-line lg:hidden"
           aria-label={menu ? 'Đóng điều hướng' : 'Mở điều hướng'} aria-controls="main-nav" aria-expanded={menu}
           onClick={() => setMenu(value => !value)}>{menu ? <X size={20} /> : <Menu size={20} />}</button>
@@ -153,7 +157,7 @@ export function App({ children, preview }: {
     [`/learn/${node.id}`, `/learn/${node.code || node.id}/`])), [content.value]);
   return <>
     {content.value?.catalog.status === 'study' && <AchievementNotice {...content.value} />}
-    <AppShell storageError={storageError}>
+    <AppShell storageError={storageError} loading={!content.value && !content.error}>
       {content.error ? <ErrorNotice error={content.error} retry={content.retry} />
         : content.value ? <LessonUrls.Provider value={lessonUrls}>{children(content.value)}</LessonUrls.Provider> : preview}
     </AppShell>
