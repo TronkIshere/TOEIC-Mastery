@@ -81,6 +81,9 @@ function observeChart(element: HTMLElement, update: (active: boolean) => void) {
 }
 
 const ChartActive = createContext(false);
+const progressDuration = 1450;
+const progressDelay = 160;
+const progressStyle = { '--progress-timing': `${progressDuration}ms ${progressDelay}ms` } as CSSProperties;
 
 export function useChartMotion(ready = true) {
   const ref = useRef<HTMLDivElement>(null);
@@ -101,7 +104,8 @@ export function ReplayChart({ label, className = '', ready = true, children }: {
   label: string; className?: string; ready?: boolean; children: ReactNode;
 }) {
   const { ref, active, run, replay } = useChartMotion(ready);
-  return <div ref={ref} data-reveal={active ? '' : undefined} className={`replay-chart relative ${className}`}>
+  return <div ref={ref} data-reveal={active ? '' : undefined} style={progressStyle}
+    className={`replay-chart relative ${className}`}>
     <ChartActive.Provider key={run} value={active}>{children}</ChartActive.Provider>
     {ready && <button type="button" className="replay-meter absolute inset-0 hidden cursor-pointer rounded-[inherit]"
       aria-label={`Phát lại hiệu ứng ${label}`} title="Phát lại hiệu ứng" onClick={replay} />}
@@ -119,11 +123,11 @@ export function CountUp({ value, fractional = false }: { value: number; fraction
     const el = ref.current;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (!el || !active || !value || reduced.matches || document.documentElement.dataset.motion !== 'on') return;
-    const start = performance.now();
+    const start = performance.now() + progressDelay;
     const counter = el.lastElementChild as HTMLElement;
     let id: number;
     function frame(now: number) {
-      const t = reduced.matches || document.documentElement.dataset.motion !== 'on' ? 1 : Math.min(1, Math.max(0, now - start - 160) / 1050);
+      const t = reduced.matches || document.documentElement.dataset.motion !== 'on' ? 1 : Math.min(1, Math.max(0, now - start) / progressDuration);
       const current = value * t * t * (3 - 2 * t);
       counter.dataset.rolling = format.format(fractional ? current : Math.round(current));
       if (t < 1) id = requestAnimationFrame(frame);
