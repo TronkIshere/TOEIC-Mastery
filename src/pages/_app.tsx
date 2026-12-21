@@ -1,5 +1,6 @@
 import type { AppProps } from 'next/app';
 import Head from 'next/head';
+import { LessonBriefCard } from '../lesson-brief';
 import { App } from '../app';
 import { Link } from '../common/navigation';
 import { authoring } from '../content';
@@ -7,10 +8,10 @@ import { pages, privatePages, type PageInfo } from '../site/metadata';
 import '../styles.css';
 import '../common/motion.css';
 
-function ReadingPreview({ title, description, blocks, links }: PageInfo) {
+function ReadingPreview({ title, description, blocks, links, brief }: PageInfo) {
   return <article className="mx-auto max-w-4xl space-y-4">
     <h1 className="text-2xl font-bold">{title}</h1>
-    {!blocks?.length && <p>{description}</p>}
+    {brief ? <LessonBriefCard brief={brief} /> : !blocks?.length && <p>{description}</p>}
     {blocks?.map(block => block.kind === 'paragraph' ? <p key={block.id}>{block.text}</p>
       : <div key={block.id} className="overflow-auto"><table><tbody>
         {block.rows.map((row, i) => <tr key={i}>{row.map((cell, j) =>
@@ -45,7 +46,7 @@ export default function StudyApp({ Component, pageProps, router }: AppProps<Page
       {!privatePage && <meta property="og:url" content={url} />}
     </Head>
     <App preview={<ReadingPreview {...pageProps} title={title} description={description} />}>
-      {data => <Component {...data} />}
+      {data => <Component {...data} brief={pageProps.brief} />}
     </App>
   </>;
 }

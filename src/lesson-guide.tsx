@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ExamplePair, type LessonBrief } from './lesson-brief';
 import { tenseFormula } from './tense-patterns';
 import { Link } from './common/navigation';
 import { assetUrl } from './content';
@@ -11,16 +12,19 @@ export function focusLessonSection(id: string) {
   section?.scrollIntoView({ block: 'start' });
 }
 
-export function StudyContents({ guide, node, nodes, onSource }: {
-  guide: LessonGuide; node: Node; nodes: Node[]; onSource: () => void;
+export function StudyContents({ guide, node, nodes, brief, onSource }: {
+  brief?: LessonBrief; guide: LessonGuide; node: Node; nodes: Node[]; onSource: () => void;
 }) {
   return <aside className={`${card} p-4 2xl:sticky 2xl:top-24`} aria-label="Mục nhanh và tham chiếu">
     <nav aria-label="Mục học" className="flex flex-wrap gap-2 text-sm 2xl:flex-col 2xl:items-start">
       {[
         ['lesson-goal', 'Mục tiêu'],
         ...(tenseFormula(node.code) ? [['lesson-formulas', 'Công thức câu']] : []),
+        ...(brief?.pattern ? [['lesson-pattern', brief.heading]] : []),
+        ...(brief ? [['lesson-usage', 'Cách dùng'], ['lesson-cues', 'Dấu hiệu nhận biết'], ['lesson-examples', 'Ví dụ Anh–Việt']] : []),
         ...(guide.sourceBlockId !== 'lesson-examples' ? [['lesson-theory', 'Lý thuyết']] : []),
-        ['lesson-examples', 'Ví dụ đối chiếu'], ['lesson-trap', 'Phân tích lỗi'],
+        ...(!brief ? [['lesson-examples', 'Ví dụ đối chiếu']] : []),
+        ['lesson-trap', 'Phân tích lỗi'],
         ...(guide.audio ? [['lesson-audio', 'Nghe minh họa']] : []),
       ].map(([id, label]) => <button key={id} type="button" className="cursor-pointer rounded px-1 py-1 text-brand hover:underline"
         onClick={() => focusLessonSection(id)}>{label}</button>)}
@@ -61,18 +65,10 @@ function Demonstration({ audio }: { audio: NonNullable<LessonGuide['audio']> }) 
   </section>;
 }
 
-export function StudyExamples({ guide }: { guide: LessonGuide }) {
+export function StudyReview({ guide, showExamples }: { guide: LessonGuide; showExamples: boolean }) {
   return <div className={`${card} mt-4 min-w-0 space-y-6 p-5 sm:p-6`}>
     {guide.audio && <Demonstration audio={guide.audio} />}
-    <section id="lesson-examples" tabIndex={-1} className="scroll-mt-24">
-      <h2 className="mb-3 text-lg font-semibold">Ví dụ đối chiếu</h2>
-      <ol className="grid gap-3 sm:grid-cols-2">
-        {guide.examples.map(example => <li key={example.en} className="rounded-lg bg-canvas p-3">
-          <p className="font-medium" lang="en">{example.en}</p>
-          <p className="mt-1 text-muted">{example.vi}</p>
-        </li>)}
-      </ol>
-    </section>
+    {showExamples && <ExamplePair examples={guide.examples} />}
     <section id="lesson-trap" tabIndex={-1} className="scroll-mt-24">
       <h2 className="mb-2 text-lg font-semibold">Phân tích lỗi</h2>
       <p className="rounded-lg border border-line p-3 font-medium">{guide.trap.text}</p>

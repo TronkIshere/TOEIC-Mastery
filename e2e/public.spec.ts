@@ -51,6 +51,28 @@ test('public checkout opens without any authoring corpus', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'ETS · Tài nguyên luyện thi' })).toBeVisible();
 });
 
+test('opens lesson patterns, cues and paired translations on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [slug, pattern] of [
+    ['9.5', 'Stop + V-ing'], ['20', 'Dispatch'], ['h2905', 'In stock'],
+    ['40H.2', 'Only + S'], ['60', 'cập nhật toàn bộ'],
+  ]) {
+    await page.goto(`./learn/${slug}/`);
+    const nav = page.getByRole('navigation', { name: 'Mục học', exact: true });
+    await expect(nav).toBeVisible();
+    await expect(page.locator('#lesson-pattern')).toContainText(pattern);
+    await nav.getByRole('button', { name: 'Cách dùng', exact: true }).click();
+    await expect(page.locator('#lesson-usage')).toBeFocused();
+    await nav.getByRole('button', { name: 'Dấu hiệu nhận biết' }).click();
+    await expect(page.locator('#lesson-cues')).toBeFocused();
+    await nav.getByRole('button', { name: 'Ví dụ Anh–Việt' }).click();
+    await expect(page.locator('#lesson-examples')).toBeFocused();
+    await expect(page.locator('#lesson-examples li [lang=en]')).toHaveCount(2);
+    await expect(page.locator('#lesson-examples li p')).toHaveCount(4);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  }
+});
+
 test('offers bilingual formulas for every tense and compares sentence patterns', async ({ page, request }) => {
   for (let i = 1; i <= 12; i++) {
     const response = await request.get(`./learn/3.${i}/`);

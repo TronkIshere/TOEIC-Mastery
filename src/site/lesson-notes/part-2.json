@@ -1,0 +1,920 @@
+{
+  "h0063": {
+    "pattern": "3 mốc thời gian × 4 cách nhìn hành động",
+    "usage": "Chọn mốc hiện tại, quá khứ hoặc tương lai rồi xét sự việc thường lệ, đang diễn ra, đã hoàn tất hay kéo dài tới mốc.",
+    "cue": "At nine có thể đặt người đọc giữa hoạt động. By nine hướng tới kết quả tính đến mốc đó."
+  },
+  "h0065": {
+    "usage": "Dùng cho thói quen, sự thật, quy trình và lịch trình được ấn định.",
+    "cue": "Every Monday, usually và on Saturdays gợi sự lặp lại. Kiểm tra cả lịch cố định và chủ ngữ."
+  },
+  "h0071": {
+    "usage": "Dùng cho hoạt động đang diễn ra, thay đổi tạm thời hoặc lịch hẹn cá nhân đã sắp xếp.",
+    "cue": "Now, at the moment và this week gợi một khoảng đang diễn ra. Kiểm tra động từ có diễn tả hoạt động không."
+  },
+  "h0077": {
+    "usage": "Nêu trải nghiệm, kết quả còn liên quan hoặc trạng thái kéo dài đến hiện tại.",
+    "cue": "So far, already, yet, since và for thường gắn với khoảng thời gian còn mở. Yesterday chỉ mốc đã khép lại."
+  },
+  "h0083": {
+    "usage": "Nhấn mạnh quá trình kéo dài đến hiện tại hoặc vừa dừng và còn để lại dấu vết.",
+    "cue": "How long, all morning hoặc since Monday đi với hoạt động kéo dài. Nếu trọng tâm là số việc đã xong, xét dạng hoàn thành đơn."
+  },
+  "h0089": {
+    "usage": "Kể một việc đã kết thúc hoặc chuỗi sự kiện trong khoảng quá khứ đã qua.",
+    "cue": "Yesterday, last quarter, two days ago hoặc năm đã qua thường xác định mốc kết thúc."
+  },
+  "h0095": {
+    "usage": "Miêu tả hành động đang diễn ra tại một mốc quá khứ hoặc làm nền cho sự việc xen vào.",
+    "cue": "At that moment, while và when gợi hai dòng sự kiện. Xác định việc nào đang diễn ra lúc việc kia xảy ra."
+  },
+  "h0101": {
+    "usage": "Đánh dấu việc đã hoàn tất hoặc trạng thái đã tồn tại trước một mốc quá khứ khác.",
+    "cue": "By the time kèm một sự kiện quá khứ, already và before gợi ý cần xếp thứ tự hai mốc."
+  },
+  "h0107": {
+    "usage": "Nhấn mạnh thời lượng của một hoạt động trước mốc quá khứ hoặc nguyên nhân của kết quả lúc đó.",
+    "cue": "Tìm for hoặc since đi cùng một mốc nhìn lại trong quá khứ, nhất là khi câu sau nêu dấu vết của hoạt động."
+  },
+  "h0113": {
+    "usage": "Dùng will cho dự đoán, lời hứa, đề nghị giúp hoặc quyết định ngay lúc nói.",
+    "cue": "I think, probably và I promise gợi dự đoán hoặc lời hứa. Mệnh đề chỉ thời gian tương lai sau when thường dùng hiện tại đơn."
+  },
+  "h0119": {
+    "usage": "Diễn tả hoạt động dự kiến đang diễn ra tại một thời điểm tương lai.",
+    "cue": "This time tomorrow hoặc at ten tomorrow đặt mốc bên trong hoạt động. So sánh với hạn hoàn tất dùng by."
+  },
+  "h0125": {
+    "usage": "Nêu kết quả hoặc tổng lượng sẽ đạt được trước hay đúng một mốc tương lai.",
+    "cue": "By Friday, by then hoặc by the time + hiện tại đơn gợi hạn tương lai. Kiểm tra xem câu có nhấn mạnh kết quả không."
+  },
+  "h0131": {
+    "usage": "Nhìn lại từ tương lai để nói một hoạt động sẽ kéo dài được bao lâu tính tới lúc đó.",
+    "cue": "Tìm hai dữ kiện cùng lúc, chẳng hạn by June cho mốc tương lai và for five years cho thời lượng."
+  },
+  "h0139": {
+    "pattern": "S + V (+ trạng ngữ)",
+    "usage": "Dùng nội động từ khi chủ ngữ và hành động đã đủ nghĩa.",
+    "cue": "Arrive, occur, disappear thường đứng được một mình. Early bổ sung thời gian, còn at the station nêu nơi đến."
+  },
+  "h0142": {
+    "pattern": "S + V + O",
+    "usage": "Dùng ngoại động từ để nêu trực tiếp đối tượng chịu tác động.",
+    "cue": "Hỏi ai hoặc cái gì sau động từ. Inspect nhận the sample trực tiếp, còn look cần at trong nghĩa nhìn vào."
+  },
+  "h0145": {
+    "pattern": "S + V nối + C",
+    "usage": "Dùng tính từ hoặc cụm danh từ sau động từ nối để mô tả hay định danh chủ ngữ.",
+    "cue": "Sau seem, become, remain, nếu phần sau nói chủ ngữ như thế nào thì xét bổ ngữ."
+  },
+  "h0148": {
+    "pattern": "S + V + IO + DO ↔ S + V + DO + to/for + IO",
+    "usage": "Nêu người nhận rồi đến vật được trao. Với send dùng to khi đảo, với buy thường dùng for.",
+    "cue": "Tìm hai đối tượng khác nhau. Mina nhận lịch, còn timetable là vật được gửi."
+  },
+  "h0151": {
+    "pattern": "S + V + O + C",
+    "usage": "Dùng phần cuối để gán chức vụ, tên hoặc trạng thái cho tân ngữ.",
+    "cue": "Thử nối O và C bằng be. Lee is chair hợp nghĩa, còn Lee is a letter thì không."
+  },
+  "h0154": {
+    "pattern": "S + V + A · S + V + O + A",
+    "usage": "Thêm cụm chỉ nơi chốn hoặc hướng khi động từ ở nghĩa đang dùng đòi hỏi thông tin này.",
+    "cue": "Thử bỏ cụm cuối. Put the folders còn thiếu nơi đặt, nhưng có thể bỏ yesterday."
+  },
+  "h0157": {
+    "pattern": "Từ hạn định + (Adj) + N",
+    "usage": "Dùng danh từ để gọi người, vật hoặc khái niệm và làm trung tâm của cụm danh từ.",
+    "cue": "Sau a, the, our hoặc trước of, kiểm tra vị trí danh từ và số ít hay số nhiều."
+  },
+  "h0160": {
+    "pattern": "Adj + N · S + be/seem + Adj",
+    "usage": "Dùng tính từ để nêu đặc điểm của người hoặc vật.",
+    "cue": "Tìm danh từ được mô tả hoặc động từ nối ngay trước chỗ trống."
+  },
+  "h0163": {
+    "pattern": "Adv + Adj · V + Adv · Adv + mệnh đề",
+    "usage": "Dùng trạng từ để nêu mức độ, cách thức hoặc thái độ với cả câu.",
+    "cue": "Hỏi từ đang bổ nghĩa cho hành động, đặc điểm hay cả nhận định. Đuôi -ly chỉ là gợi ý."
+  },
+  "h0166": {
+    "pattern": "S + V chia thì · S + trợ động từ + V phù hợp",
+    "usage": "Chọn động từ mang thời hoặc đi sau trợ động từ để tạo vị ngữ.",
+    "cue": "Kiểm tra câu đã có động từ hữu hạn chưa. Sau can dùng V, sau has trong thì hoàn thành dùng V3."
+  },
+  "h0169": {
+    "pattern": "Từ hạn định + (Adj/N bổ nghĩa) + N chính + (cụm bổ nghĩa)",
+    "usage": "Tìm danh từ trung tâm để xác định số và vai trò của cả cụm.",
+    "cue": "Tạm che cụm bắt đầu bằng of, with hoặc mệnh đề quan hệ rồi đọc lại phần lõi."
+  },
+  "h0172": {
+    "pattern": "S₁ + V₁, and/but/so + S₂ + V₂",
+    "usage": "Nối hai mệnh đề có thể đứng độc lập theo quan hệ bổ sung, đối lập hoặc kết quả.",
+    "cue": "Nếu hai bên đều đủ chủ ngữ và vị ngữ, một dấu phẩy đơn lẻ thường không đủ để nối."
+  },
+  "h0175": {
+    "pattern": "Liên từ phụ thuộc + S₁ + V₁, S₂ + V₂",
+    "usage": "Dùng mệnh đề phụ để giải thích thời gian, nguyên nhân, điều kiện hoặc sự nhượng bộ.",
+    "cue": "Although, because, when và if mở một ý phụ. Tìm thêm mệnh đề chính hoàn chỉnh."
+  },
+  "h0178": {
+    "pattern": "Khung câu → vai trò chỗ trống → từ loại → nghĩa",
+    "usage": "Ở Part 5–6, xác định vị trí cần điền trước khi dịch các đáp án cùng họ.",
+    "cue": "Sau looks mang nghĩa có vẻ, tìm tính từ. Sau adjusted the schedule, xét trạng từ chỉ cách làm."
+  },
+  "h0180": {
+    "pattern": "S chính + (cụm bổ nghĩa) + V hữu hạn",
+    "usage": "Tạm bỏ các cụm chen giữa để xác định động từ mang thì và hòa hợp với chủ ngữ.",
+    "cue": "Trong cartons stacked by the door have shifted, have mang thì. Stacked chỉ bổ nghĩa cho cartons."
+  },
+  "h0220": {
+    "pattern": "Từ hạn định + Adj + N · Từ hạn định + N + of",
+    "usage": "Đọc hai phía để xem cụm đã có danh từ trung tâm chưa.",
+    "cue": "A ___ estimate cần từ mô tả estimate. The ___ of the estimate cần danh từ trung tâm."
+  },
+  "h0222": {
+    "pattern": "Adj + N · V nối + Adj · O + Adj",
+    "usage": "Đặt tính từ cạnh đối tượng cần mô tả, kể cả khi đó là tân ngữ.",
+    "cue": "Reliable đứng trước supplier hoặc sau seems. Trong keep the room clean, clean mô tả room."
+  },
+  "h0274": {
+    "pattern": "Only + thành phần được giới hạn",
+    "usage": "Đặt trạng từ sát phần cần nhấn mạnh để tránh đổi phạm vi nghĩa.",
+    "cue": "Only Ren giới hạn người duyệt, còn only the draft giới hạn tài liệu được duyệt."
+  },
+  "h0320": {
+    "pattern": "Gốc từ + hậu tố → kiểm tra vị trí",
+    "usage": "Dùng -tion, -ment, -able, -ly để dự đoán từ loại rồi thử lại trong cụm.",
+    "cue": "Friendly đứng trước reminder là tính từ. Politely mô tả cách nhắc nhở."
+  },
+  "h0322": {
+    "pattern": "Xác định động từ chính → kiểm tra cụm còn thiếu",
+    "usage": "Chọn dạng trong cùng họ từ dựa trên chức năng của chỗ trống.",
+    "cue": "Made a preliminary ___ cần danh từ như assessment. The inspectors ___ the property cần động từ."
+  },
+  "h0348": {
+    "pattern": "N chính + cụm giới từ + V theo N chính",
+    "usage": "Chia động từ theo danh từ trung tâm của chủ ngữ.",
+    "cue": "Trong the list of suppliers, bỏ of suppliers để thấy list cần động từ số ít."
+  },
+  "h0351": {
+    "pattern": "Each/Every/Either/Neither + N số ít + V số ít",
+    "usage": "Xét từng phần tử riêng lẻ trong nhóm.",
+    "cue": "Each of và either of đi với cụm danh từ số nhiều nhưng thường nhận động từ số ít trong văn phong trang trọng."
+  },
+  "h0354": {
+    "pattern": "A number of + N số nhiều + V số nhiều · The number of + N số nhiều + V số ít",
+    "usage": "Dùng a number cho nhiều đối tượng, the number cho chính con số.",
+    "cue": "Nếu có thể thay bằng several thì chọn a number. Khi nói số lượng tăng hay giảm, xét the number."
+  },
+  "h0357": {
+    "pattern": "S₁ + as well as/along with + S₂ + V theo S₁",
+    "usage": "Thêm đối tượng đi kèm mà vẫn giữ chủ ngữ chính.",
+    "cue": "Che phần từ as well as hoặc along with đến trước động từ để tìm chủ ngữ chi phối."
+  },
+  "h0360": {
+    "pattern": "Either A or B / Neither A nor B + V theo B",
+    "usage": "Khi hai vế khác số, thường chia theo vế gần động từ hơn.",
+    "cue": "Gạch danh từ sau or hoặc nor, nhất là khi một bên số ít và bên kia số nhiều."
+  },
+  "h0363": {
+    "pattern": "There + be + cụm danh từ",
+    "usage": "Giới thiệu sự tồn tại hoặc số lượng của người, vật.",
+    "cue": "Nhìn sau be. There is a vacancy nhưng there are two vacancies."
+  },
+  "h0366": {
+    "pattern": "Đại lượng như một khối + V số ít · Các đơn vị riêng + V số nhiều",
+    "usage": "Dùng số ít cho tổng thời gian, tiền hoặc quãng đường được coi là một lượng.",
+    "cue": "Twelve minutes is enough đánh giá tổng thời gian. Three breaks are scheduled đếm ba lần nghỉ."
+  },
+  "h0369": {
+    "pattern": "Tỷ lệ phần trăm / Most / Some + of + N + V theo N",
+    "usage": "Chia theo thứ được lấy một phần khi diễn đạt tỷ lệ hoặc phần lượng.",
+    "cue": "Of the luggage chỉ lượng không đếm được, of the passengers chỉ nhiều người."
+  },
+  "h0373": {
+    "pattern": "Much/Little + N không đếm được · a piece of + N",
+    "usage": "Dùng đơn vị đo khi cần đếm thông tin, thiết bị hoặc lời khuyên.",
+    "cue": "Information, equipment và advice thường không có -s và không đi trực tiếp với a/an."
+  },
+  "h0376": {
+    "pattern": "A/An + N số ít · số đếm + N số nhiều",
+    "usage": "Chọn dạng theo số cá thể có thể đếm riêng.",
+    "cue": "Sau several hoặc many, tìm danh từ số nhiều, kể cả dạng bất quy tắc như people."
+  },
+  "h0379": {
+    "pattern": "A + âm phụ âm · an + âm nguyên âm",
+    "usage": "Giới thiệu một danh từ đếm được số ít chưa xác định.",
+    "cue": "Nghe âm đầu của từ đứng ngay sau mạo từ. An hour nhưng a university."
+  },
+  "h0382": {
+    "pattern": "The + N đã xác định",
+    "usage": "Dùng khi người đọc nhận ra đối tượng qua ngữ cảnh, lần nhắc trước hoặc mô tả giới hạn.",
+    "cue": "Tìm lần giới thiệu bằng a/an hoặc phần bổ nghĩa xác định đúng một đối tượng."
+  },
+  "h0385": {
+    "pattern": "Ø + N số nhiều / N không đếm được",
+    "usage": "Bỏ mạo từ khi nói chung về một loại hoặc chất liệu.",
+    "cue": "So sánh employees nói chung với the employees in this office chỉ một nhóm xác định."
+  },
+  "h0388": {
+    "pattern": "Few / A few + N đếm được số nhiều",
+    "usage": "Few nhấn mạnh quá ít, a few cho biết vẫn có một số.",
+    "cue": "Câu sau nêu thiếu người thường hợp với few. Vẫn đủ để tiếp tục thường hợp với a few."
+  },
+  "h0391": {
+    "pattern": "Little / A little + N không đếm được",
+    "usage": "Dùng little khi gần như không còn, a little khi vẫn còn một ít.",
+    "cue": "Time, money và space ở nghĩa lượng giúp loại few. Đọc hệ quả để quyết định có a hay không."
+  },
+  "h0394": {
+    "pattern": "Much + N không đếm được · many + N số nhiều",
+    "usage": "Hỏi hay nêu lượng theo tính đếm được của danh từ.",
+    "cue": "How much time hỏi thời lượng, how many times hỏi số lần."
+  },
+  "h0397": {
+    "pattern": "Some/Any/No + N · not + any + N",
+    "usage": "Some thường nêu lượng có sẵn, any hay gặp trong câu hỏi hoặc phủ định, no phủ định ngay trước danh từ.",
+    "cue": "Lời mời có thể dùng some. Tránh thêm not khi đã dùng no với cùng ý phủ định."
+  },
+  "h0400": {
+    "pattern": "Another + N số ít · other + N số nhiều · the other + N",
+    "usage": "Chọn theo số lượng và việc đối tượng còn lại đã xác định chưa.",
+    "cue": "One … the other thường nói về hai đối tượng. Another gợi thêm một lựa chọn."
+  },
+  "h0403": {
+    "pattern": "Amount of + N không đếm được · number of + N số nhiều",
+    "usage": "Dùng amount cho lượng và number cho số cá thể.",
+    "cue": "Money, traffic đi với amount. Orders, vehicles đi với number."
+  },
+  "h0406": {
+    "pattern": "Both + N số nhiều · all/most + N · both/all/most of + the/our + N",
+    "usage": "Dùng both cho cả hai, all cho toàn bộ và most cho phần lớn.",
+    "cue": "Đếm số đối tượng và kiểm tra có từ hạn định không. Most employees nhưng most of our employees."
+  },
+  "h0410": {
+    "pattern": "Đại từ chủ ngữ + V · V/giới từ + đại từ tân ngữ",
+    "usage": "Chọn dạng theo vai trò người thực hiện hay người nhận tác động.",
+    "cue": "They đứng trước động từ chính. Sau contact hoặc for, dùng them."
+  },
+  "h0413": {
+    "pattern": "My/Your/Their + N · mine/yours/theirs đứng độc lập",
+    "usage": "Dùng tính từ sở hữu trước danh từ, đại từ sở hữu thay cả cụm.",
+    "cue": "Nếu đã có danh từ phía sau, chọn their. Nếu vị trí đó thay cho their files, dùng theirs."
+  },
+  "h0416": {
+    "pattern": "S + V + đại từ phản thân · by + đại từ phản thân",
+    "usage": "Dùng khi chủ ngữ và đối tượng trùng nhau, để nhấn mạnh hoặc diễn đạt tự làm.",
+    "cue": "Hỏi người làm và người nhận tác động có cùng người không. By herself gợi làm một mình."
+  },
+  "h0419": {
+    "pattern": "Adj + one/ones · the one/ones + cụm bổ nghĩa",
+    "usage": "Thay danh từ đếm được đã nhắc để tránh lặp.",
+    "cue": "One thay số ít, ones thay số nhiều. Trong phép so sánh, dùng that hoặc those để thay danh từ đã xác định, như fares … those on the other route."
+  },
+  "h0422": {
+    "pattern": "Everyone/Someone/Nothing + V số ít · something + Adj",
+    "usage": "Nói về người hoặc vật chưa xác định cụ thể.",
+    "cue": "Đại từ tận cùng bằng -one, -body, -thing thường nhận động từ số ít. Tính từ mô tả đứng sau."
+  },
+  "h0425": {
+    "pattern": "It + be + Adj + (for O) + to V · It + be + Adj + that + mệnh đề",
+    "usage": "Đưa nội dung dài ra cuối câu và dùng it làm chủ ngữ hình thức.",
+    "cue": "Nếu it không chỉ một vật đã nêu, tìm cụm to V hoặc mệnh đề that giải thích phía sau."
+  },
+  "h0429": {
+    "pattern": "S nhận tác động + be chia thì + V3 (+ by + tác nhân)",
+    "usage": "Dùng bị động khi trọng tâm là đối tượng hoặc kết quả.",
+    "cue": "Thử chuyển chủ ngữ thành tân ngữ của câu chủ động. Chọn dạng be theo thời và số."
+  },
+  "h0432": {
+    "pattern": "S + have/has/had + been + V3",
+    "usage": "Nêu việc đối tượng đã được xử lý trước một mốc.",
+    "cue": "Tìm dấu hiệu hoàn tất như already, so far, by the time và kiểm tra chủ ngữ có nhận tác động không."
+  },
+  "h0435": {
+    "pattern": "S + will be + V3 · S + will have been + V3",
+    "usage": "Nêu việc dự kiến sẽ được thực hiện với đối tượng.",
+    "cue": "On Thursday nêu lịch kiểm tra. By Thursday evening đặt hạn để việc kiểm tra đã hoàn tất, gợi will have been inspected."
+  },
+  "h0438": {
+    "pattern": "S + get/got + V3",
+    "usage": "Diễn đạt một sự việc xảy đến với chủ ngữ, thường trong lối nói thân mật.",
+    "cue": "Get damaged, get hired và get delayed nhấn mạnh thay đổi tình trạng."
+  },
+  "h0441": {
+    "pattern": "S + have/get + O + V3",
+    "usage": "Nói về việc nhờ người khác xử lý một vật hoặc việc ngoài ý muốn xảy đến với mình.",
+    "cue": "Nếu vật giữa have/get và động từ nhận tác động, chọn V3, như have the printer repaired."
+  },
+  "h0444": {
+    "pattern": "Make/Let/Have + người + V · Get + người + to V",
+    "usage": "Make diễn tả ép hoặc khiến, let cho phép, have giao việc.",
+    "cue": "Made the contractors redo dùng nguyên mẫu trần. Got the contractors to redo cần to. Khi đổi make sang bị động, dùng be made to V."
+  },
+  "h0447": {
+    "pattern": "Vật + need + V-ing ↔ need + to be + V3",
+    "usage": "Nêu việc cần được làm đối với vật.",
+    "cue": "The copier needs cleaning nghĩa là máy cần được vệ sinh, người thực hiện không được nêu."
+  },
+  "h0451": {
+    "pattern": "Plan/Decide/Agree + to V",
+    "usage": "Diễn đạt dự định, quyết định hay sự đồng ý thực hiện hành động.",
+    "cue": "Kiểm tra động từ đứng trước to và dùng dạng nguyên mẫu phía sau."
+  },
+  "h0454": {
+    "pattern": "V-ing + V số ít · avoid/enjoy/postpone + V-ing",
+    "usage": "Dùng hoạt động như một danh từ làm chủ ngữ hoặc bổ ngữ.",
+    "cue": "Nếu cả hoạt động là chủ thể của câu hoặc đứng sau avoid, xét danh động từ."
+  },
+  "h0457": {
+    "pattern": "Giới từ + N / đại từ / V-ing",
+    "usage": "Đặt hành động sau giới từ ở dạng V-ing.",
+    "cue": "Sau by, without, before hoặc after, kiểm tra xem có chủ ngữ riêng mở mệnh đề hay không."
+  },
+  "h0460": {
+    "pattern": "Ask/Remind/Allow/Require + O + to V",
+    "usage": "Nêu người được yêu cầu hoặc cho phép làm gì.",
+    "cue": "Tìm người đứng giữa hai động từ. Người đó thực hiện hành động sau to."
+  },
+  "h0463": {
+    "pattern": "Stop + V-ing · stop + to V",
+    "usage": "Dùng V-ing cho việc chấm dứt, to V cho mục đích của việc dừng lại.",
+    "cue": "Xác định hành động sau stop là việc đang làm hay việc mới bắt đầu khi tạm dừng."
+  },
+  "h0466": {
+    "pattern": "Remember/Forget + to V · remember/forget + V-ing",
+    "usage": "To V hướng đến nhiệm vụ cần làm. V-ing chỉ ký ức về việc đã xảy ra.",
+    "cue": "Tìm lời nhắc hạn chót hoặc chi tiết chứng tỏ hành động đã diễn ra."
+  },
+  "h0469": {
+    "pattern": "Try + to V / V-ing · regret + to V / V-ing",
+    "usage": "Try to chỉ nỗ lực, try doing là thử cách. Regret to thường báo tin buồn, regret doing là tiếc việc đã làm.",
+    "cue": "Đề xuất khắc phục lỗi gợi try doing. Thông báo trang trọng thường mở bằng regret to inform."
+  },
+  "h0472": {
+    "pattern": "To / in order to / so as to + V · so that + S + V",
+    "usage": "Trình bày mục đích của một hành động.",
+    "cue": "Hỏi để làm gì. Có chủ ngữ mới sau từ nối thì xét so that."
+  },
+  "h0475": {
+    "pattern": "Động từ khuyết thiếu + V · had better/would rather + V",
+    "usage": "Dùng nguyên mẫu không to sau can, should, must và một số cụm cố định.",
+    "cue": "Sau should không thêm -s, kể cả khi chủ ngữ là ngôi thứ ba số ít."
+  },
+  "h0478": {
+    "pattern": "Từ chi phối → có tân ngữ hay không → V / to V / V-ing",
+    "usage": "Chọn dạng động từ thứ hai theo mẫu kết hợp của từ đứng trước.",
+    "cue": "So sánh avoid doing, agree to do, ask someone to do và let someone do."
+  },
+  "h0480": {
+    "pattern": "Admit/Avoid/Consider/Postpone + V-ing",
+    "usage": "Dùng khi hành động là điều được thừa nhận, tránh, cân nhắc hoặc hoãn.",
+    "cue": "Admit losing và admit to losing đều có thể dùng. To trong mẫu thứ hai là giới từ."
+  },
+  "h0533": {
+    "pattern": "Look forward to / object to / be used to + N hoặc V-ing",
+    "usage": "Nhận ra to là giới từ khi phía sau có thể là danh từ.",
+    "cue": "Thay hearing from you bằng your reply. Nếu cụm vẫn đúng, to có thể dẫn danh từ hoặc V-ing."
+  },
+  "h0591": {
+    "pattern": "Manage/Afford/Offer/Promise/Refuse + to V",
+    "usage": "Nêu hành động chủ ngữ xoay xở làm được, có điều kiện thực hiện, đề nghị, hứa hay từ chối thực hiện.",
+    "cue": "Managed to finish diễn tả đã xoay xở hoàn tất. Sau finish, hành động tiếp theo lại ở dạng V-ing như finished checking."
+  },
+  "h0640": {
+    "pattern": "Require + O + to V ↔ O + be required + to V",
+    "usage": "Chuyển yêu cầu từ chủ động sang bị động mà giữ người phải thực hiện việc.",
+    "cue": "Sau required, xác định người thực hiện đã được đưa lên làm chủ ngữ hay chưa."
+  },
+  "h0676": {
+    "pattern": "See/Hear/Watch + O + V / V-ing",
+    "usage": "Dùng V khi cảm nhận trọn một sự kiện và V-ing khi bắt gặp một phần của quá trình đang diễn ra.",
+    "cue": "Heard the gate click shut gợi một tiếng đóng dứt khoát. Heard the gate rattling gợi âm thanh kéo dài."
+  },
+  "h0725": {
+    "pattern": "Go on + V-ing · go on + to V",
+    "usage": "Dùng V-ing khi tiếp tục cùng hoạt động. Dùng to V khi chuyển sang việc tiếp theo.",
+    "cue": "Went on discussing vẫn bàn vấn đề cũ. Went on to discuss the budget cho thấy chuyển sang chủ đề ngân sách."
+  },
+  "h0727": {
+    "pattern": "Eager/Ready + to V · ability + to V · interested in / reason for + V-ing",
+    "usage": "Học tính từ và danh từ cùng mẫu bổ ngữ đi kèm.",
+    "cue": "Nếu đã có giới từ như in hoặc for, dùng V-ing cho hành động. Sau ability thường gặp to V."
+  },
+  "h0759": {
+    "pattern": "Người + who + V / whom + S + V / whose + N",
+    "usage": "Dùng who cho chủ ngữ, whom cho tân ngữ trang trọng, whose chỉ sở hữu.",
+    "cue": "Kiểm tra vai trò còn thiếu trong mệnh đề. Ngay sau whose thường có danh từ."
+  },
+  "h0762": {
+    "pattern": "Vật + which/that + mệnh đề quan hệ",
+    "usage": "Giới hạn đối tượng bằng thông tin theo sau danh từ chỉ vật.",
+    "cue": "Sau dấu phẩy hoặc giới từ đặt trước đại từ quan hệ, dùng which thay cho that. Nếu đại từ làm tân ngữ trong mệnh đề xác định như the scanner we ordered, có thể lược nó."
+  },
+  "h0765": {
+    "pattern": "N đã xác định, who/which + mệnh đề, …",
+    "usage": "Bổ sung thông tin có thể lược mà vẫn biết đối tượng nào được nói đến.",
+    "cue": "Dấu phẩy ngăn phần chú thích. Giữ đại từ quan hệ và tránh that trong phần này."
+  },
+  "h0768": {
+    "pattern": "Nơi + where · thời điểm + when · reason + why",
+    "usage": "Nối danh từ với mệnh đề chỉ nơi, lúc hoặc lý do.",
+    "cue": "Thử thay bằng in which, on which hoặc for which. Nếu thiếu tân ngữ trực tiếp, xét which/that."
+  },
+  "h0771": {
+    "pattern": "N + who/which + V chủ động → N + V-ing",
+    "usage": "Rút gọn mệnh đề quan hệ khi danh từ đứng trước thực hiện hành động.",
+    "cue": "Employees working here tương ứng với employees who work here. Giữ mệnh đề đầy đủ nếu cần nêu rõ hành động đã kết thúc vào một thời điểm cụ thể."
+  },
+  "h0774": {
+    "pattern": "N + who/which + be + V3 → N + V3",
+    "usage": "Rút gọn thông tin bị động mô tả danh từ.",
+    "cue": "Documents attached to the email là tài liệu được đính kèm. Tìm động từ chính riêng của câu."
+  },
+  "h0777": {
+    "pattern": "The first/last/only + N + to V",
+    "usage": "Nêu người hoặc vật có vị trí đặc biệt trong thứ tự thực hiện một việc.",
+    "cue": "Sau số thứ tự hoặc so sánh nhất, kiểm tra quan hệ chủ động to V hay bị động to be V3."
+  },
+  "h0780": {
+    "pattern": "V-ing / V3 / Having + V3, S + V",
+    "usage": "Đưa hành động phụ lên đầu câu khi chủ thể được hiểu là chủ ngữ vế chính.",
+    "cue": "Kiểm tra ai làm việc đầu câu. Having finished gợi việc đã hoàn tất trước việc chính."
+  },
+  "h0783": {
+    "pattern": "V-ing mô tả nguyên nhân · V-ed mô tả cảm nhận",
+    "usage": "Chọn dạng theo vai trò gây cảm xúc hay trải nghiệm cảm xúc.",
+    "cue": "A confusing form gây bối rối, a confused visitor cảm thấy bối rối."
+  },
+  "h0787": {
+    "pattern": "Because + S + V · because of + N/V-ing",
+    "usage": "Giới thiệu nguyên nhân bằng mệnh đề hoặc cụm danh từ.",
+    "cue": "Sau chỗ trống, tìm động từ chia thì. The flight was delayed là mệnh đề, the delay là cụm danh từ."
+  },
+  "h0790": {
+    "pattern": "Although + S + V · despite + N/V-ing",
+    "usage": "Nêu một trở ngại nhưng kết quả vẫn xảy ra.",
+    "cue": "Dùng despite the fact that trước mệnh đề đầy đủ. Không thêm of ngay sau despite."
+  },
+  "h0793": {
+    "pattern": "While + S + V · during + N",
+    "usage": "Dùng while nối hai hoạt động, during chỉ khoảng diễn ra sự kiện.",
+    "cue": "During the meeting có danh từ. While we were meeting có chủ ngữ và động từ."
+  },
+  "h0796": {
+    "pattern": "Unless + S + V ≈ if + S + do/does not + V",
+    "usage": "Nêu ngoại lệ hoặc điều kiện cần để tránh một kết quả.",
+    "cue": "Thử thay unless bằng if … not rồi kiểm tra nghĩa để tránh phủ định hai lần."
+  },
+  "h0799": {
+    "pattern": "Until + mốc kết thúc · by + hạn chót",
+    "usage": "Until chỉ sự tiếp diễn tới mốc, by yêu cầu hoàn tất chậm nhất ở mốc.",
+    "cue": "Stay open gợi khoảng kéo dài. Submit gợi việc cần xong. Not until chỉ mãi đến lúc đó mới xảy ra."
+  },
+  "h0802": {
+    "pattern": "Since + mốc bắt đầu · for + khoảng thời gian",
+    "usage": "Xác định điểm khởi đầu hoặc độ dài của sự việc.",
+    "cue": "Since 2022 và since we moved chỉ mốc. For three years chỉ độ dài."
+  },
+  "h0805": {
+    "pattern": "Within + khoảng tối đa · in + khoảng thời gian",
+    "usage": "Within đặt giới hạn. In có thể nêu lúc tương lai hoặc thời gian cần để làm xong.",
+    "cue": "Reply within two days cho phép sớm hơn. Come back in two days hẹn sau hai ngày."
+  },
+  "h0808": {
+    "pattern": "Câu 1. However/Therefore, câu 2.",
+    "usage": "Dùng however để chuyển hướng, therefore để nêu hệ quả.",
+    "cue": "Thử thay bằng tuy nhiên hoặc vì vậy. Giữa hai câu độc lập cần ngắt câu phù hợp."
+  },
+  "h0811": {
+    "pattern": "Câu 1. Moreover/Furthermore, câu 2.",
+    "usage": "Bổ sung lý do hoặc thông tin cùng chiều với ý trước.",
+    "cue": "Kiểm tra hai ý có cùng củng cố một nhận định không, nhất là khi liệt kê lợi ích."
+  },
+  "h0814": {
+    "pattern": "Yêu cầu. Otherwise, hệ quả.",
+    "usage": "Nêu điều sẽ xảy ra nếu yêu cầu trước không được đáp ứng.",
+    "cue": "Thử diễn đạt thành if you do not … để xem hệ quả có hợp lý không."
+  },
+  "h0817": {
+    "pattern": "Ask + whether/if + S + V · whether + to V",
+    "usage": "Tường thuật câu hỏi có/không hoặc nêu lựa chọn chưa quyết định.",
+    "cue": "Ưu tiên whether ngay sau giới từ, trước to V hoặc ngay trước or not."
+  },
+  "h0820": {
+    "pattern": "Provided that / as long as + S + V",
+    "usage": "Đặt điều kiện để được hưởng quyền lợi hoặc để một kế hoạch có hiệu lực.",
+    "cue": "Thử thay bằng miễn là. In case nêu việc phòng ngừa một tình huống, không đặt điều kiện để được phép làm gì."
+  },
+  "h0823": {
+    "pattern": "In addition to / as well as + N/V-ing",
+    "usage": "Bổ sung người, vật hoặc hành động cùng loại.",
+    "cue": "In addition to checking đi kèm V-ing. In addition, đứng đầu câu có thể dẫn một mệnh đề đầy đủ."
+  },
+  "h0827": {
+    "pattern": "If + hiện tại đơn, hiện tại đơn",
+    "usage": "Nêu quy luật hoặc quy trình lặp lại bất cứ khi nào điều kiện được đáp ứng.",
+    "cue": "Thử thay if bằng whenever. Kết quả áp dụng cho nhiều lần, không chỉ một dịp tới."
+  },
+  "h0830": {
+    "pattern": "If + hiện tại đơn, S + will/can + V",
+    "usage": "Nêu khả năng thực tế trong tương lai và kết quả có thể xảy ra.",
+    "cue": "Mốc tương lai đi với điều kiện còn mở. Trong mệnh đề if chỉ điều kiện thông thường, dùng hiện tại đơn."
+  },
+  "h0833": {
+    "pattern": "If + quá khứ đơn, S + would/could + V",
+    "usage": "Giả định một tình huống khó xảy ra hoặc trái thực tế hiện tại.",
+    "cue": "Tìm giả thiết về hiện tại, như if I were you. Dạng quá khứ ở đây biểu thị khoảng cách giả định."
+  },
+  "h0836": {
+    "pattern": "If + had + V3, S + would/could have + V3",
+    "usage": "Hình dung kết quả khác cho điều đã không xảy ra trong quá khứ.",
+    "cue": "Kiểm tra cả điều kiện lẫn hệ quả đều thuộc thời gian đã qua."
+  },
+  "h0839": {
+    "pattern": "If + had + V3, S + would + V · If + V2, S + would have + V3",
+    "usage": "Nối nguyên nhân giả định trong quá khứ với kết quả hiện tại hoặc một đặc điểm hiện tại với kết quả khác trong quá khứ.",
+    "cue": "Had hired kết hợp với now hướng đến kết quả hiện tại. Lived closer đi với would have accepted hướng đến một quyết định đã qua."
+  },
+  "h0842": {
+    "pattern": "Must / may / might / can’t + V",
+    "usage": "Chọn mức chắc chắn khi suy luận từ bằng chứng.",
+    "cue": "Must gợi suy luận mạnh, may/might chỉ khả năng, can’t loại trừ khi có căn cứ trái ngược."
+  },
+  "h0845": {
+    "pattern": "Must / have to + V · must not / do not have to + V",
+    "usage": "Phân biệt phải làm, bị cấm và được quyền không làm.",
+    "cue": "Prohibited gợi must not. Optional hoặc not required gợi do not have to."
+  },
+  "h0848": {
+    "pattern": "Suggest/Require + that + S + V nguyên mẫu",
+    "usage": "Diễn đạt đề xuất hay yêu cầu bằng thức giả định trong văn phong trang trọng.",
+    "cue": "Sau that, chủ ngữ số ít vẫn dùng V không thêm -s. Bị động dùng be + V3."
+  },
+  "h0851": {
+    "pattern": "Wish/If only + quá khứ đơn / had + V3",
+    "usage": "Diễn tả mong muốn trái thực tế hiện tại hoặc nuối tiếc chuyện đã qua.",
+    "cue": "Now gợi dạng quá khứ đơn. Yesterday hoặc việc đã lỡ gợi quá khứ hoàn thành."
+  },
+  "h0854": {
+    "pattern": "Should + S + V · Were + S + … · Had + S + V3",
+    "usage": "Đảo trợ động từ lên trước chủ ngữ để thay mệnh đề if trong lối viết trang trọng.",
+    "cue": "Nếu vế sau là kết quả giả định, thử khôi phục if. Had we known tương ứng if we had known."
+  },
+  "h0858": {
+    "pattern": "Adj/Adv-er + than · more/less + Adj/Adv + than",
+    "usage": "So sánh hai đối tượng hoặc hai mức độ của cùng một đặc điểm.",
+    "cue": "Than, much, far hoặc slightly có thể báo so sánh hơn. Chú ý better và worse."
+  },
+  "h0861": {
+    "pattern": "The + Adj-est · the most/least + Adj",
+    "usage": "Chọn đối tượng nổi trội nhất trong một nhóm xác định.",
+    "cue": "Tìm phạm vi như in the department hoặc of all. Sau one of the best dùng danh từ số nhiều."
+  },
+  "h0864": {
+    "pattern": "As + Adj/Adv nguyên dạng + as",
+    "usage": "So sánh ngang bằng hoặc phủ định sự ngang bằng bằng not as … as.",
+    "cue": "Giữa hai as dùng nguyên dạng. Với danh từ, chọn as many hoặc as much theo tính đếm được."
+  },
+  "h0867": {
+    "pattern": "The + so sánh hơn + S + V, the + so sánh hơn + S + V",
+    "usage": "Diễn tả hai mức độ cùng thay đổi theo quan hệ càng … càng.",
+    "cue": "Hai vế đều mở bằng the kèm dạng so sánh. Vế sau có thể rút gọn như the better."
+  },
+  "h0870": {
+    "pattern": "Too + Adj + to V · Adj + enough + to V · enough + N",
+    "usage": "Nói mức vượt ngưỡng cản trở việc gì hoặc mức đủ để thực hiện.",
+    "cue": "Enough đứng sau tính từ nhưng trước danh từ. Kiểm tra kết quả có thực hiện được không."
+  },
+  "h0873": {
+    "pattern": "So + Adj/Adv + that … · such + (a/an) + Adj + N + that …",
+    "usage": "Nhấn mạnh mức độ dẫn tới kết quả.",
+    "cue": "Có danh từ trung tâm thì xét such. Riêng many, much, few, little chỉ lượng thường theo so."
+  },
+  "h0876": {
+    "pattern": "Never/Rarely/Seldom + trợ động từ + S + V",
+    "usage": "Đưa ý phủ định hoặc tần suất thấp lên đầu câu để nhấn mạnh.",
+    "cue": "Nếu câu gốc không có trợ động từ, thêm do/does/did và đưa động từ chính về V."
+  },
+  "h0879": {
+    "pattern": "Not until / Only after + mốc hoặc mệnh đề, trợ động từ + S + V",
+    "usage": "Nhấn mạnh một việc chỉ xảy ra khi đã đến mốc thời gian hoặc khi một điều kiện trước đó được đáp ứng.",
+    "cue": "Giữ trật tự bình thường trong mệnh đề thời gian. Đảo ở mệnh đề chính sau đó."
+  },
+  "h0882": {
+    "pattern": "Not only A but also B",
+    "usage": "Bổ sung hai thành phần đồng vai trò. Khi not only mở đầu mệnh đề được nhấn mạnh, đảo trợ động từ ở vế đó.",
+    "cue": "Kiểm tra hai phía có cùng dạng danh từ, cụm động từ hoặc mệnh đề không."
+  },
+  "h0885": {
+    "pattern": "It + be + phần nhấn mạnh + that/who + phần còn lại · What + S + V + be + phần nhấn mạnh",
+    "usage": "Tách người, vật hoặc thời điểm cần làm nổi bật ra sau be.",
+    "cue": "Bỏ it is/was và that/who rồi ghép lại thành câu bình thường để xác định phần nhấn."
+  },
+  "h0888": {
+    "pattern": "A, B and C cùng dạng · both A and B",
+    "usage": "Giữ cùng chức năng ngữ pháp trong danh sách hoặc hai vế liên kết.",
+    "cue": "Nhìn dạng của mục ngay trước and, or hoặc but also rồi thử áp dụng cho mục còn thiếu."
+  },
+  "h0892": {
+    "pattern": "Work hard · hardly + V",
+    "usage": "Hard diễn tả nỗ lực, hardly có nghĩa gần như không.",
+    "cue": "Hardly ever chỉ rất hiếm. Worked hard mô tả cách làm việc."
+  },
+  "h0895": {
+    "pattern": "Arrive late · have/has + V3 + lately",
+    "usage": "Late chỉ muộn so với lịch. Lately nói về khoảng thời gian gần đây.",
+    "cue": "Đối chiếu giờ hẹn với giờ đến hoặc thử thay lately bằng recently."
+  },
+  "h0898": {
+    "pattern": "Near + N · nearly + số lượng/Adj",
+    "usage": "Near diễn tả ở gần, nearly chỉ gần đạt một mức.",
+    "cue": "Near the station nêu địa điểm. Nearly ready chỉ mức độ."
+  },
+  "h0901": {
+    "pattern": "Fly high · highly + Adj/V3",
+    "usage": "High diễn tả độ cao, highly nhấn mạnh mức độ đánh giá.",
+    "cue": "Highly recommended nêu mức khuyến nghị. A plane flying high nói vị trí thật."
+  },
+  "h0904": {
+    "pattern": "S + rise · S + raise + O",
+    "usage": "Rise chỉ tự tăng hoặc đi lên. Raise cần đối tượng được nâng hay tăng.",
+    "cue": "Prices rose nhưng the store raised prices. Kiểm tra có tân ngữ trực tiếp không."
+  },
+  "h0907": {
+    "pattern": "Lie–lay–lain · lay–laid–laid + O",
+    "usage": "Lie ở nghĩa nằm không cần tân ngữ. Lay ở nghĩa đặt cần vật được đặt.",
+    "cue": "Sau lay, tìm vật được đặt. Nếu chỉ có cụm nơi chốn và mốc quá khứ, lay có thể là V2 của lie."
+  },
+  "h0910": {
+    "pattern": "Affect + O · have an effect on + N",
+    "usage": "Dùng affect cho hành động tác động và effect cho kết quả trong cách dùng phổ biến.",
+    "cue": "Sau an hoặc a significant, xét danh từ effect. Sau will và trước tân ngữ, thường xét affect."
+  },
+  "h0913": {
+    "pattern": "Accept + O · except + N",
+    "usage": "Accept là nhận hoặc đồng ý. Except loại một phần tử khỏi nhóm.",
+    "cue": "Offer hay invitation đi với accept. All và everyone thường mở nhóm trước except."
+  },
+  "h0916": {
+    "pattern": "Ensure + kết quả · insure + tài sản · assure + người + that …",
+    "usage": "Chọn theo mục tiêu bảo đảm kết quả, mua bảo hiểm hay trấn an người khác.",
+    "cue": "Gạch đối tượng theo sau. Compliance, equipment against theft và customers that … gợi ba cách dùng khác nhau."
+  },
+  "h0919": {
+    "pattern": "Economic + chỉ số kinh tế · economical + giải pháp",
+    "usage": "Dùng economic cho nền kinh tế, economical cho việc tiết kiệm nguồn lực.",
+    "cue": "Economic growth nói về tăng trưởng. Economical to run nói về chi phí vận hành."
+  },
+  "h0922": {
+    "pattern": "Considerable + mức lượng · considerate of + người",
+    "usage": "Considerable chỉ mức đáng kể. Considerate diễn tả sự chu đáo.",
+    "cue": "A considerable delay nói độ lớn. A considerate colleague nói cách cư xử."
+  },
+  "h0925": {
+    "pattern": "Compliment someone on something · complement + O",
+    "usage": "Compliment là khen, complement là bổ sung để phù hợp với nhau.",
+    "cue": "Lời nhận xét tích cực gợi compliment. Hai sản phẩm dùng kết hợp gợi complement."
+  },
+  "h0928": {
+    "pattern": "Personnel + N · personal + N",
+    "usage": "Personnel liên quan tới đội ngũ nhân viên. Personal nói về cá nhân hay riêng tư.",
+    "cue": "Personnel department là phòng nhân sự. Personal belongings là đồ dùng cá nhân."
+  },
+  "h0931": {
+    "pattern": "A and B … X and Y, respectively · respectfully + V",
+    "usage": "Respectively ghép từng cặp theo thứ tự. Respectfully nêu thái độ kính trọng.",
+    "cue": "Tìm hai danh sách song song hoặc lời đề nghị lịch sự trong thư."
+  },
+  "h0934": {
+    "pattern": "Especially + phần nổi bật · specially + V3",
+    "usage": "Especially nhấn mạnh một trường hợp, specially thường nêu mục đích thiết kế riêng.",
+    "cue": "Ví dụ tiêu biểu trong nhóm gợi especially. Specially designed for gợi mục đích riêng."
+  },
+  "h0937": {
+    "pattern": "Have already + V3 · have not + V3 + yet · still + V",
+    "usage": "Already cho biết đã xảy ra, yet hỏi hoặc phủ định tính đến nay, still nói tiếp diễn.",
+    "cue": "Kiểm tra vị trí cuối câu hỏi, câu phủ định và trạng thái chưa thay đổi."
+  },
+  "h0940": {
+    "pattern": "Another + N số ít · other + N số nhiều · otherwise + mệnh đề",
+    "usage": "Phân biệt thêm một đối tượng, các đối tượng khác và hệ quả nếu không làm theo.",
+    "cue": "Nếu phía sau là câu có chủ ngữ và động từ, xét otherwise ở nghĩa nếu không thì."
+  },
+  "h0943": {
+    "pattern": "A and B → the former = A · the latter = B",
+    "usage": "Quy chiếu về hai đối tượng vừa được giới thiệu theo đúng thứ tự.",
+    "cue": "Gạch cặp danh từ gần nhất rồi thay lần lượt từng từ để kiểm tra nghĩa."
+  },
+  "h0946": {
+    "pattern": "Beside + N · besides + N/V-ing",
+    "usage": "Beside chỉ vị trí bên cạnh. Besides bổ sung thông tin hoặc lý do.",
+    "cue": "Thử thay bằng next to hoặc in addition to để xác nhận quan hệ."
+  },
+  "h0949": {
+    "pattern": "Borrow + vật + from + người · lend + người + vật",
+    "usage": "Borrow nhìn từ bên nhận tạm, lend nhìn từ bên cho mượn.",
+    "cue": "Theo dõi hướng di chuyển của đồ vật. From nêu nguồn, to nêu người nhận."
+  },
+  "h0952": {
+    "pattern": "Attend + sự kiện · participate in + hoạt động",
+    "usage": "Dùng attend cho có mặt và participate in khi nhấn mạnh tham gia hoạt động.",
+    "cue": "Sau participate cần in trước tên hoạt động. Attend a meeting đi liền danh từ."
+  },
+  "h0955": {
+    "pattern": "Give advice · advise + O + to V",
+    "usage": "Advice là danh từ không đếm được. Advise là động từ khuyên.",
+    "cue": "Sau some hoặc a piece of chọn advice. Trước người được khuyên và to V, xét advise."
+  },
+  "h0958": {
+    "pattern": "Have access to + N · access + O · be accessible to + người",
+    "usage": "Phân biệt quyền truy cập, hành động truy cập và trạng thái có thể tiếp cận.",
+    "cue": "Sau have xét danh từ, sau can xét động từ, sau be xét tính từ accessible."
+  },
+  "h0961": {
+    "pattern": "Be eligible for + N / to V · be illegible",
+    "usage": "Eligible chỉ đủ điều kiện, illegible chỉ chữ khó hoặc không thể đọc được.",
+    "cue": "Đối chiếu tiêu chí xét quyền lợi với chất lượng chữ viết, chữ ký hoặc bản sao."
+  },
+  "h0964": {
+    "pattern": "Consecutive + đơn vị thời gian · concurrent + sự kiện",
+    "usage": "Consecutive chỉ các khoảng nối tiếp không gián đoạn. Concurrent chỉ hoạt động diễn ra đồng thời.",
+    "cue": "Ba ngày liền nhau khác với hai phiên họp có giờ trùng nhau."
+  },
+  "h0968": {
+    "pattern": "Since + S + V, mệnh đề chính · Due to + N, mệnh đề chính",
+    "usage": "Chọn từ nối theo cấu tạo của phần nêu lý do.",
+    "cue": "The lift is closed có động từ hữu hạn. The lift closure là cụm danh từ."
+  },
+  "h0972": {
+    "pattern": "Comply with + quy định · object to + N/V-ing",
+    "usage": "Học cả động từ và giới từ để diễn đạt tuân thủ hay phản đối.",
+    "cue": "With theo sau comply. To sau object là giới từ, có thể đi với changing."
+  },
+  "h1045": {
+    "pattern": "Be responsible for + N · have responsibility for + N",
+    "usage": "Giữ giới từ đi cùng họ từ khi chuyển từ tính từ sang danh từ trong mẫu này.",
+    "cue": "Be cần responsible, còn have cần cụm danh từ responsibility for."
+  },
+  "h1127": {
+    "pattern": "Ample + N không đếm được · several + N số nhiều",
+    "usage": "Chọn lượng từ rồi chia động từ theo danh từ chính.",
+    "cue": "Evidence chỉ bằng chứng nói chung. Muốn đếm từng bằng chứng, dùng pieces of evidence."
+  },
+  "h1167": {
+    "pattern": "At least + số ≥ mức tối thiểu · no more than + số ≤ mức tối đa",
+    "usage": "Đặt giới hạn dưới hoặc trên cho thời lượng, số lượng hay chi phí.",
+    "cue": "Cả hai đều cho phép đúng bằng mốc. Thử một giá trị thấp hơn để xác định hướng giới hạn."
+  },
+  "h1207": {
+    "pattern": "Complimentary + dịch vụ · complementary + sản phẩm",
+    "usage": "Phân biệt tiện ích miễn phí với hai thứ bổ trợ cho nhau.",
+    "cue": "Included at no extra cost gợi complimentary. Work well together gợi complementary."
+  },
+  "h1274": {
+    "pattern": "Wh- + trợ động từ + S + V? → động từ dẫn + wh- + S + V",
+    "usage": "Đặt câu hỏi bên trong lời đề nghị cung cấp thông tin.",
+    "cue": "Could you tell me đã mang dạng hỏi. Phần sau when giữ trật tự chủ ngữ trước động từ."
+  },
+  "h1276": {
+    "pattern": "What + S + V → cụm làm chủ ngữ hoặc tân ngữ · N + that + S + V",
+    "usage": "Dùng mệnh đề danh từ để chỉ sự việc, mệnh đề quan hệ để mô tả danh từ đã có.",
+    "cue": "What you ordered thay cho cả vật được đặt. Trong parts that you ordered, parts là danh từ đứng trước."
+  },
+  "h1301": {
+    "pattern": "Say (that) + S + V · tell + người + (that) + S + V · ask + whether/if + S + V",
+    "usage": "Chọn động từ dẫn theo lời kể hay câu hỏi, rồi xét lại ngôi và mốc thời gian.",
+    "cue": "Lời kể ở quá khứ thường kéo theo lùi thì. Sự thật còn đúng có thể giữ hiện tại."
+  },
+  "h1304": {
+    "pattern": "Not all + N ≠ none of + N · S + V khẳng định, trợ động từ phủ định + đại từ?",
+    "usage": "Giữ đúng phạm vi phủ định và thay chủ ngữ bằng đại từ trong câu hỏi đuôi xác nhận.",
+    "cue": "Not all cho phép một số người có mặt. None loại toàn bộ. Với đuôi xác nhận, kiểm tra cực tính vế chính."
+  },
+  "h1324": {
+    "pattern": "Fill + it + out · refer + to + it",
+    "usage": "Đặt đại từ theo khả năng tách của cụm động từ.",
+    "cue": "Fill out tách được nên it chen giữa. To trong refer to đứng liền trước tân ngữ."
+  },
+  "h1344": {
+    "pattern": "At + điểm/giờ · on + ngày/bề mặt · in + khoảng/khu vực · by + phương tiện",
+    "usage": "Chọn giới từ theo cách xem thời gian, địa điểm hay phương tiện.",
+    "cue": "At ten là giờ, at the gate là điểm hẹn, by bus là cách di chuyển."
+  },
+  "h1346": {
+    "pattern": "Mệnh đề 1, but + mệnh đề 2 · Câu 1. However, câu 2.",
+    "usage": "Chọn cách ngắt câu theo loại từ nối đối lập.",
+    "cue": "But có thể nối hai vế sau dấu phẩy. However giữa hai câu độc lập cần dấu chấm hoặc chấm phẩy trước nó."
+  },
+  "h1368": {
+    "pattern": "Only + người / hành động / địa điểm",
+    "usage": "Xác định chính xác phần bị giới hạn trước khi diễn giải quy định.",
+    "cue": "Only vendors giới hạn người được đỗ. Only here giới hạn nơi được đỗ."
+  },
+  "h1370": {
+    "pattern": "V1 → V2 → V3 · have + V3 · be + V3",
+    "usage": "Tra dạng quá khứ và phân từ theo trợ động từ đi trước.",
+    "cue": "Sold có thể là V2 hoặc V3. Trong has been sold, been đánh dấu bị động sau have."
+  },
+  "h1374": {
+    "pattern": "Modal + have + V3",
+    "usage": "Suy luận về sự việc đã qua theo độ mạnh của bằng chứng.",
+    "cue": "Could have nêu khả năng. Must have gợi kết luận mạnh khi có chứng cứ như biên nhận."
+  },
+  "h1376": {
+    "pattern": "Should/May/Must + have + V3 · modal + have been + V3",
+    "usage": "Chọn thái độ người nói rồi xác định chủ ngữ thực hiện hay nhận tác động.",
+    "cue": "Should have thường nhắc điều lẽ ra nên làm. May have chưa khẳng định việc đã xảy ra."
+  },
+  "h1378": {
+    "pattern": "S + did too · Having + V3, S + V",
+    "usage": "Dùng trợ động từ để tránh lặp hoặc phân từ hoàn thành để xếp hai việc của cùng chủ thể.",
+    "cue": "Did too cần một hành động ở câu trước. Having completed phải gắn với người hoàn tất ở vế sau."
+  },
+  "h1380": {
+    "pattern": "Explain + vật + to + người · show + người + vật",
+    "usage": "Chọn trật tự bổ ngữ theo khả năng kết hợp riêng của động từ.",
+    "cue": "Sau explain, nêu nội dung trước rồi mới đến người nghe với to. Show nhận hai tân ngữ liền nhau."
+  },
+  "h1382": {
+    "pattern": "It is essential that + S + V · S + states that + S + V chia thì",
+    "usage": "Phân biệt yêu cầu bắt buộc với việc thuật lại một sự thật.",
+    "cue": "Each store retain là giả định nêu yêu cầu. Each store retains miêu tả quy định đang áp dụng."
+  },
+  "h1384": {
+    "pattern": "No more than N → tối đa N · at least N → tối thiểu N",
+    "usage": "Kiểm tra giới hạn và nghĩa vụ riêng trước khi kết luận một người có được tham gia hay không.",
+    "cue": "May enter chỉ quyền được vào, must attend chỉ yêu cầu có mặt. Chú ý chiều của bất đẳng thức."
+  },
+  "h1386": {
+    "pattern": "It takes + thời lượng + to V · S + spend + thời lượng + V-ing",
+    "usage": "Nêu thời gian cần thiết cho công việc hoặc thời gian chủ thể đã dành ra.",
+    "cue": "It làm chủ ngữ hình thức gợi takes. Người hoặc nhóm làm chủ ngữ có thể đi với spend."
+  },
+  "h1388": {
+    "pattern": "Seem + to have + V3 · seem + to have been + V3",
+    "usage": "Diễn tả nhận định về việc xảy ra trước thời điểm đánh giá, chủ động hoặc bị động.",
+    "cue": "Engineer có thể tự sửa. System là thứ được sửa nên cần been trước repaired."
+  },
+  "h1390": {
+    "pattern": "SV · SVO · SVC · SVA · SVOO · SVOC · SVOA",
+    "usage": "Xác định các thành phần bắt buộc theo nghĩa của động từ rồi mới gán nhãn.",
+    "cue": "Put cần vật và nơi đặt. Trong the chairs are in the hallway, cụm nơi chốn đi sau be và không có tân ngữ."
+  },
+  "h1392": {
+    "pattern": "To be + V-ing · to have + V3 · to have been + V3",
+    "usage": "Chọn dạng phi hữu hạn theo quan hệ thời gian và vai trò chủ động hay bị động.",
+    "cue": "Now gợi việc đang xảy ra. Already gợi việc có trước. Nếu chủ ngữ nhận tác động, xét thêm been."
+  },
+  "h1394": {
+    "pattern": "Enable + O + to V · help + O + (to) V",
+    "usage": "Nêu công cụ giúp hoặc tạo điều kiện cho ai làm việc gì.",
+    "cue": "Enable cần to sau người thực hiện. Help có thể đi thẳng tới nguyên mẫu."
+  },
+  "h1396": {
+    "pattern": "But for + N, S + would have + V3",
+    "usage": "Diễn đạt giả định trong quá khứ rằng thiếu một điều kiện thì kết quả đã khác.",
+    "cue": "Would have ở vế sau gợi giả định. Without đi kèm quá khứ đơn cũng có thể chỉ sự thiếu vắng thật."
+  },
+  "h1398": {
+    "pattern": "A + số-đơn vị số ít + N · last + số + đơn vị",
+    "usage": "Dùng cụm có gạch nối làm tính từ trước danh từ và dạng số nhiều khi đếm trực tiếp.",
+    "cue": "A three-week closure có week số ít. Last three weeks dùng weeks số nhiều."
+  },
+  "h1400": {
+    "pattern": "Từ loại → cụm từ → vai trò trong mệnh đề",
+    "usage": "Phân biệt từ bổ nghĩa trong cụm danh từ với động từ mang thì của câu.",
+    "cue": "Broken đứng trước scanner. Broke đứng sau chủ ngữ và có thể đi cùng mốc quá khứ."
+  },
+  "h1402": {
+    "pattern": "Từ hạn định + Adj + N bổ nghĩa + N chính",
+    "usage": "Đọc cụm danh từ từ trung tâm ra ngoài để xác định yếu tố bổ nghĩa.",
+    "cue": "Trong a detailed safety report, report là vật được nói tới, safety là lĩnh vực, detailed mô tả report."
+  },
+  "h1404": {
+    "pattern": "Giới từ + whom/which + S + V · who/which + S + V + giới từ",
+    "usage": "Chọn cách đặt giới từ trong mệnh đề quan hệ trang trọng hoặc giao tiếp.",
+    "cue": "With whom đi thành cặp khi nói về người. Nếu đã đưa with lên trước thì không lặp nó ở cuối."
+  },
+  "h1406": {
+    "pattern": "S + have/has been + V3 and V3 · S + V₁ and V₂",
+    "usage": "Kiểm tra hai hành động song song có dùng chung trợ động từ, chủ ngữ và thể hay không.",
+    "cue": "Packed and labeled có thể cùng phụ thuộc vào has been. Nếu có tân ngữ riêng sau từng động từ, xét chủ động."
+  },
+  "h1408": {
+    "pattern": "Be expected to V · have/has + V3",
+    "usage": "Phân biệt dự kiến, cam kết và kết quả đã đạt khi đọc tiến độ.",
+    "cue": "Expected và by Friday gợi dự báo. Have ended và ahead of schedule cho biết công việc đã kết thúc."
+  },
+  "h1410": {
+    "pattern": "Have/Has + V3 trong khoảng còn mở · V2 trong khoảng đã khép",
+    "usage": "Xác định mốc nói còn nằm trong khoảng đang xét hay không.",
+    "cue": "This morning có thể còn tiếp diễn lúc nói. Yesterday morning đã khép lại."
+  },
+  "h1412": {
+    "pattern": "Be expected to V · be required to V",
+    "usage": "Phân biệt dự kiến với nghĩa vụ và kiểm tra xem hành động đã được thực hiện chưa.",
+    "cue": "Expected to attend chỉ kỳ vọng, required to attend nêu yêu cầu. Cả hai chưa xác nhận đã có mặt."
+  }
+}

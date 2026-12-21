@@ -1,0 +1,32 @@
+{
+  "h0017": {
+    "pattern": "Kỹ năng → số câu → thời lượng → kết quả",
+    "usage": "Ghi riêng số câu đúng và thời gian còn lại của từng phần để chọn mục tiêu ôn.",
+    "cue": "Questions chỉ số câu, minutes chỉ thời lượng. Điểm quy đổi cần bảng tương ứng với đề."
+  },
+  "h0021": {
+    "pattern": "Làm thử → phân loại lỗi → chọn hai mục ôn",
+    "usage": "Tuần đầu, chọn một lỗi nghe và một lỗi ngữ pháp lặp lại để luyện riêng.",
+    "cue": "Đọc lời thoại mà hiểu ngay thường gợi ý lỗi nhận âm. Đọc vẫn hiểu sai thì kiểm tra từ hoặc cấu trúc."
+  },
+  "h0029": {
+    "pattern": "Tách mệnh đề → tìm từ nối → đọc hai phía",
+    "usage": "Tuần hai, chọn bài ôn theo vị trí mất liên kết trong câu hoặc giữa hai câu.",
+    "cue": "That sau danh từ có thể mở mệnh đề quan hệ. However sau dấu chấm báo chuyển ý."
+  },
+  "h0037": {
+    "pattern": "Lời nói → mức cam kết · Văn bản → mã đối chiếu",
+    "usage": "Tuần ba, luyện phân biệt lời đề nghị với việc đã làm và ghép đúng chứng từ.",
+    "cue": "Could trong lời đề nghị chưa xác nhận hành động. Mã đơn trùng nhau giúp nối hai tài liệu."
+  },
+  "h0045": {
+    "pattern": "Thi có giờ → đối chiếu lỗi cũ → làm lại",
+    "usage": "Tuần cuối, so kết quả hai lượt có cùng thời lượng và dạng câu để chọn lỗi cần chữa tiếp.",
+    "cue": "Gạch ngày bị sửa trong lời thoại và đếm câu bỏ trống ở cuối bài đọc."
+  },
+  "h0056": {
+    "pattern": "Lỗi quan sát được → nguyên nhân → bài tập → tiêu chí kiểm tra",
+    "usage": "Ghi đúng chi tiết làm thay đổi đáp án rồi đặt một mục tiêu đo được cho lần sau.",
+    "cue": "Nhầm received với sent là sai hướng hành động. Bỏ trống các câu cuối có thể do phân bổ thời gian."
+  }
+}

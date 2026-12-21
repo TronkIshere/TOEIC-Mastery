@@ -1,6 +1,8 @@
+import type { LessonBrief } from '../lesson-brief';
 import type { Block } from '../content';
 
 export type PageInfo = {
+  brief?: LessonBrief;
   title?: string; description?: string; canonical?: string;
   links?: { label: string; to: string }[]; blocks?: Block[];
 };

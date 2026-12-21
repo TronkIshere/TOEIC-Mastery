@@ -58,6 +58,12 @@ English 900 Study Lab là website tự học TOEIC Listening & Reading bằng ti
 
 Trang **Học theo chương** hiển thị tiến độ của 5 phần và từng chương. Trong 364 bài có 362 bài thuộc 85 chương và 2 bài mở đầu trực tiếp ở Phần III và Phần V. Các bài mở đầu này tính vào phần và tổng giáo trình. Mục chỉ dùng để điều hướng không tính là bài. Một chương có bài mở đầu riêng sẽ tính cả bài đó, ví dụ chương 3 có 13 bài gồm bài mở đầu và 12 thì.
 
+Cả 364 bài đều có công thức, mẫu diễn đạt hoặc cách làm phù hợp, kèm **Cách dùng**, **Dấu hiệu nhận biết** và hai **Ví dụ Anh–Việt** để đối chiếu. Dùng thanh **Mục học** để chuyển thẳng đến từng phần. Trong bài ngữ pháp, mở **Giải thích ký hiệu** ngay dưới công thức nếu cần tra S, V, O, V2 hoặc V3.
+
+- [Stop doing và stop to do](https://tronkishere.github.io/TOEIC-Mastery/learn/9.5/) giúp phân biệt việc ngừng làm với việc dừng lại để làm việc khác.
+- [Vận chuyển và logistics](https://tronkishere.github.io/TOEIC-Mastery/learn/20/) giúp phân biệt thời điểm xuất hàng với thời điểm nhận hàng.
+- [Điều kiện, định lượng và phạm vi](https://tronkishere.github.io/TOEIC-Mastery/learn/40H.2/) minh họa cách vị trí của *only* làm thay đổi nghĩa.
+
 Trong [Chương 3](https://tronkishere.github.io/TOEIC-Mastery/learn/3/), mở **Tra nhanh công thức 12 thì**. Chọn một thì và bấm **Công thức câu** để xem ba dạng khẳng định, phủ định, nghi vấn cùng ví dụ Anh–Việt. Dùng **So sánh với** để đặt công thức của hai thì cạnh nhau.
 
 Duyệt giáo trình theo phần, chương và mã mục từ tài liệu Word. Dùng ô **Tìm bài học** để tra tên hoặc mã, chẳng hạn `3.5`. Trong mỗi bài, đọc mục tiêu, lý thuyết và ví dụ song ngữ. Bấm **Đánh dấu đã học** ở đầu bài hoặc **Hoàn thành bài học** ở cuối bài. Dấu ✓ xuất hiện trong cây giáo trình và số bài hoàn thành tăng ở Trang chủ và Thống kê. Bấm **Đã học xong** để bỏ trạng thái. Nút **Lưu dấu trang** dùng riêng để tìm lại bài. Ở mục điều hướng, **Hoàn thành cả mục** yêu cầu xác nhận trước khi cập nhật hàng loạt. [Mở giáo trình](https://tronkishere.github.io/TOEIC-Mastery/learn/) · [Xem bài 3.5 Quá khứ đơn](https://tronkishere.github.io/TOEIC-Mastery/learn/3.5/)

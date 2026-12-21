@@ -1,0 +1,542 @@
+{
+  "h1414": {
+    "pattern": "Động từ + đối tượng → nghĩa của cả cụm",
+    "usage": "Học từ theo hành động và loại tài liệu đi cùng trong tình huống công sở.",
+    "cue": "Issue an invoice là lập hóa đơn. Issue a pass là cấp thẻ. Trong a technical issue, issue là danh từ."
+  },
+  "h1416": {
+    "pattern": "Shortlist + ứng viên · appoint + người + to/as + chức vụ",
+    "usage": "Xác định ứng viên mới qua vòng chọn hay đã được bổ nhiệm.",
+    "cue": "Shortlisted còn chờ xét tiếp. Appointed hoặc offered the position cho biết một bước tuyển dụng khác."
+  },
+  "h1457": {
+    "pattern": "Put an item on the agenda · record a vote in the minutes",
+    "usage": "Phân biệt nội dung dự định bàn với quyết định đã được ghi lại.",
+    "cue": "Agenda đi với lịch họp sắp tới. Minutes thường đi với kết quả biểu quyết hoặc việc đã thống nhất."
+  },
+  "h1498": {
+    "pattern": "A clause in a contract · an amendment to a clause",
+    "usage": "Dùng clause cho điều khoản và amendment cho văn bản hoặc nội dung sửa đổi.",
+    "cue": "Includes báo nội dung sẵn có. Signed an amendment cho thấy các bên đã ký thay đổi."
+  },
+  "h1539": {
+    "pattern": "Outstanding payment · overdue payment",
+    "usage": "Phân loại khoản chưa trả theo quan hệ giữa ngày xét và hạn thanh toán.",
+    "cue": "Outstanding chỉ còn nợ. Muốn kết luận overdue cần hạn đã qua."
+  },
+  "h1580": {
+    "pattern": "Request a quotation → issue a purchase order",
+    "usage": "Phân biệt bước hỏi giá với bước đặt hàng.",
+    "cue": "Quotation cho biết giá đề xuất. Purchase order nêu yêu cầu mua chính thức của bên mua."
+  },
+  "h1621": {
+    "pattern": "Dispatch + hàng → accept delivery of + hàng",
+    "usage": "Xác định ai gửi và ai nhận ở từng mốc giao hàng.",
+    "cue": "Vendor dispatched chỉ đầu gửi. Consignee accepted delivery xác nhận đầu nhận."
+  },
+  "h1662": {
+    "pattern": "Generate sales leads → complete a purchase",
+    "usage": "Đọc riêng số khách tiềm năng và số giao dịch hoàn tất.",
+    "cue": "Leads mới là cơ hội bán hàng. Purchased hoặc paid mới cung cấp bằng chứng mua."
+  },
+  "h1702": {
+    "pattern": "Refund + khoản phí · send a replacement + vật",
+    "usage": "Phân biệt hoàn tiền với gửi sản phẩm thay thế.",
+    "cue": "Tân ngữ là fee, amount hay payment gợi tiền. A replacement charger là hàng thay thế."
+  },
+  "h1743": {
+    "pattern": "Sản lượng / giờ · số đạt / số kiểm tra × 100%",
+    "usage": "Đọc năng suất dây chuyền và tỷ lệ đạt chất lượng theo hai đơn vị khác nhau.",
+    "cue": "Units an hour đo tốc độ. Percent pass đo tỷ lệ qua kiểm tra, cần biết mẫu số."
+  },
+  "h1784": {
+    "pattern": "Have a layover in + nơi · take a connecting flight to + nơi",
+    "usage": "Tách thời gian chờ giữa hai chặng với chính chuyến bay nối tiếp.",
+    "cue": "Three-hour mô tả khoảng chờ. Leaves at six là giờ khởi hành của chuyến tiếp theo."
+  },
+  "h1823": {
+    "pattern": "Admission to + sự kiện · registration for + sự kiện",
+    "usage": "Kiểm tra riêng chi phí vào cửa và điều kiện đăng ký tham dự.",
+    "cue": "Free chỉ miễn phí. Required vẫn có thể buộc người tham dự đăng ký trước."
+  },
+  "h1864": {
+    "pattern": "Occupancy rate = số phòng sử dụng / tổng số phòng xét × 100%",
+    "usage": "Phân biệt tỷ lệ lấp đầy của khách sạn với sức chứa tối đa của địa điểm.",
+    "cue": "Phần trăm đi với tỷ lệ khai thác. Maximum occupancy kèm people chỉ giới hạn số người."
+  },
+  "h1905": {
+    "pattern": "Back up + dữ liệu · restore + dữ liệu + from + bản sao",
+    "usage": "Chọn thao tác tạo bản sao hoặc khôi phục từ một nguồn đã lưu.",
+    "cue": "Before migration gợi sao lưu phòng ngừa. From Monday’s backup nêu nguồn khôi phục."
+  },
+  "h1945": {
+    "pattern": "Pay a premium · meet a deductible",
+    "usage": "Phân biệt khoản phí duy trì bảo hiểm với phần tự chịu theo điều khoản của gói.",
+    "cue": "Monthly và payroll deduction gợi phí định kỳ. Annual deductible chỉ ngưỡng tự chịu theo năm."
+  },
+  "h1985": {
+    "pattern": "Fresh produce · hold a clearance sale",
+    "usage": "Đọc cụm để xác định nhóm hàng hoặc hình thức bán trong cửa hàng.",
+    "cue": "Fresh trước produce gợi nông sản. Clearance kèm sale gợi đợt bán xả hàng."
+  },
+  "h2022": {
+    "pattern": "Động từ biến động + mức độ · động từ hành động + cách thức",
+    "usage": "Chọn trạng từ theo thông tin cần bổ sung cho động từ.",
+    "cue": "Fell slightly cho biết biên độ. Replied promptly cho biết tốc độ phản hồi."
+  },
+  "h2063": {
+    "pattern": "Back up + dữ liệu / luận điểm",
+    "usage": "Dùng cùng cụm động từ với nghĩa sao lưu hoặc đưa bằng chứng ủng hộ.",
+    "cue": "Files và server gợi dữ liệu. Claim cùng figures gợi lập luận có số liệu chứng minh."
+  },
+  "h2114": {
+    "pattern": "On behalf of + bên được đại diện · subject to + điều kiện",
+    "usage": "Nêu tư cách đại diện hoặc giới hạn hiệu lực của lời đề nghị.",
+    "cue": "Signed gợi người ký thay. Approval sau subject to cho thấy vẫn phải chờ duyệt."
+  },
+  "h2156": {
+    "pattern": "Adj + N · Adv + Adj",
+    "usage": "Chọn cột trong họ từ theo từ cần bổ nghĩa rồi kiểm tra ý của cụm.",
+    "cue": "Financial results cần tính từ trước danh từ. Financially sound cần trạng từ trước tính từ."
+  },
+  "h2158": {
+    "pattern": "Request advice about + N · advise + người + to V",
+    "usage": "Chọn tên của lời khuyên hoặc hành động đưa lời khuyên.",
+    "cue": "Sau request cần đối tượng được yêu cầu. Trước us to read cần động từ có thể nhận người nghe."
+  },
+  "h2160": {
+    "pattern": "Considerable + lượng · It is considerate of + người + to V",
+    "usage": "Tách mức độ đáng kể khỏi phẩm chất biết quan tâm.",
+    "cue": "Time gợi lượng. Of Maya to wait đánh giá hành vi của một người."
+  },
+  "h2162": {
+    "pattern": "Request an extension · carry out extensive + N",
+    "usage": "Diễn đạt việc xin gia hạn hoặc mô tả quy mô công việc.",
+    "cue": "An cần danh từ đếm được. Repairs đã là danh từ nên vị trí trước nó cần từ bổ nghĩa."
+  },
+  "h2164": {
+    "pattern": "Your occupation · be occupied until + giờ",
+    "usage": "Chọn nghĩa nghề nghiệp trên biểu mẫu hoặc trạng thái đang được sử dụng của phòng.",
+    "cue": "Your đi với mục khai thông tin. Meeting room và until four gợi tình trạng đặt chỗ."
+  },
+  "h2166": {
+    "pattern": "Keep a receipt · recipient + V · at reception",
+    "usage": "Phân biệt chứng từ, người nhận và nơi tiếp đón.",
+    "cue": "Keep for your records gợi vật cần lưu. Must sign cần người ký. At chỉ nơi ký."
+  },
+  "h2168": {
+    "pattern": "Successful + sự kiện · số đếm + successive + N số nhiều",
+    "usage": "Phân biệt kết quả thành công với nhiều sự kiện nối tiếp.",
+    "cue": "Two launches có thể xảy ra liên tiếp dù đều bị hoãn. Xét kết quả riêng của từng lần."
+  },
+  "h2170": {
+    "pattern": "Widen + O · widely + Adj/V3",
+    "usage": "Dùng động từ cho thay đổi chiều rộng và trạng từ cho mức độ phổ biến.",
+    "cue": "Will trước chỗ trống cần V. Available sau chỗ trống có thể nhận widely."
+  },
+  "h2172": {
+    "pattern": "N + backup · backup + N thiết bị",
+    "usage": "Đọc vị trí trung tâm của cụm để chọn nghĩa bản sao lưu hoặc chức năng dự phòng.",
+    "cue": "Server backup nói về dữ liệu. Backup generator chỉ thiết bị cấp điện thay thế."
+  },
+  "h2174": {
+    "pattern": "Offer severance pay · revise a pay scale",
+    "usage": "Tách khoản chi khi chấm dứt việc làm khỏi khung lương của các vị trí.",
+    "cue": "Closure và laid off gợi trợ cấp thôi việc. New hires và grades gợi thang lương."
+  },
+  "h2215": {
+    "pattern": "Archive + hồ sơ · request a certified copy of + tài liệu",
+    "usage": "Phân biệt lưu trữ bản đã ký với xin bản sao được xác nhận.",
+    "cue": "Signed contract là đối tượng được lưu. Certified bổ sung điều kiện cho bản sao."
+  },
+  "h2253": {
+    "pattern": "Accounts receivable ↔ accounts payable",
+    "usage": "Theo dõi doanh nghiệp đang chờ thu tiền hay còn nghĩa vụ trả tiền.",
+    "cue": "Nhìn từ phía doanh nghiệp. Khách còn nợ tạo khoản phải thu, nợ nhà cung cấp tạo khoản phải trả."
+  },
+  "h2305": {
+    "pattern": "Project deliverable · reach a milestone",
+    "usage": "Xác định thứ cần bàn giao hoặc mốc đánh dấu tiến độ dự án.",
+    "cue": "Prototype là sản phẩm cụ thể. After the first milestone xác định thời điểm chuyển giai đoạn."
+  },
+  "h2355": {
+    "pattern": "Packing slip + danh mục kiện · invoice + khoản phải thanh toán",
+    "usage": "Chọn chứng từ theo mục đích kiểm hàng hay thu tiền.",
+    "cue": "Cùng nêu số thùng, nhưng requests payment chỉ ra chức năng của hóa đơn."
+  },
+  "h2406": {
+    "pattern": "Issue store credit · give a cash refund",
+    "usage": "Phân biệt giá trị dành để mua lần sau và tiền hoàn lại cho khách.",
+    "cue": "Store credit giới hạn nơi sử dụng. Cash refund nêu hình thức hoàn bằng tiền."
+  },
+  "h2459": {
+    "pattern": "Full board includes meals · add + người + to a waitlist",
+    "usage": "Kiểm tra dịch vụ đã bao gồm và việc khách có chỗ được xác nhận hay chưa.",
+    "cue": "Breakfast, lunch and dinner gợi chế độ ăn đủ ba bữa. Waitlist vẫn là danh sách chờ."
+  },
+  "h2516": {
+    "pattern": "Apply for / obtain + loại giấy phép",
+    "usage": "Xác định loại giấy phép và bước đang thực hiện trong thủ tục.",
+    "cue": "Building liên quan xây dựng, occupancy liên quan việc đưa vào sử dụng. Applied for chưa có nghĩa đã được cấp."
+  },
+  "h2577": {
+    "pattern": "Indicate + khả năng · prove that + mệnh đề",
+    "usage": "Giữ nguyên độ chắc chắn khi diễn giải kết quả báo cáo.",
+    "cue": "Plausible chỉ hợp lý, có thể xảy ra. Prove đưa ra khẳng định mạnh hơn indicate."
+  },
+  "h2695": {
+    "pattern": "Call off + sự kiện · put off + sự kiện + until + mốc",
+    "usage": "Phân biệt hủy hẳn với lùi lịch.",
+    "cue": "Có mốc mới như until July thường gợi hoãn. Called off hủy lần tổ chức được nhắc đến."
+  },
+  "h2858": {
+    "pattern": "Động từ xử lý + chứng từ hoặc vấn đề",
+    "usage": "Chọn động từ theo việc cần làm với đối tượng trong từng bộ phận.",
+    "cue": "Clarify a discrepancy yêu cầu giải thích chênh lệch. Settle an invoice yêu cầu thanh toán."
+  },
+  "h2860": {
+    "pattern": "Launch a retention program · plan for succession",
+    "usage": "Dùng retention để giữ nhân viên hiện tại và succession để chuẩn bị người kế nhiệm.",
+    "cue": "Giảm tỷ lệ nghỉ việc gợi retention. Tìm người tiếp quản chức vụ gợi succession planning."
+  },
+  "h2862": {
+    "pattern": "Acknowledge receipt of + tài liệu · retain a copy of + tài liệu",
+    "usage": "Phân biệt xác nhận đã nhận với lưu một bản để tra cứu.",
+    "cue": "Acknowledge cần phản hồi cho người gửi. Retain yêu cầu giữ tài liệu."
+  },
+  "h2864": {
+    "pattern": "Reconcile + sổ sách · waive + khoản phí",
+    "usage": "Chọn hành động đối chiếu số liệu hoặc miễn một khoản phải trả.",
+    "cue": "Bank statements gợi việc so khớp. Processing charge có thể được miễn."
+  },
+  "h2866": {
+    "pattern": "Submit a purchase requisition · award a contract to + nhà cung cấp",
+    "usage": "Phân biệt yêu cầu mua nội bộ với quyết định chọn đơn vị thực hiện.",
+    "cue": "Requisition còn chờ xử lý. Awarded to kèm tên công ty là kết quả lựa chọn."
+  },
+  "h2868": {
+    "pattern": "Reach the reorder point → replenish stock",
+    "usage": "Tách tín hiệu cần đặt thêm hàng khỏi thao tác bổ sung tồn kho.",
+    "cue": "Reorder point là ngưỡng. Replenished kèm ngày cho thấy đã thực hiện việc bổ sung."
+  },
+  "h2870": {
+    "pattern": "Redeem a voucher · honor a warranty",
+    "usage": "Khách đổi quyền lợi từ phiếu, doanh nghiệp thực hiện cam kết bảo hành.",
+    "cue": "At checkout thường gắn với phiếu ưu đãi. Defect và warranty gợi trách nhiệm sau bán."
+  },
+  "h2872": {
+    "pattern": "Complimentary + dịch vụ · be subject to availability",
+    "usage": "Xét độc lập chi phí và khả năng được đáp ứng.",
+    "cue": "Complimentary shuttle chỉ xe miễn phí. Subject to availability không bảo đảm có chỗ."
+  },
+  "h2874": {
+    "pattern": "Report an outage → restore + dịch vụ/phiên bản",
+    "usage": "Xác định bên báo gián đoạn và thao tác khôi phục của bộ phận hỗ trợ.",
+    "cue": "Outage báo ngừng hoạt động. Previous version chỉ rõ bản được phục hồi."
+  },
+  "h2876": {
+    "pattern": "Account for + tỷ trọng · vary across + nhóm",
+    "usage": "Dùng cấu trúc thứ nhất cho phần đóng góp, thứ hai cho khác biệt giữa các nhóm.",
+    "cue": "Majority of revenue báo tỷ trọng. Across regions cho biết phạm vi so sánh."
+  },
+  "h2879": {
+    "pattern": "Address + vấn đề · the address of + nơi",
+    "usage": "Dựa vào từ loại để chọn nghĩa giải quyết hay địa chỉ.",
+    "cue": "Sau will, address là động từ. Sau enter the, address là thông tin cần nhập."
+  },
+  "h2881": {
+    "pattern": "Observe + sự kiện / quy tắc",
+    "usage": "Chọn nghĩa quan sát khi đối tượng là sự kiện và tuân thủ khi đối tượng là quy định.",
+    "cue": "Demonstration có thể xem. Rules là điều cần chấp hành."
+  },
+  "h2883": {
+    "pattern": "Accept a bid · bid for + dự án",
+    "usage": "Dùng bid như danh từ cho giá hoặc hồ sơ chào thầu, như động từ cho hành động dự thầu.",
+    "cue": "The lowest đứng trước danh từ. Plan to cần động từ nguyên mẫu."
+  },
+  "h2885": {
+    "pattern": "At the station · station + người + at + vị trí",
+    "usage": "Phân biệt nhà ga với hành động bố trí người trực.",
+    "cue": "Sau the thường là danh từ. Sau will và trước two guides là động từ."
+  },
+  "h2887": {
+    "pattern": "A job opening · opening hours",
+    "usage": "Xét danh từ đi kèm để chọn nghĩa vị trí trống hoặc giờ mở cửa.",
+    "cue": "Advertise và applicants gợi tuyển dụng. Hours đi với lịch hoạt động."
+  },
+  "h2889": {
+    "pattern": "A fair + N · a careers fair",
+    "usage": "Chọn fair mang nghĩa hợp lý khi mô tả mức giá hoặc hội chợ khi gọi tên sự kiện.",
+    "cue": "Fair rate có rate làm trung tâm. Sau attend cần một sự kiện."
+  },
+  "h2891": {
+    "pattern": "Verify + thông tin · approve + yêu cầu",
+    "usage": "Phân biệt kiểm chứng tính chính xác với cấp phép thực hiện.",
+    "cue": "Staff list cần rà dữ liệu. Staffing request cần quyết định của người có thẩm quyền."
+  },
+  "h2893": {
+    "pattern": "Cancel + sự kiện · reschedule + sự kiện + for + mốc",
+    "usage": "Thông báo hủy một lần tổ chức hoặc sắp xếp lịch thay thế.",
+    "cue": "For Sunday chỉ mốc thay thế khi đi cùng rescheduled. Canceled tự nó chưa hẹn ngày mới."
+  },
+  "h2895": {
+    "pattern": "Resume + hoạt động · reinstate + chính sách/quyền",
+    "usage": "Dùng resume khi hoạt động tiếp tục và reinstate khi hiệu lực được khôi phục.",
+    "cue": "Weekend service là hoạt động. Policy có thể đã mất hiệu lực trước khi được phục hồi."
+  },
+  "h2897": {
+    "pattern": "Affordable for + người dùng · cost-effective over + thời gian",
+    "usage": "Tách khả năng chi trả hiện tại khỏi hiệu quả tương quan giữa chi phí và lợi ích.",
+    "cue": "Ngân sách người mua gợi affordable. So sánh chi phí dài hạn với kết quả gợi cost-effective."
+  },
+  "h2899": {
+    "pattern": "Chủ thể + hành động + mức chắc chắn + mốc thời gian",
+    "usage": "Giữ cả bốn thành phần khi chọn câu đồng nghĩa.",
+    "cue": "May renew mới nêu khả năng. Has renewed xác nhận đã gia hạn."
+  },
+  "h2901": {
+    "pattern": "No longer vacant ↔ no longer open · applications are open ↔ applications are being accepted",
+    "usage": "Đối chiếu tình trạng tuyển dụng của đúng vị trí.",
+    "cue": "Another role chuyển đối tượng. Một vị trí đã đóng không có nghĩa mọi vị trí đều đóng."
+  },
+  "h2903": {
+    "pattern": "Bring forward ↔ move earlier · put off ↔ postpone",
+    "usage": "So sánh lịch cũ và lịch mới để xác định hướng dịch chuyển.",
+    "cue": "Cùng nhắc Monday nhưng brought forward là sớm hơn, put off là muộn hơn."
+  },
+  "h2905": {
+    "pattern": "In stock ↔ available · delivered ↔ brought to the recipient",
+    "usage": "Xác định hàng có sẵn hay đã đến người nhận.",
+    "cue": "In stock chỉ tình trạng kho. Has been delivered cần sự kiện giao đã xảy ra."
+  },
+  "h2907": {
+    "pattern": "Waive a fee ↔ miễn thu · refund a fee ↔ trả lại tiền",
+    "usage": "Xác định khách đã nộp khoản phí nào trước khi chọn cách diễn đạt.",
+    "cue": "Waived bỏ nghĩa vụ đóng phí. Refunded hàm ý khoản tiền đã được thu."
+  },
+  "h2909": {
+    "pattern": "Valid through + ngày · available to + nhóm + only",
+    "usage": "Ghép hạn sử dụng và điều kiện về người được hưởng ưu đãi.",
+    "cue": "Through Saturday thường tính cả thứ Bảy. Subscribers only giới hạn đối tượng."
+  },
+  "h2911": {
+    "pattern": "Under review ↔ being examined · resolved ↔ settled",
+    "usage": "Chọn diễn đạt tương đương theo trạng thái xử lý yêu cầu.",
+    "cue": "Under review báo đang xem xét. Has been resolved cho biết vấn đề đã được giải quyết."
+  },
+  "h2913": {
+    "pattern": "Hold + đặt chỗ + until + giờ · begin at + giờ",
+    "usage": "Phân biệt hạn giữ chỗ với giờ bắt đầu hoạt động.",
+    "cue": "Until seven là cuối khoảng giữ chỗ. At seven có thể là lúc bắt đầu lên phương tiện."
+  },
+  "h2915": {
+    "pattern": "Attendance is optional · registration is required",
+    "usage": "Xác định chính xác hành động nào tùy chọn và hành động nào bắt buộc.",
+    "cue": "Optional đi với việc dự tiệc. Required đi với đăng ký phục vụ chuẩn bị suất ăn."
+  },
+  "h2917": {
+    "pattern": "Out of service ↔ unavailable · available after + giờ",
+    "usage": "Kiểm tra đúng thiết bị, vị trí và khung giờ khi đọc thông báo thay thế.",
+    "cue": "West và east chỉ hai thang khác nhau. After six giới hạn thời gian sử dụng."
+  },
+  "h2919": {
+    "pattern": "Approve + quy định → take effect on + ngày",
+    "usage": "Tách ngày thông qua khỏi ngày bắt đầu áp dụng.",
+    "cue": "Approved yesterday nêu quyết định. Takes effect on Monday nêu hiệu lực."
+  },
+  "h2921": {
+    "pattern": "Fall by + mức giảm · fall to + mức cuối",
+    "usage": "Xác định số liệu mô tả phần thay đổi hay kết quả sau thay đổi.",
+    "cue": "By 50% giảm một nửa so với gốc. To 50 cases còn lại 50 trường hợp."
+  },
+  "h2923": {
+    "pattern": "Disregard + bản cũ · send a revised + tài liệu + by + hạn",
+    "usage": "Nhận diện bản cần bỏ qua và thời điểm dự kiến phát hành bản mới.",
+    "cue": "Previous đối chiếu với revised. Will send chưa cho biết người nhận đã có bản mới."
+  },
+  "h2925": {
+    "pattern": "Could we + V? · We have + V3",
+    "usage": "Phân biệt lời thăm dò đổi lịch với lời xác nhận đã đổi.",
+    "cue": "Could we và dấu hỏi để ngỏ quyết định. Have moved cho biết việc dời đã hoàn tất."
+  },
+  "h2927": {
+    "pattern": "Only A can B → B đòi hỏi A · if C → xét thêm C",
+    "usage": "Đọc điều kiện cần và kiểm tra điều kiện bổ sung trước khi kết luận được phép.",
+    "cue": "Members only loại người ngoài. If available vẫn đòi hỏi phòng trống."
+  },
+  "h2929": {
+    "pattern": "Ngày thực hiện giao dịch ≤ hạn dùng ưu đãi",
+    "usage": "Ghép hạn của phiếu với ngày đặt hàng trong đúng tuần và đúng giao dịch.",
+    "cue": "Thursday sau Wednesday trong cùng tuần. Kiểm tra có thông báo gia hạn nào khác không."
+  },
+  "h2931": {
+    "pattern": "Successful + N · successive + N số nhiều",
+    "usage": "Kiểm tra nghĩa sau khi đã xác định cả hai đáp án đều là tính từ.",
+    "cue": "Despite the rain gợi kết quả vẫn đạt được. Two successive departures nhấn vào thứ tự."
+  },
+  "h2934": {
+    "pattern": "Touch base with + người · bring + người + up to speed",
+    "usage": "Đề nghị trao đổi ngắn hoặc giúp người khác nắm tình hình hiện tại.",
+    "cue": "Touch base hẹn liên hệ. Bring Sam up to speed gợi Sam đang thiếu thông tin."
+  },
+  "h2936": {
+    "pattern": "Keep + người + in the loop · be on the same page about + việc",
+    "usage": "Phân biệt tiếp tục cập nhật cho ai với bảo đảm mọi người hiểu thống nhất.",
+    "cue": "During the move gợi quá trình cập nhật. Make sure … about gợi kiểm tra sự thống nhất."
+  },
+  "h2938": {
+    "pattern": "Put + việc + on the back burner · be on track",
+    "usage": "Nêu công việc bị giảm ưu tiên hoặc đang đi đúng kế hoạch.",
+    "cue": "Back burner chưa hàm ý hủy. On track chưa hàm ý hoàn thành."
+  },
+  "h2940": {
+    "pattern": "Break even ↔ thu bằng chi · be in the black ↔ có lãi",
+    "usage": "Xác định trạng thái tài chính rồi đối chiếu với kỳ báo cáo.",
+    "cue": "Expects nêu dự báo. Was kèm last quarter là kết quả đã qua."
+  },
+  "h2942": {
+    "pattern": "Take a rain check on + lời mời · suggest + thời điểm thay thế",
+    "usage": "Dùng rain check để xin hẹn dịp khác một cách lịch sự.",
+    "cue": "Rain check chưa chốt ngày. Next Thursday instead đưa ra một ngày thay thế cụ thể."
+  },
+  "h2944": {
+    "pattern": "Tiền tố + gốc từ → nghĩa dự kiến → kiểm tra với tân ngữ",
+    "usage": "Dùng cấu tạo từ để đoán nghĩa ban đầu rồi đối chiếu trong cụm.",
+    "cue": "Reopen là mở lại. Recover funds thường là thu hồi tiền, không tách thành re + cover một cách máy móc."
+  },
+  "h2946": {
+    "pattern": "Un- + Adj · un- + V",
+    "usage": "Với tính từ, un- thường phủ định. Với động từ, nó có thể đảo ngược một thao tác.",
+    "cue": "Unavailable chỉ trạng thái không sẵn có. Unpack là lấy đồ ra khỏi bao gói."
+  },
+  "h2948": {
+    "pattern": "Gốc port + thành phần đi kèm → nghĩa liên quan vận chuyển",
+    "usage": "Dùng gốc từ để khoanh trường nghĩa và xác nhận loại từ trong câu.",
+    "cue": "Portable sau be chỉ đặc tính dễ mang. Import sau will là hành động nhập hàng."
+  },
+  "h2950": {
+    "pattern": "S + request + O · request + N",
+    "usage": "Phân biệt động từ yêu cầu với danh từ bổ nghĩa trong một cụm ghép.",
+    "cue": "We request có chủ ngữ và động từ. Trong request form, từ chính là form."
+  },
+  "h2952": {
+    "pattern": "With reference to + vấn đề · subject to + điều kiện",
+    "usage": "Xác định phần mở đầu nhắc lại chủ đề và phần giới hạn hiệu lực của tài liệu.",
+    "cue": "Your inquiry gợi thư phản hồi. Management approval cho thấy cần thêm bước phê duyệt."
+  },
+  "h2954": {
+    "pattern": "Acknowledge receipt of + thư · respond to + yêu cầu + by + hạn",
+    "usage": "Tách xác nhận đã nhận thư khỏi phản hồi về nội dung.",
+    "cue": "Receipt chỉ khâu tiếp nhận. Will respond by Friday hứa trả lời chậm nhất vào thứ Sáu."
+  },
+  "h2956": {
+    "pattern": "Subject to + điều kiện · require + thủ tục",
+    "usage": "Đọc giới hạn áp dụng và yêu cầu riêng cho trường hợp ngoại lệ.",
+    "cue": "Availability nói về chỗ trống. Written authorization cần văn bản cho phép."
+  },
+  "h2958": {
+    "pattern": "Account for + tỷ lệ / sự việc cần giải thích",
+    "usage": "Chọn nghĩa chiếm tỷ lệ hoặc giải thích nguyên nhân tùy đối tượng phía sau.",
+    "cue": "Half of sales là tỷ trọng. The complaints là kết quả cần giải thích."
+  },
+  "h2960": {
+    "pattern": "ETA = thời điểm đến dự kiến · ETD = thời điểm khởi hành dự kiến",
+    "usage": "Đọc đúng cột giờ cho cùng chuyến và địa điểm.",
+    "cue": "A gợi arrival, D gợi departure. Cả hai đều là thời gian ước tính."
+  },
+  "h2962": {
+    "pattern": "Request quotations → obtain approval → place an order",
+    "usage": "Xác định giao dịch đang ở khâu hỏi giá, xin duyệt hay mua.",
+    "cue": "Requested three quotations vẫn là khảo giá. Placed an order cho biết đã đặt mua."
+  },
+  "h2964": {
+    "pattern": "Check references → notify successful candidates",
+    "usage": "Phân biệt thẩm tra ứng viên với thông báo kết quả cho người được chọn.",
+    "cue": "References trong tuyển dụng liên quan người hoặc thông tin tham chiếu. Successful thu hẹp nhóm nhận tin."
+  },
+  "h2966": {
+    "pattern": "Respond to an RFQ → award a contract to + bên trúng",
+    "usage": "Theo dõi số công ty chào giá và công ty thực tế nhận hợp đồng.",
+    "cue": "Responded chỉ tham gia. Awarded to đi ngay trước tên bên được chọn."
+  },
+  "h2968": {
+    "pattern": "Issue a credit note → settle the remaining balance",
+    "usage": "Xác định khoản giảm trừ trước khi tính số tiền phải thanh toán tiếp.",
+    "cue": "Credit note điều chỉnh số tiền ghi nợ. Remaining balance là phần còn lại."
+  },
+  "h2970": {
+    "pattern": "Consignment number → lô hàng · purchase order number → đơn mua",
+    "usage": "Chọn mã tra cứu phù hợp với chứng từ hoặc trạng thái cần tìm.",
+    "cue": "Track the crate cần mã vận chuyển. Find the invoice có thể yêu cầu mã đơn đặt hàng."
+  },
+  "h2972": {
+    "pattern": "Service + thiết bị + before failure · replace + bộ phận + after a breakdown",
+    "usage": "Tách bảo trì phòng ngừa và sửa chữa sau sự cố.",
+    "cue": "Before it failed gợi can thiệp sớm. After the breakdown cho biết sự cố đã xảy ra."
+  },
+  "h2974": {
+    "pattern": "Target + nhóm khách · redeem + phiếu ưu đãi",
+    "usage": "Phân biệt nhóm quảng cáo hướng tới với khách đã sử dụng ưu đãi.",
+    "cue": "Targets chỉ đối tượng dự kiến. Was redeemed by kèm số người là kết quả thực tế."
+  },
+  "h2976": {
+    "pattern": "Depart from + điểm đón · registration closes at + giờ",
+    "usage": "Chọn thông tin theo nhu cầu tìm nơi lên xe hoặc hạn đăng ký.",
+    "cue": "Bay Five là vị trí. At noon kèm closes là mốc kết thúc."
+  },
+  "h2978": {
+    "pattern": "Grant + quyền · reset + thông tin đăng nhập",
+    "usage": "Phân biệt cấp chức năng trong hệ thống với thay thông tin xác thực.",
+    "cue": "Reporting privileges quyết định việc được phép làm. Login credentials dùng để đăng nhập."
+  },
+  "h2980": {
+    "pattern": "Estimate + chi phí trước sự kiện · reconcile + số liệu sau sự kiện",
+    "usage": "Chọn động từ theo việc dự tính hay kiểm tra khớp số thực tế.",
+    "cue": "Before the visit gợi dự toán. After the visit kèm chứng từ gợi đối chiếu."
+  },
+  "h2982": {
+    "pattern": "Reinstate + tài khoản/quyền · resume + hoạt động",
+    "usage": "Xác định thứ được phục hồi là hiệu lực của một đối tượng hay quá trình đang tạm dừng.",
+    "cue": "Account thường đi với reinstate. Normal operations thường đi với resume."
+  },
+  "h2984": {
+    "pattern": "Annual revenue · proceeds from + sự kiện bán",
+    "usage": "Phân biệt doanh thu của một kỳ với số tiền thu từ giao dịch cụ thể.",
+    "cue": "Annual báo kỳ báo cáo. Auction và went to charity chỉ nguồn và nơi nhận tiền."
+  },
+  "h2986": {
+    "pattern": "Offer a screening + ngữ cảnh địa điểm",
+    "usage": "Giải nghĩa screening bằng dịch vụ của đơn vị tổ chức.",
+    "cue": "Clinic gợi sàng lọc sức khỏe. Theater và private gợi buổi chiếu riêng."
+  },
+  "h2988": {
+    "pattern": "Matinee + starts at + giờ · evening performance + starts at + giờ",
+    "usage": "Ghép suất diễn với buổi trong ngày trước khi so giờ trên vé.",
+    "cue": "Matinee gợi suất ban ngày, thường vào buổi chiều. Evening cho biết suất tối."
+  },
+  "h2990": {
+    "pattern": "Curator + arrange a display · artist + create an installation",
+    "usage": "Phân biệt công việc tổ chức trưng bày với sáng tác tác phẩm nghệ thuật.",
+    "cue": "Curator chỉ người phụ trách trưng bày. Installation trong triển lãm có thể là tác phẩm sắp đặt."
+  },
+  "h2992": {
+    "pattern": "Revise a manuscript → release an edition",
+    "usage": "Theo dõi tài liệu đang biên tập hay ấn bản đã phát hành.",
+    "cue": "Requested a revised manuscript vẫn chờ bản thảo. Released the first edition cho biết đã xuất bản."
+  },
+  "h2994": {
+    "pattern": "Recreation center + opens at + giờ · library + offers + dịch vụ",
+    "usage": "Đọc đúng cơ sở cung cấp hoạt động và cách sử dụng dịch vụ.",
+    "cue": "Opens at cho biết giờ mở cửa. Digital lending chỉ hình thức cho mượn tài liệu điện tử."
+  },
+  "h2996": {
+    "pattern": "Outpatient appointment · overnight stay",
+    "usage": "Đọc thuật ngữ về hình thức cuộc hẹn và thời gian lưu lại cơ sở y tế.",
+    "cue": "Outpatient chỉ ngoại trú. Overnight cho biết có ở qua đêm, chưa đủ để kết luận chi phí."
+  },
+  "h2998": {
+    "pattern": "Coverage limit · fixed copayment per visit",
+    "usage": "Tách giới hạn chi trả của gói bảo hiểm khỏi khoản đồng trả mỗi lần sử dụng dịch vụ.",
+    "cue": "Limit chỉ mức trần. Fixed copayment nêu số tiền cố định gắn với lượt khám."
+  }
+}

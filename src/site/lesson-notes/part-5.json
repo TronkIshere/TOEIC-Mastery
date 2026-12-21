@@ -1,0 +1,47 @@
+{
+  "h3242": {
+    "pattern": "Câu hỏi cần kiểm chứng → loại nguồn → mục liên quan",
+    "usage": "Tra tài liệu thể thức cho cấu trúc bài thi và từ điển cho cách dùng từ.",
+    "cue": "Format, duration gợi sổ tay kỳ thi. Ví dụ với động từ cần mục từ và ngữ cảnh."
+  },
+  "h3250": {
+    "pattern": "Mẫu ngữ pháp → sách tra cứu · từ kết hợp → từ điển cụm từ",
+    "usage": "Chọn nguồn theo việc cần kiểm tra cấu trúc sau động từ hay đối tác từ vựng thường gặp.",
+    "cue": "Verb pattern hỏi dạng theo sau. Common word partners hỏi kết hợp tự nhiên."
+  },
+  "h3262": {
+    "pattern": "Thể thức bài → tài liệu kỳ thi · hiện tượng âm → tài liệu ngữ âm",
+    "usage": "Đối chiếu từng nhận định với nguồn có đúng chuyên môn.",
+    "cue": "Seven parts mô tả bố cục. Connected speech giải thích âm trong chuỗi lời nói."
+  },
+  "h3269": {
+    "pattern": "Mục lục sách → phạm vi sách · câu mẫu → dạng nhiệm vụ",
+    "usage": "Dùng giới thiệu của nhà xuất bản để xem nội dung sách và câu mẫu để xem cách ra yêu cầu.",
+    "cue": "Topics covered chỉ chủ đề được dạy. Sample task minh họa dạng bài, không xác định tần suất xuất hiện."
+  },
+  "h3277": {
+    "pattern": "Cấu trúc và nghĩa → mục ngữ pháp · cách đọc → âm mẫu",
+    "usage": "Tách việc giải thích suy luận quá khứ khỏi kiểm tra cách phát âm.",
+    "cue": "Past deduction cần ví dụ về modal + have + V3. UK và US đánh dấu biến thể phát âm."
+  },
+  "h3285": {
+    "pattern": "Hậu tố → tài liệu cấu tạo từ · cách tính điểm → hướng dẫn điểm thi",
+    "usage": "Kiểm tra riêng quy tắc hình thành từ và ý nghĩa của điểm báo cáo.",
+    "cue": "Suffix là thuật ngữ hình thái học. Scaled scores là điểm đã quy đổi."
+  },
+  "h3292": {
+    "pattern": "Mô tả năng lực → kỹ năng · sách ngữ pháp → cấu trúc",
+    "usage": "Dùng mô tả năng lực để chọn kỹ năng rèn luyện và sách tra cứu để kiểm tra mẫu câu.",
+    "cue": "Implied meaning nêu yêu cầu suy luận. Clause patterns nêu cách tổ chức mệnh đề."
+  },
+  "h3301": {
+    "pattern": "Nhận định → nguồn độc lập cùng lĩnh vực → giới hạn áp dụng",
+    "usage": "So sánh bản ghi phát âm hoặc định nghĩa thuật ngữ với một nguồn tương ứng trước khi khái quát.",
+    "cue": "Một bản ghi chỉ minh họa một cách đọc. Glossary giải thích copayment, còn số tiền cụ thể tùy văn bản."
+  },
+  "h3307": {
+    "pattern": "Đổi tiêu đề/cấp mục → cập nhật toàn bộ · chỉ đổi trang → cập nhật số trang",
+    "usage": "Chọn chế độ cập nhật mục lục sau khi chỉnh tài liệu Word.",
+    "cue": "Headings have changed yêu cầu làm mới cả tên mục. Only page numbers have changed cho phép chỉ cập nhật số trang."
+  }
+}

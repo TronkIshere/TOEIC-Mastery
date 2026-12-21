@@ -1,0 +1,277 @@
+{
+  "h3002": {
+    "pattern": "Chủ thể → hành động hoặc trạng thái → vị trí",
+    "usage": "Chọn câu mô tả điều quan sát được trong ảnh.",
+    "cue": "Is stacking cần thấy động tác xếp. Are stacked chỉ cần thấy khay ở trạng thái đã xếp."
+  },
+  "h3006": {
+    "pattern": "Từ hỏi → thông tin cần tìm → phản hồi phù hợp",
+    "usage": "Chấp nhận câu đáp gián tiếp nếu nó giúp người hỏi giải quyết yêu cầu.",
+    "cue": "Who cần người có thể giúp. Try asking the supervisor chỉ đúng đầu mối dù không trả lời bằng tên riêng."
+  },
+  "h3010": {
+    "pattern": "Người nói → vấn đề → đề xuất → người nhận việc",
+    "usage": "Theo dõi từng lượt trong hội thoại để xác định hành động tiếp theo.",
+    "cue": "I can ask là đề nghị. I’ll bring kèm thời điểm thể hiện người nói nhận việc."
+  },
+  "h3014": {
+    "pattern": "Thông báo → lý do → yêu cầu → thời điểm áp dụng",
+    "usage": "Tách nội dung thay đổi khỏi chỉ dẫn dành cho người nghe.",
+    "cue": "Because of mở lý do. Please use nêu hành động. From noon cho biết lúc bắt đầu."
+  },
+  "h3018": {
+    "pattern": "Hai phía chỗ trống → chức năng → dạng từ → nghĩa",
+    "usage": "Xác định phần thiếu trong câu trước khi chọn đáp án cùng họ.",
+    "cue": "Sau readily cần từ được bổ nghĩa như accessible. Sau improves cần tân ngữ như accessibility."
+  },
+  "h3022": {
+    "pattern": "Tách cụm → tìm V chính → xác định chỗ trống → đối chiếu đáp án → đọc lại",
+    "usage": "Áp dụng năm bước để tránh chọn từ chỉ vì có đuôi quen thuộc.",
+    "cue": "Arrived intact nêu tình trạng của hàng. Examined carefully mô tả cách kiểm tra."
+  },
+  "h3070": {
+    "pattern": "Câu trước → quan hệ ý → câu sau",
+    "usage": "Chọn từ nối hoặc câu chèn theo mạch của cả đoạn.",
+    "cue": "Therefore dẫn kết quả do đường ngập. Nevertheless dẫn việc cửa hàng vẫn mở dù có trở ngại."
+  },
+  "h3074": {
+    "pattern": "Điều kiện trong văn bản → dữ kiện đối chiếu → kết luận",
+    "usage": "Ghép thông báo với chứng từ để kiểm tra một đơn hàng có đạt điều kiện không.",
+    "cue": "Before ten đặt ngưỡng. 9:42 thỏa ngưỡng nếu cùng ngày, cùng đơn và cùng hệ giờ."
+  },
+  "h3078": {
+    "pattern": "Cụm nghe được → ý chính → giới hạn về thời gian",
+    "usage": "Đối chiếu nghĩa giữa lời nói và đáp án, giữ cả thông tin về thời hạn.",
+    "cue": "Discontinued báo dịch vụ đã ngừng. Temporarily unavailable chỉ gián đoạn tạm thời."
+  },
+  "h3110": {
+    "pattern": "Âm nghe được → chuỗi trợ động từ → mốc hành động",
+    "usage": "Khôi phục âm yếu bằng cách xét dạng động từ và ngữ cảnh.",
+    "cue": "Could have called có have thường đọc yếu và V3. Could call now nói về khả năng hiện tại."
+  },
+  "h3112": {
+    "pattern": "Nghe âm cuối → kiểm tra số của S → đối chiếu V",
+    "usage": "Dùng hòa hợp chủ vị để xác minh một âm cuối khó nghe.",
+    "cue": "The clerk checks có âm /s/ ở động từ. The clerks check có âm số nhiều ở danh từ."
+  },
+  "h3114": {
+    "pattern": "Số + đơn vị → xác nhận bằng bối cảnh",
+    "usage": "Ghi số cùng người, tiền, giờ hoặc địa chỉ để tránh chọn số chỉ vì nghe gần giống.",
+    "cue": "Fourteen có âm /n/ cuối, forty không có. Đối chiếu cả trọng âm lẫn âm cuối."
+  },
+  "h3116": {
+    "pattern": "Cách gọi địa phương → vật hoặc hành động tương ứng",
+    "usage": "Nhận biết cùng một đối tượng qua biến thể từ vựng và cách phát âm.",
+    "cue": "Elevator và lift đều có thể chỉ thang máy khi đi với floor hoặc reception."
+  },
+  "h3119": {
+    "pattern": "Nghe trọn → ghi lại → so lời thoại → nghe nhại → nghe lại không nhìn chữ",
+    "usage": "Khoanh đúng phần nghe sai rồi thử lại sau khi bỏ văn bản hỗ trợ.",
+    "cue": "Fifteen và fifty khác âm cuối. Ghi lại cả past six để kiểm tra ý nghĩa thời gian."
+  },
+  "h3122": {
+    "pattern": "Be being + V3 · have/has been + V3 · be + cụm nơi chốn",
+    "usage": "Xác định ảnh thể hiện quá trình bị tác động, kết quả hay vị trí.",
+    "cue": "Being moved cần dấu hiệu đang di chuyển. Against the wall chỉ nơi đặt, không chứng minh ai vừa đặt."
+  },
+  "h3125": {
+    "pattern": "Câu hỏi → nhu cầu thực → câu đáp hoặc người hỗ trợ",
+    "usage": "Chọn câu trả lời cung cấp đúng thông tin hay hướng tìm thông tin ấy.",
+    "cue": "Behind the desk trả lời trực tiếp về vị trí. Can show you where chỉ cách tìm."
+  },
+  "h3127": {
+    "pattern": "Ai → trở ngại gì → thay đổi nào → làm tiếp gì",
+    "usage": "Đọc trước câu hỏi, chia dòng ghi chú theo người, địa điểm và hành động cần nghe.",
+    "cue": "Won’t be ready phủ định kế hoạch cũ. Will move nêu phương án mới."
+  },
+  "h3129": {
+    "pattern": "Đề nghị ban đầu → trở ngại → phương án thay thế",
+    "usage": "Suy ra ý định qua lời đáp tiếp theo thay vì dịch riêng một câu.",
+    "cue": "Could be difficult báo khó đáp ứng. By two instead đưa ra hạn thay thế."
+  },
+  "h3145": {
+    "pattern": "Người nói → tiêu chí chọn → hàng/cột trên hình",
+    "usage": "Theo dõi ai chốt lựa chọn rồi dùng tiêu chí đó để tra bảng.",
+    "cue": "Earlier và later chọn chuyến trước khi tra số sân ga. Tránh chọn chỉ vì nghe thấy một con số."
+  },
+  "h3148": {
+    "pattern": "Loại tài liệu → người đọc → hành động hoặc dữ kiện cần tìm",
+    "usage": "Phân biệt văn bản yêu cầu hành động và chứng từ ghi nhận sự kiện.",
+    "cue": "Please reply by Monday gợi thư yêu cầu xác nhận. Receipt và số kiện gợi chứng từ giao hàng."
+  },
+  "h3150": {
+    "pattern": "Đọc tiêu đề → quét mã → đọc kỹ dòng chứa mã",
+    "usage": "Khoanh chủ đề, tìm đúng bản ghi rồi kiểm tra chi tiết mới nhất.",
+    "cue": "North Gate xác định chuyến tham quan. NG-26 là mã khóa. Now starts báo giờ đã đổi."
+  },
+  "h3152": {
+    "pattern": "Dạng câu hỏi → vùng chứng cứ → phạm vi trả lời",
+    "usage": "Dùng toàn thông báo cho câu hỏi mục đích, dùng dòng cụ thể cho câu hỏi chi tiết.",
+    "cue": "Purpose hỏi vì sao viết. Which lot và through Wednesday lần lượt hỏi vị trí và thời hạn."
+  },
+  "h3154": {
+    "pattern": "S + address + vấn đề · update + địa chỉ",
+    "usage": "Dùng vị trí ngữ pháp để xác định nghĩa của từ trong văn bản dịch vụ.",
+    "cue": "Addressed the complaint là xử lý phản ánh. Return address nằm trong cụm danh từ chỉ địa chỉ."
+  },
+  "h3156": {
+    "pattern": "Ý được giới thiệu → từ quy chiếu → hệ quả",
+    "usage": "Thử chèn câu sao cho đại từ và từ nối có đối tượng ở câu trước và dẫn hợp lý sang câu sau.",
+    "cue": "This change đòi hỏi một thay đổi đã được giới thiệu trước đó, như chính sách thẻ mới."
+  },
+  "h3175": {
+    "pattern": "Thời gian ưu đãi ∩ thời gian đủ điều kiện",
+    "usage": "Đặt hai khoảng trên cùng dòng thời gian để tìm ngày thỏa cả hai.",
+    "cue": "Through June 30 có tính ngày 30. Begins on July 1 bắt đầu sau khi ưu đãi đã hết."
+  },
+  "h3177": {
+    "pattern": "Câu sai → đoạn bằng chứng → nguyên nhân → bài kiểm tra lại",
+    "usage": "Tách lỗi nghe thiếu dữ kiện khỏi lỗi gán đúng dữ kiện cho sai đối tượng.",
+    "cue": "Bỏ lỡ ngày cuối cần luyện nghe sửa thông tin. Ghép sai đơn cần luyện theo dõi mã."
+  },
+  "h3181": {
+    "pattern": "Âm giống nhau → từ đi kèm → hành động hợp cảnh",
+    "usage": "Dùng đối tượng và giới từ để phân biệt từ đồng âm.",
+    "cue": "Waive the charge là miễn phí. Wave to the driver là vẫy tay với tài xế."
+  },
+  "h3183": {
+    "pattern": "Need + advice · advise + người + to V",
+    "usage": "Phối hợp nghe âm cuối và xét chức năng danh từ hoặc động từ.",
+    "cue": "Advice kết thúc bằng /s/. Advise kết thúc bằng /z/ và có thể đứng trước you to …"
+  },
+  "h3185": {
+    "pattern": "Fill + vật chứa + with + vật liệu · feel + bề mặt",
+    "usage": "Phân biệt nguyên âm gần nhau bằng hành động trong ngữ cảnh.",
+    "cue": "Fill có /ɪ/ và đi với box, with. Feel có /iː/ và có thể yêu cầu chạm vào mép vật."
+  },
+  "h3187": {
+    "pattern": "Seat + người · a sheet of + vật liệu",
+    "usage": "Phân biệt âm đầu và xem từ cần nghe chỉ hành động hay một vật.",
+    "cue": "Seat bắt đầu bằng /s/. Sheet bắt đầu bằng /ʃ/. Each guest và each sheet cho biết đối tượng khác nhau."
+  },
+  "h3189": {
+    "pattern": "Wait for/near + N · weight limit",
+    "usage": "Khi hai từ đồng âm, xác định vị trí động từ hoặc danh từ trong cụm.",
+    "cue": "Please wait là lời yêu cầu chờ. Weight trước limit chỉ giới hạn cân nặng."
+  },
+  "h3191": {
+    "pattern": "The + refund · will + refund + O",
+    "usage": "Dùng trọng âm để hỗ trợ phân biệt danh từ và động từ, sau đó kiểm tra cấu trúc.",
+    "cue": "Refund thường nhấn âm đầu khi là danh từ, âm sau khi là động từ. The và will là căn cứ bổ sung."
+  },
+  "h3193": {
+    "pattern": "S + V2 · S + have/has + V3",
+    "usage": "Nghe cụm trợ động từ và thời gian để phân biệt hai dạng có động từ chính đọc giống nhau.",
+    "cue": "Checked không tự phân biệt hai thì. Yesterday báo quá khứ, have trước checked báo hoàn thành."
+  },
+  "h3195": {
+    "pattern": "Đáp án → mức độ khẳng định → đối chiếu bằng chứng",
+    "usage": "Giữ nguyên sắc thái về khả năng, yêu cầu và sự việc thật khi loại phương án nhiễu.",
+    "cue": "Might arrive nêu khả năng. Must arrive có thể nêu hạn bắt buộc. Cả hai chưa xác nhận đã đến."
+  },
+  "h3197": {
+    "pattern": "Reach for + vật · lean against + bề mặt",
+    "usage": "Xác nhận đúng chủ thể thực hiện động tác và vật đang ở vị trí được nêu.",
+    "cue": "Người với tay về phía thang chưa chắc đang cầm thang. Thang tựa tủ là quan hệ vị trí."
+  },
+  "h3200": {
+    "pattern": "Câu hỏi → tiền đề ẩn → phản hồi xác nhận hoặc sửa tiền đề",
+    "usage": "Chấp nhận lời đáp đính chính khi câu hỏi giả định một sự kiện không tồn tại.",
+    "cue": "Second delivery giả định có hai chuyến. Only one bác bỏ giả định nên không cần nêu giờ."
+  },
+  "h3202": {
+    "pattern": "Kế hoạch cũ → sự cố → địa điểm mới → người thông báo",
+    "usage": "Đọc hình hoặc sơ đồ theo lựa chọn cuối cùng của nhóm.",
+    "cue": "Closed loại cổng ban đầu. So I’ll tell everyone to use … báo người truyền đạt và lối thay thế."
+  },
+  "h3204": {
+    "pattern": "Make + O + Adj · V + O + Adv",
+    "usage": "Phân biệt trạng thái mới của tân ngữ với cách chủ ngữ thực hiện công việc.",
+    "cue": "The process is efficient diễn đạt được kết quả của made. Efficiently bổ nghĩa cho processed."
+  },
+  "h3206": {
+    "pattern": "Two + N số nhiều → one … the other …",
+    "usage": "Đặt câu giới thiệu số lượng trước các câu nói riêng về từng đối tượng.",
+    "cue": "One và the other cần một cặp đã xác định. Đối chiếu ngày giao của từng chiếc máy."
+  },
+  "h3208": {
+    "pattern": "Ngày đặt < hạn ghi sau before",
+    "usage": "Kiểm tra chặt ranh giới ngày khi ghép điều khoản với biên nhận.",
+    "cue": "Before June 10 loại chính ngày 10. Phân biệt với on or before June 10."
+  },
+  "h3210": {
+    "pattern": "Dự đoán → đính chính → quyết định mới",
+    "usage": "Theo dõi từ chuyển ý để cập nhật dữ kiện trước khi chọn câu đáp.",
+    "cue": "As it turns out báo sự thật vừa phát hiện. In that case mở quyết định dựa trên thông tin mới."
+  },
+  "h3212": {
+    "pattern": "For one thing, lý do thứ nhất · on the other hand, mặt đối lập",
+    "usage": "Xác định người viết đang bổ sung lý do hay cân nhắc đánh đổi.",
+    "cue": "Cheaper là lợi thế về giá, farther lại là bất lợi về khoảng cách."
+  },
+  "h3214": {
+    "pattern": "Would you mind + V-ing? → Not at all + hành động",
+    "usage": "Hiểu câu hỏi về việc có phiền không như lời nhờ lịch sự.",
+    "cue": "Not at all trong ngữ cảnh này là không phiền. I’ll open it now xác nhận đồng ý giúp."
+  },
+  "h3216": {
+    "pattern": "Đối tượng đủ điều kiện + hành động được phép + thời điểm",
+    "usage": "Tách quyền xin phê duyệt khỏi quyền sử dụng sau khi được duyệt.",
+    "cue": "Only approved members thu hẹp nhóm. May request mới cho phép nộp yêu cầu."
+  },
+  "h3218": {
+    "pattern": "Be likely to V · confirm + N/that …",
+    "usage": "Phân biệt dự báo có khả năng cao, xác nhận của người liên quan và kết quả thực tế.",
+    "cue": "Likely còn bất định. Confirmed a late arrival xác nhận thông tin đến muộn, chưa chứng minh đã tới."
+  },
+  "h3220": {
+    "pattern": "Only + S + V + O · S + V + only + O",
+    "usage": "Đặt giới hạn lên đúng người hoặc vật trong thông báo.",
+    "cue": "Only managers giới hạn người đặt. Only the van giới hạn loại xe họ được đặt."
+  },
+  "h3222": {
+    "pattern": "By + ngày bao gồm ngày đó · before + ngày loại ngày đó",
+    "usage": "Xác định hạn nộp và kiểm tra thêm giờ cụ thể nếu văn bản quy định.",
+    "cue": "Nộp vào thứ Hai có thể đúng hạn by Monday nhưng trễ so với before Monday."
+  },
+  "h3224": {
+    "pattern": "Possible cause → giả thuyết · confirmed cause → nguyên nhân có xác nhận",
+    "usage": "Chọn kết luận có mức chắc chắn tương ứng với phát biểu gốc.",
+    "cue": "Pointed to … as a possible cause chỉ nêu khả năng. Confirmed that có căn cứ mạnh hơn."
+  },
+  "h3226": {
+    "pattern": "Have/Has been + V3 · am/is/are being + V3",
+    "usage": "Khi tổng ôn, xác định thể bị động trước rồi kiểm tra hành động đã xong hay đang diễn ra.",
+    "cue": "Been shipped cùng already gợi đã gửi. Being packed cùng now gợi đang đóng gói."
+  },
+  "h3230": {
+    "pattern": "Quy tắc chung + bằng chứng cụ thể → kết luận có giới hạn",
+    "usage": "Ghép ngày trên bản ghi với điều kiện ưu đãi rồi chỉ kết luận phần đã chứng minh.",
+    "cue": "May 10 trước May 12 nên đạt điều kiện ngày. Tìm thêm giới hạn khác nếu có."
+  },
+  "h3232": {
+    "pattern": "A only if B → A đòi hỏi B",
+    "usage": "Phân biệt điều kiện bắt buộc với điều kiện tự nó đủ để hưởng quyền lợi.",
+    "cue": "Only with a receipt yêu cầu hóa đơn. Có hóa đơn vẫn có thể phải đáp ứng thêm hạn đổi trả."
+  },
+  "h3234": {
+    "pattern": "This → sự việc vừa nêu · the latter → phương án thứ hai",
+    "usage": "Thay từ quy chiếu bằng cụm đầy đủ rồi đọc lại để kiểm tra liên kết.",
+    "cue": "This surprised the team có thể chỉ cả việc đổi lịch. The latter trong reschedule or cancel chỉ cancel."
+  },
+  "h3236": {
+    "pattern": "Nhận định ban đầu → tín hiệu sửa → thông tin chốt",
+    "usage": "Cập nhật câu trả lời theo dữ kiện sau lời đính chính của người nói.",
+    "cue": "I thought báo suy nghĩ trước đó. Actually có thể thay con số two vans bằng one van."
+  },
+  "h3238": {
+    "pattern": "Should have + V3 · should + V",
+    "usage": "Nghe xem người nói đang đánh giá chuyện đã qua hay khuyên làm việc sắp tới.",
+    "cue": "Have có thể đọc rất nhẹ sau should. Checked và check giúp xác định dạng theo sau."
+  },
+  "h3240": {
+    "pattern": "I’ll + V + if + hiện tại đơn",
+    "usage": "Phân biệt cam kết có điều kiện với việc chắc chắn đã thực hiện.",
+    "cue": "If finance approves đặt điều kiện. Hasn’t approved yet cho thấy chưa đủ căn cứ kết luận đã gửi."
+  }
+}

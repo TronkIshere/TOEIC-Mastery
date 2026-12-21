@@ -13,10 +13,11 @@ import type { LessonState } from './storage';
 import { card, Confirm, DataTable, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary, TextLink, useResource } from './common/ui';
 import { formNames, tenseFormula } from './tense-patterns';
 import { TenseFormulas } from './tense-formulas';
-import { focusLessonSection, StudyContents, StudyExamples } from './lesson-guide';
+import { LessonBriefCard, type LessonBrief } from './lesson-brief';
+import { focusLessonSection, StudyContents, StudyReview } from './lesson-guide';
 import { StructureStudy } from './structure-study';
 
-type Props = { catalog: Catalog; nodes: Node[] };
+type Props = { catalog: Catalog; nodes: Node[]; brief?: LessonBrief };
 const tenseLabels = ['Đơn', 'Tiếp diễn', 'Hoàn thành', 'Hoàn thành tiếp diễn'];
 const times = ['Hiện tại', 'Quá khứ', 'Tương lai'];
 const timeMarkers = ['mỗi ngày', 'ngay lúc này', 'đến hiện tại', 'suốt khoảng vừa qua',
@@ -218,7 +219,7 @@ function CurriculumTree({ nodes, current, query, progress, groups }: LearningSta
   </nav>;
 }
 
-function Lesson({ catalog, nodes, node, progress, groups: lessonGroups }: Props & LearningState & { node: Node }) {
+function Lesson({ catalog, nodes, node, brief, progress, groups: lessonGroups }: Props & LearningState & { node: Node }) {
   const blocks = useResource(`${catalog.version}:${node.id}`, () =>
     node.hasLesson ? loadLesson(catalog.version, node) : Promise.resolve(undefined));
   const [query, setQuery] = useState('');
@@ -296,7 +297,7 @@ function Lesson({ catalog, nodes, node, progress, groups: lessonGroups }: Props 
     {(node.code === '3' || tenses.some(n => n.id === node.id)) && <TenseTimeline tenses={tenses} selected={node.id} />}
     {node.hasLesson && <div className={guide ? 'grid min-w-0 items-start gap-4 2xl:grid-cols-[minmax(0,1fr)_13rem]' : undefined}>
       {guide && <div className="2xl:col-start-2 2xl:row-start-1 2xl:self-stretch">
-        <StudyContents guide={guide} node={node} nodes={nodes} onSource={() => {
+        <StudyContents brief={brief} guide={guide} node={node} nodes={nodes} onSource={() => {
           setQuery('');
           requestAnimationFrame(() => focusLessonSection(guide.sourceBlockId));
         }} />
@@ -307,6 +308,7 @@ function Lesson({ catalog, nodes, node, progress, groups: lessonGroups }: Props 
           <p className="max-w-prose">{guide.goal}</p>
         </section>}
         {tense && <TenseFormulas tense={tense} />}
+        {brief && <LessonBriefCard brief={brief} />}
         {(!guide || blocks.value?.source.length) && <section id="lesson-theory" tabIndex={-1}
           className={`${card} scroll-mt-24 space-y-4 p-5 sm:p-6`} aria-label="Nội dung lý thuyết">
       {blocks.error ? <ErrorNotice error={blocks.error} retry={blocks.retry} /> : !blocks.value
@@ -315,7 +317,7 @@ function Lesson({ catalog, nodes, node, progress, groups: lessonGroups }: Props 
             wordFamily={node.code?.startsWith('32A.') ?? false} query={query} setQuery={setQuery} />
           : <p className="text-muted">Chọn một mục bên dưới để đọc nội dung.</p>}
         </section>}
-        {guide && <StudyExamples guide={guide} />}
+        {guide && <StudyReview guide={guide} showExamples={!brief} />}
       </div>
     </div>}
     {node.code === '32A' && <WordFamilyIndex nodes={nodes} version={catalog.version} />}
@@ -386,7 +388,8 @@ export function Learn(props: Props) {
       </label>
       <CurriculumTree key={node?.id ?? 'root'} nodes={props.nodes} current={node} query={q} progress={progress} groups={curriculum.groups} />
     </div>
-    {node ? <Lesson key={node.id} {...props} node={node} progress={progress} groups={curriculum.groups} /> : nodeId
+    {node ? <Lesson key={node.id} {...props} node={node} progress={progress} groups={curriculum.groups}
+      brief={props.catalog.status === 'study' && props.brief?.nodeId === node.id ? props.brief : undefined} /> : nodeId
       ? <Empty title="Không tìm thấy mục này"><Link className={secondary} to="/learn">Về giáo trình</Link></Empty>
       : <section className="min-w-0"><PageHeader title="Học theo chương" description={props.catalog.status === 'study'
         ? 'Mục tiêu, lý thuyết và ví dụ song ngữ theo từng chương.' : 'Giáo trình theo mã mục và thứ tự từ tài liệu Word.'} />
