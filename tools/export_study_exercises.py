@@ -9,6 +9,7 @@ from random import Random
 
 from content_pipeline import editorial, normalized, read, rows, verify_curriculum, write
 from study_explanations import preserve_guides
+from tense_part5 import replace_meaning
 from verify_release import require
 from vocabulary_enrichment import enrich
 
@@ -90,7 +91,10 @@ def export_study_exercises(root, curriculum, vocabulary_nodes):
     word_skills = {bucket["id"] for bucket in word_buckets.values()}
     word_supplements = {}
 
+    legacy = {}
+
     def publish(skill, questions, answers, stimuli):
+        replace_meaning(skill["id"], questions, answers, legacy)
         counts = Counter(question["pool"] for question in questions)
         if not questions:
             return
@@ -209,6 +213,9 @@ def export_study_exercises(root, curriculum, vocabulary_nodes):
         else:
             publish(skill, questions, answers, stimuli)
 
+    if legacy:
+        write(root / "answers/legacy-tense.json", legacy)
+        files.append("answers/legacy-tense.json")
     decks = {node: read(root / f"vocab/{node}.json") for node in vocabulary_nodes}
     word_choices = [card for deck in decks.values() for card in deck]
     word_lemmata = set()

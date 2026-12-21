@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { changeAttempt, clearProgress, createAttempt, db, evaluate, exportBackup, isMastered, mergeBackup,
   onStudyChange, parseBackup, recordLesson, recordLexeme, remaining, saveVocabularyQuiz, setLessonCompletion, vocabularyProgress } from './storage';
-import { activityWindow, curriculumProgress, localDay, longestStreak, progressPercent, summarizeLearning, topicProgress } from './learning-stats';
+import { submittedQuestions, activityWindow, curriculumProgress, localDay, longestStreak, progressPercent, summarizeLearning, topicProgress } from './learning-stats';
 import { makeQuiz } from './vocabulary-quiz';
 import { unlockedBy } from './study-awards';
 import { studyVersion } from './content';
@@ -155,6 +155,22 @@ describe('IndexedDB session transactions', () => {
     b = await changeAttempt(b.id, b.sequence, { type: 'check', questionId: next.id, answer: key });
     await changeAttempt(b.id, b.sequence, { type: 'check', questionId: next.id, answer: key });
     expect(await db.reviews.get(source.id)).toMatchObject({ step: 1, dueAt: b.updatedAt + 3 * 86400000 });
+  });
+  it('keeps the original schedule for a legacy mismatched review and excludes review-only coverage', async () => {
+    const input = { version: studyVersion, draft: false, stimuli: {}, minutes: 0 };
+    const q: Question = { ...question, id: 'mock-01-q103', status: 'study', part: 5 };
+    let a = await createAttempt({ ...input, mode: 'practice', questions: [q] });
+    a = await changeAttempt(a.id, 0, { type: 'select', questionId: q.id, optionId: 'A' });
+    await changeAttempt(a.id, a.sequence, { type: 'check', questionId: q.id, answer: { ...key, errorCode: 'OLD' } });
+    const [row] = await db.reviews.toArray();
+    const other = { ...q, id: 'review-p5-001', family: 'other' };
+    let b = await createAttempt({ ...input, mode: 'review', reviewId: row.id, questions: [other] });
+    b = await changeAttempt(b.id, 0, { type: 'select', questionId: other.id, optionId: 'B' });
+    b = await changeAttempt(b.id, b.sequence, { type: 'submit', answers: {
+      [other.id]: { ...key, errorCode: 'P5_WORD_CHOICE' },
+    } });
+    expect(await db.reviews.get(row.id)).toEqual(row);
+    expect([...submittedQuestions([b], studyVersion)]).toEqual([]);
   });
   it('saves the first grade, records retries separately, and submits idempotently', async () => {
     let attempt = await createAttempt({ version: 'authoring-test', draft: true, mode: 'practice', questions: [question], stimuli: {}, minutes: 0 });

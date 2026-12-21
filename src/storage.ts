@@ -1,3 +1,4 @@
+import { reviewCode, sameReviewType } from './common/review';
 import Dexie, { type EntityTable } from 'dexie';
 import { z } from 'zod';
 import { answerSchema, questionSchema, stimulusSchema, studyVersion, validateAnswer } from './content';
@@ -148,6 +149,11 @@ type Change =
 const day = 86_400_000;
 const intervals = [1, 3, 7, 14, 30];
 
+async function scheduleReview(row: Review, correct: boolean, now: number) {
+  const step = correct ? Math.min((row.step ?? 0) + 1, intervals.length - 1) : 0;
+  await db.reviews.update(row.id, { step, updatedAt: now, dueAt: now + intervals[step] * day });
+}
+
 export async function createAttempt(input: {
   version: string; draft: boolean; mode: Mode; questions: Question[];
   stimuli: Record<string, Stimulus>; minutes: number; examId?: string; reviewId?: string;
@@ -240,8 +246,17 @@ export async function changeAttempt(id: string, sequence: number, change: Change
         const source = a.mode === 'review' && a.reviewId ? a.reviewId : key;
         const row = await db.reviews.get(source);
         if (row && row.draft === a.draft && row.skill === q.skill && (correct || source !== key)) {
-          const step = correct ? Math.min((row.step ?? 0) + 1, intervals.length - 1) : 0;
-          await db.reviews.update(source, { step, updatedAt: now, dueAt: now + intervals[step] * day });
+          if (source !== key) {
+            const origin = await db.attempts.get(row.attemptId);
+            const original = origin?.questions.find(item => item.id === row.questionId);
+            const sourceCode = reviewCode(row.questionId, origin?.results[row.questionId]?.answer.errorCode ?? row.errorCode);
+            if (original && origin?.version === a.version && sameReviewType(original, q)
+                && sourceCode === reviewCode(q.id, answer.errorCode)) {
+              await scheduleReview(row, correct, now);
+            }
+          } else {
+            await scheduleReview(row, correct, now);
+          }
         }
       }
       if (first && hasResponse(result) && !correct) {

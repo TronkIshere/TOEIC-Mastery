@@ -288,6 +288,8 @@ def guide(q,a,ans):
 
 
 def enrich(q,a):
+    if q["skill"].startswith("tense-") and a.get("errorCode", "").endswith("_CONTEXT"):
+        return
     ans=next(o["text"] for o in q["options"] if o["id"]==a["answerId"])
     plan=translation_plan(q,a,ans)
     if not plan:

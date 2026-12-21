@@ -99,6 +99,8 @@ Học cách nhận diện chủ ngữ, động từ, tân ngữ, bổ ngữ và 
 
 Bạn có thể lọc theo **Dạng câu**, **Độ khó ước tính** và **Chỉ lấy câu chưa gặp**. Mức độ dựa trên độ dài, số tài liệu và thao tác cần làm. Câu cùng bản ghi hoặc văn bản được giữ chung khi lọc. Bộ lọc câu mới loại các nhóm đã xuất hiện trong phiên trước trên thiết bị này.
 
+Trong 12 chuyên đề về thì, 1.107 câu từng hỏi ý nghĩa bằng tiếng Việt đã được chuyển thành bài điền động từ theo dạng Part 5. Chọn một trong bốn phương án tiếng Anh. Sau khi chấm, xem bản dịch, dấu hiệu thời gian và lý do loại từng phương án. Các phiên đã bắt đầu trước khi cập nhật vẫn dùng đáp án gốc.
+
 Mỗi câu trong 93 chuyên đề đều có bản dịch hoặc nghĩa của cụm từ, mẹo nhận biết và ví dụ đối chiếu. Khi trả lời sai, bạn có thể dùng **Mã lỗi** để tìm lại dạng cần ôn trong Sổ lỗi. Các bản dịch có hỗ trợ dịch máy được ghi **Bản dịch tham khảo**. Trong bài kiểm tra chuyên đề, lời giải chỉ hiện sau khi nộp bài.
 
 Chọn chuyên đề và số câu, hoặc chọn **Toàn bộ** để làm trọn phần luyện của chuyên đề. Trong phiên, chọn đáp án rồi bấm **Kiểm tra** để xem ngay phần giải thích tiếng Việt. Dùng **Câu trước**, **Câu tiếp** hoặc phiếu trả lời để di chuyển. Sau khi nộp, trang kết quả cho xem lại câu sai và câu đã đánh dấu. [Mở Luyện tập](https://tronkishere.github.io/TOEIC-Mastery/practice/) · [Luyện toàn bộ 200 câu Quá khứ đơn](https://tronkishere.github.io/TOEIC-Mastery/practice/?skill=tense-past-simple&size=all)
@@ -198,7 +200,9 @@ Chọn một trong 20 đề rồi bấm **Kiểm tra tài nguyên**, **Phát m�
 
 ### Sổ lỗi
 
-Xem các câu từng trả lời sai và lỗi đã ghi nhận. Lọc **Đến hạn** hoặc **Sai từ 2 lần**, đọc lại giải thích, thêm ghi chú và mở bài luyện cùng chủ đề. Bấm **Ôn bằng câu mới** để lấy một câu trong kho luyện cùng chuyên đề, ưu tiên cùng mã lỗi. Khi hết câu mới, dùng **Luyện cùng chủ đề**. Các lần ôn đúng giãn cách theo lịch 1, 3, 7, 14 và 30 ngày. Sai trở lại thì ôn sau một ngày. [Mở Sổ lỗi](https://tronkishere.github.io/TOEIC-Mastery/review/)
+Xem các câu từng trả lời sai và lỗi đã ghi nhận. Lọc **Đến hạn** hoặc **Sai từ 2 lần**, đọc lại giải thích, thêm ghi chú và mở bài luyện cùng chủ đề. Bấm **Ôn bằng câu mới** để lấy câu chưa gặp cùng chuyên đề và mã lỗi. Lỗi thi thử được đối chiếu theo từng Part, kể cả lỗi đã lưu trước đây. Khi hết nhóm câu mới, chọn **Ôn lại câu cùng dạng** để luyện lại. **Luyện cùng chủ đề** mở kho rộng hơn.
+
+Sổ lỗi dùng câu luyện và 132 câu ôn riêng, giữ nguyên ngân hàng kiểm tra và 20 đề thi thử. Câu ôn riêng được ghi vào hoạt động học trong ngày và không cộng vào tiến độ 27.900 câu chuyên đề. Các lần ôn đúng giãn cách theo lịch 1, 3, 7, 14 và 30 ngày. Sai trở lại thì ôn sau một ngày. [Mở Sổ lỗi](https://tronkishere.github.io/TOEIC-Mastery/review/)
 
 <details>
 <summary>Ảnh một lỗi đã ghi nhận trong phiên minh họa</summary>

@@ -814,6 +814,27 @@ def study_mock_files(root, mocks):
     return files
 
 
+def study_review_audio(root):
+    files = set()
+    for part in range(2, 8):
+        name = f"review-part-{part}.json"
+        pack = read(root / "questions" / name)
+        answers = read(root / "answers" / name)
+        if {q["id"] for q in pack["questions"]} != answers.keys():
+            raise ValueError(f"Invalid review answers for {name}")
+        for q in pack["questions"]:
+            if (not re.fullmatch(rf"review-p{part}-\d{{3}}", q["id"]) or q["status"] != "study"
+                    or q["skill"] != f"part-{part}" or q["part"] != part or q["pool"] != "practice"
+                    or not answers[q["id"]]["errorCode"].startswith(f"P{part}_")):
+                raise ValueError(f"Invalid review question {q['id']}")
+            if part <= 4:
+                path = pack["stimuli"][q["stimulusId"]]["audio"]
+                if not re.fullmatch(r"study/audio/review/[0-9]{3}\.mp3", path):
+                    raise ValueError(f"Invalid review clip {path}")
+                files.add(path.removeprefix("study/"))
+    return files
+
+
 def audit_dist():
     dist = Path("dist")
     if not (dist / "index.html").is_file():
@@ -854,7 +875,7 @@ def audit_dist():
         study_files = {path.relative_to(study_root).as_posix(): sha256(path)
                        for path in files if path.is_relative_to(study_root) and path != study_root / "files.json"}
         expected_study = read(study_root / "files.json")
-        exercise_audio = set()
+        exercise_audio = study_review_audio(study_root)
         for skill in study_manifest["skills"]:
             skill_id = skill["id"]
             question_path = f"questions/{skill_id}.json"

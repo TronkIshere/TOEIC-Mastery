@@ -26,6 +26,106 @@ REASONS = {
 }
 
 
+def grammar_key(q, a, text):
+    """Use the tested construction, before clues in distractor explanations."""
+    word = text.lower()
+    part = q['part']
+    reason = a['correctReasonVi'].lower()
+    if part == 6 and ('sentence' in q['stem'].lower() or len(word.split()) > 6):
+        return 'insertion'
+    if word in ('which', 'who', 'whose', 'two of which'):
+        return 'relative-clauses'
+    if word in ('their', 'its', 'her'):
+        return 'possessive'
+    if word == 'themselves':
+        return 'reflexive'
+    if word in ('ones', 'they', 'the one', 'another', 'the other', 'you'):
+        return 'pronouns-determiners'
+    if word in ('each', 'few', 'neither') or (word == 'either' and 'sample' in reason):
+        return 'countability-quantifiers'
+    if word in ('less', 'fewer', 'shorter', 'lighter', 'steeper', 'quieter', 'more detailed',
+                'most', 'as', 'twice', 'later', 'darker'):
+        return 'comparison'
+    if word in ('by', 'on', 'between', 'in', 'for'):
+        if 'by email' in reason or '25 percent' in q['stem'] or (part == 6 and word == 'by' and q['id'].startswith('study-')):
+            return 'prep'
+        if (word == 'by' or (word == 'on' and 'Monday' in q['stem'])
+                or (word == 'between' and re.search('midnight|eight and six|two and four|seven and eight', q['stem']))
+                or (part == 6 and word in ('in', 'for'))):
+            return 'prepositions'
+        return 'prep'
+    if word in ('during', 'since', 'within', 'at', 'through') or word == 'until' and part == 6:
+        return 'prepositions'
+    if word == 'to' and 'mục đích' in reason:
+        return 'verb-infinitive'
+    if word in ('from', 'with', 'toward', 'upon', 'to', 'of', 'instead of'):
+        return 'prep'
+    if word in ('if', 'as soon as', 'whether', 'although', 'while', 'because', 'despite', 'once',
+                'unless', 'until', 'before', 'after', 'when', 'in case', 'provided that', 'what',
+                'so', 'however', 'otherwise', 'therefore', 'for example', 'in addition',
+                'consequently', 'either', 'both', 'but'):
+        return 'connector'
+    if word.startswith('to '):
+        return 'verb-infinitive'
+    if re.match(r'(?:(?:had|have|has) been |(?:will )?be |was |were |are |is (?:received|expected))', word) and word != 'has been evaluating':
+        return 'passive'
+    if word in ('restricted', 'selected', 'reserved', 'authorized', 'marked', 'limited', 'dispatched'):
+        return 'passive'
+    if word in ('additional', 'slippery', 'sealed', 'costly', 'personal', 'unchanged', 'practical',
+                'straightforward', 'sustainable', 'preliminary', 'adjustable', 'reliable', 'clear', 'unobstructed',
+                'realistic', 'creative', 'original', 'flexible', 'convenient', 'private', 'efficient',
+                'persuasive', 'suitable', 'accessible', 'unattended', 'available', 'mandatory', 'safe',
+                'uncertain', 'accurate', 'temporary') or word == 'complete' and 'marked as' in reason:
+        return 'pos-adjective'
+    if (part == 6 and word == 'access') or word in ('renovation', 'demand', 'permission', 'advice', 'references', 'reliability', 'breakdown', 'clarity', 'accuracy',
+                'installation', 'authorization', 'patience', 'calculation', 'quality', 'restoration',
+                'participation', 'satisfaction', 'receipt', 'registration', 'enrollment', 'approval',
+                'removal', 'stability', 'expansion', 'applicants', 'requirements', 'confirmation', 'delivery'):
+        return 'pos-noun'
+    if word.endswith('ly') or word in ('together', 'early', 'again'):
+        return 'pos-adverb'
+    if word.endswith('ing') and ' ' not in word:
+        return 'ing'
+    if (word.startswith(('had ', 'have ', 'has ', 'will ', 'should ')) or
+            word in ('had', 'did', 'was', 'is', 'has', 'were', 'appears', 'examined', 'hosted', 'left', 'opened', 'held', 'acquired', 'aired',
+                     'reviewed', 'arrive', 'needs', 'offers', 'permits', 'includes', 'arrives', 'becomes',
+                     'depends', 'passes', 'doubles', 'holds', 'begins', 'rises', 'approves', 'shows',
+                     'eases', 'finishes', 'requires', 'varies', 'expires', 'postpones', 'receives',
+                     'confirms', 'contains', 'leaves', 'sets', 'reinforces', 'fits', 'provide', 'complete', 'donated', 'review', 'direct',
+                     'require', 'remain', 'close', 'overlook') or
+            (part == 6 and word in ('record', 'return')) or
+            (part == 5 and word == 'order') or
+            any(t['text'].lower() == 'to ' + word for t in q['options'])):
+        return 'verb'
+    return 'word'
+
+
+def practice_key(q, a, text):
+    part = q['part']
+    if part == 1:
+        return category(q, a, a['transcript'][0]['text'])
+    if part in (5, 6):
+        if part == 5 and text.endswith('ing'):
+            return 'ing'
+        if text in ('if', 'together', 'on', 'sealed', 'as soon as', 'While', 'was announced', 'is expected',
+                    'who', 'additional', 'personally', 'permission', 'whether', 'briefly', 'carefully', 'seeing',
+                    'Therefore', 'However', 'when', 'at', 'Otherwise', 'For example', 'for', 'In addition',
+                    'because', 'you', 'Although', 'unless', 'before', 'during', 'by') or text.startswith('to ') or 'sentence' in q['stem']:
+            return grammar_key(q, a, text)
+        return 'verb'
+    if q['stem'].startswith('When '):
+        return 'time'
+    if q['stem'].startswith('According to the roster, who'):
+        return 'person'
+    if q['stem'].startswith(('How should', 'What should', 'What are', 'What must')):
+        return 'detail'
+    if part == 2 and q['stem'].startswith(('What is implied', 'How does')):
+        return 'reply'
+    if part == 7 and q['stem'].startswith('Which entrance'):
+        return 'place'
+    return category(q, a, text)
+
+
 def category(q, a, text):
     part = q["part"]
     stem = q["stem"].lower().strip()
@@ -36,21 +136,16 @@ def category(q, a, text):
             return "photo_position"
         return "photo_state"
     if part in (5,6):
-        if part == 6 and ('sentence' in stem or len(text.split())>6):
-            return "insertion"
-        reason = a["correctReasonVi"].lower()
-        for pattern,key in [
-            ('bị động|nhận hành động','passive'),('trạng từ','pos-adverb'),('tính từ','pos-adjective'),
-            ('cần danh từ|danh từ (?:làm|chỉ|số)|là danh từ','pos-noun'),('sở hữu','possessive'),
-            ('quan hệ','relative-clauses'), ('phản thân','reflexive'),('liên từ|tương phản|kết quả|nối hai','connector'),
-            ('giới từ','prepositions'),('so sánh','comparison'),('động từ|quá khứ|hiện tại|nguyên mẫu','verb'),
-        ]:
-            if re.search(pattern,reason):
-                return key
-        return "word"
+        return grammar_key(q, a, text)
     if re.search(r'\b(not mentioned|not stated|except|not indicated|not included|not suggested|not true)\b',stem):
         return "exception"
     if part==2:
+        if stem.startswith(("why don't we ", "why don’t we ", 'why not ', 'shall we ', 'how about ', 'what about ')):
+            return "suggest"
+        if stem.startswith(('how soon ', 'how late ')):
+            return "time"
+        if stem.startswith(('which exit ', 'which door ')):
+            return "place"
         if re.search(r'^how often',stem):
             return "frequency"
         if re.search(r'^how long',stem):
@@ -59,25 +154,25 @@ def category(q, a, text):
             return "choice"
         if stem.startswith(('shall i','would you like','can i help','could i help')):
             return "offer"
-        if stem.startswith(('can you','could you','would you','please','will you')):
+        if stem.startswith(('can you','could you','would you','please','will you','do you mind','could i ','could we ')):
             return "request"
+    if part == 7 and len(a.get('documentEvidence', {})) > 1 and not re.search('best fit|fit best|insert|sentence', stem):
+        return 'cross'
     for pattern,key in [
-        ('look at the graphic|refer to the graphic','graphic'),
-        ('best fits|insert|marked .*sentence|sentence .*belong','insertion'),
+        ('look at the graphic|refer to the graphic|look at the timetable','graphic'),
+        ('best fit|fit best|insert|marked .*sentence|sentence .*belong','insertion'),
         ('closest in meaning|most nearly|synonym','meaning'),
-        ('why .*say|what .*mean when|imply by|why .*mention','intention'),
-        ('purpose|mainly|primarily|discussing|main topic|why .* (?:call|writ|posted|sent)','purpose'),
+        ('why .*say|what .*mean when|imply by|suggest by saying|why .*mention','intention'),
+        ('purpose|main subject|mainly|primarily|discussing|main topic|why .* (?:call|writ|posted|sent)','purpose'),
         ('problem|difficulty|issue .*report|concern','problem'),
-        ('next|what .*will|what will|asked to|what should|requested to','next'),
-        ('implied|suggested about|inferred|most likely true','inference'),
-        ('^who|^whom','person'),('^where|which location','place'),
-        ('^when|what time|what date|which day|what day|which date','time'),
+        ('^what .*do next|^what .*will .*do|^what will .*do|asked to|^what should|requested to|^what must .*do|^what .*offer to do|^what will .*next','next'),
+        ('imply|implied|suggested about|inferred|most likely true','inference'),
+        ('^who|^whom','person'),('^where|which location|which entrance','place'),
+        ('^when|^by when|what time|what date|which day|what day|which date','time'),
         ('^how much|how many|price|what amount','amount'),('^why|what caused','reason'),
     ]:
         if re.search(pattern,stem):
             return key
-    if len(a.get('documentEvidence',{}))>1:
-        return "cross"
     return "reply" if part==2 else "detail"
 
 
@@ -134,6 +229,30 @@ def export_mock_guides(root, mocks):
     return counts
 
 
+def export_review_bank(root, mocks):
+    """Rebuild Part answer keys and the small ID index for pre-existing local history."""
+    codes = {}
+    for form in mocks:
+        if form.get('studyPlayable'):
+            form_id = form['id']
+            answers = read(root / 'mocks' / form_id / 'answers.json')
+            codes[form_id] = [answers[f'{form_id}-q{i:03}']['errorCode'] for i in range(1, 201)]
+    for part in range(1, 8):
+        skill = f'part-{part}'
+        path = root / 'answers' / f'{skill}.json'
+        answers = read(path)
+        for q in read(root / 'questions' / f'{skill}.json')['questions']:
+            a = answers[q['id']]
+            text = next(o['text'] for o in q['options'] if o['id'] == a['answerId'])
+            key = practice_key(q, a, text)
+            a['errorCode'] = f'P{part}_{TIPS[key][0]}'
+        write(path, answers)
+        codes[skill] = [answers[f'study-{skill}-{i:02}']['errorCode'] for i in range(1, 301)]
+    write(root.parents[1] / 'src/common/review-codes.json', codes)
+    return [f'{folder}/review-part-{p}.json' for p in range(2, 8) for folder in ('questions', 'answers')] + [
+        path.relative_to(root).as_posix() for path in sorted((root / 'audio/review').glob('*.mp3'))]
+
+
 if __name__=='__main__':
     root = Path('public/study')
     mocks = read(root/'manifest.json')['mocks']
@@ -142,5 +261,8 @@ if __name__=='__main__':
     for form in mocks:
         path = f'mocks/{form["id"]}/answers.json'
         index[path] = sha256((root/path).read_bytes()).hexdigest()
-    write(root/'files.json', index)
+    extra = export_review_bank(root, mocks)
+    for name in [*extra, *(f'answers/part-{p}.json' for p in range(1, 8))]:
+        index[name] = sha256((root/name).read_bytes()).hexdigest()
+    write(root/'files.json', dict(sorted(index.items())))
     print(sum(counts.values()),len(counts),counts.most_common(5))

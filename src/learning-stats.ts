@@ -1,3 +1,4 @@
+import { isReviewDrill } from './common/review';
 import { db, hasResponse, isTest } from './storage';
 import type { AnswerEvent, Attempt } from './storage';
 import { canTakeMock, type Catalog, type Node } from './content';
@@ -55,7 +56,7 @@ export function* submittedQuestions(attempts: Attempt[], version: string) {
   for (const a of attempts) {
     if (a.status !== 'completed' || a.draft || a.version !== version || a.exam) continue;
     for (const q of a.questions) {
-      if (q.status === 'study' && a.results[q.id] && hasResponse(a.results[q.id])) yield q;
+      if (q.status === 'study' && !isReviewDrill(q.id) && a.results[q.id] && hasResponse(a.results[q.id])) yield q;
     }
   }
 }

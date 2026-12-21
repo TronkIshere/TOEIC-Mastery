@@ -1,3 +1,4 @@
+import { answerPackId, isReviewDrill, reviewCode } from './common/review';
 import { useLoading } from './common/loading';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
@@ -296,6 +297,7 @@ function QuestionVisual({ stimulus, source, photoLabel }: { stimulus?: Stimulus;
 export function Explanation({ q, grade, feedback }: { q: Question; grade: Grade; feedback?: boolean }) {
   const selected = q.options.find(o => o.id === grade.selected);
   const answer = grade.answer;
+  const code = reviewCode(q.id, answer.errorCode);
   return <section className={`${card} space-y-3 p-5 ${feedback ? 'arrive' : ''}`} aria-label="Lời giải">
     <h2 tabIndex={-1} className={`font-bold ${grade.correct ? 'text-good' : hasResponse(grade) ? 'text-bad' : 'text-ink'}`}>
       {feedback && grade.correct && <Check className="tick mr-2 inline" size={20} aria-hidden="true" />}
@@ -308,8 +310,8 @@ export function Explanation({ q, grade, feedback }: { q: Question; grade: Grade;
           `Bạn chọn ${q.roleTask!.roles.find(role => role.id === grade.spanResponses?.[span.id])?.text ?? 'bỏ trống'}`}</li>
     )}</ul> : selected && !grade.correct && <p>Bạn chọn {selected.id}. {answer.rationale[selected.id]}</p>}
     <p>{answer.correctReasonVi}</p>
-    {answer.errorCode && <p className="text-sm">{grade.correct ? 'Mã phân loại' : 'Mã lỗi'}{' '}
-      <code className="break-all rounded bg-canvas px-2 py-1 font-semibold text-brand">{answer.errorCode}</code>
+    {code && <p className="text-sm">{grade.correct ? 'Mã phân loại' : 'Mã lỗi'}{' '}
+      <code className="break-all rounded bg-canvas px-2 py-1 font-semibold text-brand">{code}</code>
     </p>}
     {answer.sentenceTranslationVi && <div className="rounded-lg bg-canvas p-3">
       <h3 className="font-semibold">{answer.explanationSource === 'assisted' ? 'Bản dịch tham khảo' : 'Bản dịch'}</h3>
@@ -425,7 +427,7 @@ function Player({ attempt }: { attempt: Attempt }) {
       const unansweredKeys = attempt.questions.filter(item => !attempt.results[item.id]);
       const keys = attempt.exam
         ? [await loadExamAnswers(attempt.version, attempt.exam.id)]
-        : await Promise.all([...new Set(unansweredKeys.map(item => item.skill))].map(skill => loadAnswers(attempt.version, skill)));
+        : await Promise.all([...new Set(unansweredKeys.map(answerPackId))].map(skill => loadAnswers(attempt.version, skill)));
       const answers = Object.assign({}, ...keys) as Record<string, Answer>;
       pending.current = false;
       await act({ type: 'submit', answers });
@@ -439,7 +441,7 @@ function Player({ attempt }: { attempt: Attempt }) {
     pending.current = true;
     setBusy(true);
     try {
-      const key = attempt.results[q.id]?.answer ?? (await loadAnswers(attempt.version, q.skill))[q.id];
+      const key = attempt.results[q.id]?.answer ?? (await loadAnswers(attempt.version, answerPackId(q)))[q.id];
       pending.current = false;
       await act({ type: 'check', questionId: q.id, answer: validateAnswer(q, key) });
     } catch (cause) { setError(cause); } finally { pending.current = false; setBusy(false); }
@@ -533,7 +535,7 @@ function Player({ attempt }: { attempt: Attempt }) {
   const guarded = busy || expired;
   const stimulus = q.stimulusId ? attempt.stimuli[q.stimulusId] : undefined;
   // Study clips contain the dialogue or description only. Mock recordings also read out the options.
-  const hideText = Boolean(listening || stimulus?.objects || (q.status !== 'study' && stimulus?.audio)) && (q.part ?? 5) < 3;
+  const hideText = Boolean(listening || isReviewDrill(q.id) || stimulus?.objects || (q.status !== 'study' && stimulus?.audio)) && (q.part ?? 5) < 3;
   const unanswered = attempt.questions.filter(item => !isAnswered(attempt, item.id)).length;
   if (listening && !media) return <Empty title="Bản ghi thi không còn chạy trong thẻ này">
     <p>Mở lại thẻ đang phát bản ghi. Sau khi tải lại hoặc đóng thẻ, bạn có thể lưu phiên ở trạng thái gián đoạn.</p>

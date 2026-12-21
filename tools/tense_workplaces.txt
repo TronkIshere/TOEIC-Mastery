@@ -1,0 +1,43 @@
+accountant|kế toán viên|reconcile reconciled reconciled reconciling|đối chiếu|bank statements|sao kê ngân hàng|travel expenses|chi phí công tác|payment records|hồ sơ thanh toán
+technician|kỹ thuật viên|calibrate calibrated calibrated calibrating|hiệu chuẩn|pressure gauges|đồng hồ đo áp suất|digital scales|cân điện tử|temperature sensors|cảm biến nhiệt
+editor|biên tập viên|revise revised revised revising|chỉnh sửa|product descriptions|mô tả sản phẩm|safety guidelines|hướng dẫn an toàn|training materials|tài liệu đào tạo
+warehouse clerk|nhân viên kho|sort sorted sorted sorting|phân loại|returned goods|hàng bị trả lại|incoming parcels|bưu kiện mới đến|spare parts|phụ tùng
+architect|kiến trúc sư|draw drew drawn drawing|vẽ|floor plans|sơ đồ mặt bằng|building elevations|bản vẽ mặt đứng|cross sections|bản vẽ mặt cắt
+recruiter|chuyên viên tuyển dụng|interview interviewed interviewed interviewing|phỏng vấn|sales candidates|ứng viên bán hàng|internship applicants|ứng viên thực tập|prospective managers|ứng viên quản lý
+lab assistant|trợ lý phòng thí nghiệm|test tested tested testing|kiểm tra|water samples|mẫu nước|air filters|bộ lọc không khí|food additives|phụ gia thực phẩm
+mechanic|thợ máy|repair repaired repaired repairing|sửa|delivery vans|xe tải giao hàng|hydraulic lifts|bàn nâng thủy lực|forklifts|xe nâng hàng
+translator|biên dịch viên|translate translated translated translating|dịch|operating instructions|hướng dẫn vận hành|service contracts|hợp đồng dịch vụ|conference abstracts|tóm tắt tham luận
+analyst|chuyên viên phân tích|compare compared compared comparing|so sánh|regional sales figures|số liệu bán hàng từng vùng|shipping rates|cước vận chuyển|market forecasts|dự báo thị trường
+catering assistant|nhân viên phục vụ tiệc|prepare prepared prepared preparing|chuẩn bị|boxed lunches|suất ăn trưa đóng hộp|vegetarian meals|suất ăn chay|fruit platters|đĩa trái cây
+security officer|nhân viên an ninh|inspect inspected inspected inspecting|kiểm tra|emergency exits|lối thoát hiểm|visitor passes|thẻ khách|loading bays|khu vực bốc dỡ
+graphic designer|chuyên viên thiết kế đồ họa|create created created creating|thiết kế|advertising banners|băng rôn quảng cáo|event posters|áp phích sự kiện|store logos|biểu trưng cửa hàng
+training coordinator|điều phối viên đào tạo|organize organized organized organizing|tổ chức|orientation sessions|buổi định hướng|safety workshops|hội thảo an toàn|leadership courses|khóa học lãnh đạo
+legal adviser|cố vấn pháp lý|review reviewed reviewed reviewing|rà soát|lease agreements|hợp đồng thuê|licensing terms|điều khoản cấp phép|patent applications|đơn xin cấp bằng sáng chế
+maintenance worker|nhân viên bảo trì|replace replaced replaced replacing|thay|ceiling tiles|tấm trần|worn hinges|bản lề bị mòn|light fixtures|bộ đèn
+systems engineer|kỹ sư hệ thống|install installed installed installing|cài đặt|security updates|bản cập nhật bảo mật|device drivers|trình điều khiển thiết bị|network utilities|tiện ích mạng
+travel agent|nhân viên đại lý du lịch|book booked booked booking|đặt|connecting flights|chuyến bay nối chuyến|hotel rooms|phòng khách sạn|airport transfers|dịch vụ đưa đón sân bay
+researcher|nghiên cứu viên|write wrote written writing|viết|technical reports|báo cáo kỹ thuật|grant proposals|đề xuất xin tài trợ|case studies|bài nghiên cứu tình huống
+office assistant|trợ lý văn phòng|print printed printed printing|in|name tags|thẻ tên|welcome letters|thư chào mừng|meeting agendas|chương trình họp
+shipping clerk|nhân viên vận chuyển|weigh weighed weighed weighing|cân|outgoing packages|kiện hàng gửi đi|export crates|thùng hàng xuất khẩu|sample boxes|hộp hàng mẫu
+records clerk|nhân viên lưu trữ|scan scanned scanned scanning|quét|employee files|hồ sơ nhân viên|signed forms|biểu mẫu đã ký|old invoices|hóa đơn cũ
+construction worker|công nhân xây dựng|build built built building|xây|retaining walls|tường chắn|access ramps|đường dốc lên xuống|storage sheds|nhà kho nhỏ
+purchasing officer|chuyên viên thu mua|evaluate evaluated evaluated evaluating|đánh giá|supplier bids|hồ sơ dự thầu của nhà cung cấp|equipment samples|mẫu thiết bị|delivery options|phương án giao hàng
+marketing specialist|chuyên viên tiếp thị|analyze analyzed analyzed analyzing|phân tích|customer surveys|khảo sát khách hàng|campaign results|kết quả chiến dịch|website statistics|thống kê trang web
+photographer|nhiếp ảnh gia|photograph photographed photographed photographing|chụp ảnh|exhibition displays|gian trưng bày|new products|sản phẩm mới|award winners|người đoạt giải
+financial planner|chuyên viên tài chính|calculate calculated calculated calculating|tính|projected costs|chi phí dự kiến|monthly returns|lợi nhuận hàng tháng|retirement benefits|trợ cấp hưu trí
+support specialist|chuyên viên hỗ trợ|process processed processed processing|xử lý|refund requests|yêu cầu hoàn tiền|service tickets|phiếu hỗ trợ|warranty claims|yêu cầu bảo hành
+---
+auditor|kiểm toán viên|examine examined examined examining|kiểm tra|payroll records|hồ sơ lương|expense reports|báo cáo chi phí|cash receipts|phiếu thu tiền mặt
+electrician|thợ điện|connect connected connected connecting|đấu nối|backup generators|máy phát điện dự phòng|control panels|bảng điều khiển|power cables|cáp điện
+copywriter|nhân viên viết quảng cáo|draft drafted drafted drafting|soạn|press releases|thông cáo báo chí|promotional emails|thư quảng cáo|radio scripts|kịch bản phát thanh
+courier|nhân viên chuyển phát|deliver delivered delivered delivering|giao|legal documents|tài liệu pháp lý|medical supplies|vật tư y tế|office supplies|văn phòng phẩm
+carpenter|thợ mộc|cut cut cut cutting|cắt|wooden panels|tấm gỗ|shelf supports|thanh đỡ kệ|door frames|khung cửa
+event planner|chuyên viên tổ chức sự kiện|arrange arranged arranged arranging|sắp xếp|seating assignments|vị trí ngồi|guest accommodations|chỗ ở cho khách|site visits|chuyến khảo sát địa điểm
+inspector|thanh tra viên|check checked checked checking|kiểm tra|fire alarms|chuông báo cháy|elevator doors|cửa thang máy|ventilation units|thiết bị thông gió
+production supervisor|giám sát viên sản xuất|train trained trained training|đào tạo|machine operators|nhân viên vận hành máy|new employees|nhân viên mới|seasonal workers|lao động thời vụ
+community liaison officer|cán bộ liên lạc cộng đồng|meet met met meeting|gặp|neighborhood leaders|đại diện khu dân cư|local business owners|chủ doanh nghiệp địa phương|new volunteers|tình nguyện viên mới
+store manager|quản lý cửa hàng|count counted counted counting|kiểm đếm|display items|hàng trưng bày|remaining supplies|vật tư còn lại|unsold books|sách tồn kho
+tour guide|hướng dẫn viên|lead led led leading|dẫn|school groups|đoàn học sinh|international visitors|khách quốc tế|museum tours|đoàn tham quan bảo tàng
+receptionist|lễ tân|confirm confirmed confirmed confirming|xác nhận|client appointments|lịch hẹn với khách|room reservations|đơn đặt phòng|pickup times|giờ đón khách
+gardener|nhân viên làm vườn|plant planted planted planting|trồng|rose bushes|bụi hoa hồng|shade trees|cây bóng mát|spring bulbs|củ hoa mùa xuân
+logistics coordinator|điều phối viên hậu cần|schedule scheduled scheduled scheduling|lên lịch cho|freight shipments|lô hàng vận chuyển|warehouse inspections|đợt kiểm tra kho|equipment pickups|lượt nhận thiết bị

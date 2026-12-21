@@ -1,3 +1,4 @@
+import { reviewCandidates, reviewCode } from './common/review';
 import { lazy, Suspense, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from './common/navigation';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -19,6 +20,7 @@ function practiceUrl(skill: string) {
 
 function ReviewItem({ row }: { row: ReviewRow }) {
   const navigate = useNavigate();
+  const [canRepeat, setCanRepeat] = useState(false);
   const [starting, setStarting] = useState(false);
   const [notes, setNotes] = useState(row.notes);
   const [status, setStatus] = useState('');
@@ -31,30 +33,46 @@ function ReviewItem({ row }: { row: ReviewRow }) {
     const grade = attempt?.results[row.questionId];
     return question && grade ? { question, grade } : null;
   }, [reviewing, row.attemptId, row.questionId]);
-  async function startVariant() {
+  async function startVariant(repeat = false) {
     setStarting(true);
     setError(undefined);
     setStatus('');
+    setCanRepeat(false);
     try {
       const original = await db.attempts.get(row.attemptId);
-      if (!original) throw new Error('Không tìm thấy phiên gốc.');
-      const [pack, answers, history] = await Promise.all([
-        loadQuestions(original.version, row.skill), loadAnswers(original.version, row.skill), db.attempts.toArray(),
-      ]);
+      const source = original?.questions.find(q => q.id === row.questionId);
+      if (!original || !source || row.skill !== source.skill || row.draft !== original.draft) {
+        throw new Error('Không tìm thấy câu gốc của mục ôn này.');
+      }
+      const code = reviewCode(source.id, original.results[source.id]?.answer.errorCode ?? row.errorCode);
+      const packs = [source.skill];
+      if (original.version === studyVersion && /^part-[2-7]$/.test(source.skill)) {
+        packs.push(`review-${source.skill}`);
+      }
+      const [history, ...banks] = await Promise.all([
+        db.attempts.toArray(),
+        ...packs.map(async skill => {
+          const [pack, answers] = await Promise.all([
+            loadQuestions(original.version, skill), loadAnswers(original.version, skill),
+          ]);
+          return { pack, candidates: reviewCandidates(source, code, pack.questions, answers) };
+        }),
+      ] as const);
       const seen = exposedFamilies(history, row.draft);
-      const source = original.questions.find(q => q.id === row.questionId);
-      const available = pack.questions.filter(q => q.pool === 'practice' && !seen.has(q.family)
-        && q.status === (row.draft ? 'draft' : original.version === studyVersion ? 'study' : 'published')
-        && (!q.stimulusId || q.stimulusId !== source?.stimulusId));
-      const matched = available.find(q => row.errorCode && answers[q.id]?.errorCode === row.errorCode);
-      const next = matched ?? available.find(q => q.task === source?.task) ?? available[0];
+      const candidates = banks.flatMap(({ pack, candidates }) => candidates.map(question => ({
+        question, stimulus: question.stimulusId ? pack.stimuli[question.stimulusId] : undefined,
+      }))).filter(({ question, stimulus }) => !question.stimulusId || stimulus);
+      const next = candidates.find(({ question }) => !seen.has(question.family))
+        ?? (repeat ? candidates[0] : undefined);
       if (!next) {
-        setStatus('Đã dùng hết câu luyện mới của chủ đề. Bạn vẫn có thể luyện lại.');
+        setCanRepeat(candidates.length > 0);
+        setStatus(candidates.length ? 'Bạn đã dùng hết nhóm câu mới cùng dạng. Có thể ôn lại câu cùng dạng đã gặp.'
+          : 'Chưa có câu luyện khác cùng dạng. Bạn có thể xem lại lời giải câu gốc.');
         return;
       }
-      const stimulus = next.stimulusId && pack.stimuli[next.stimulusId];
+      const { question, stimulus } = next;
       const attempt = await createAttempt({ version: original.version, draft: row.draft, mode: 'review',
-        reviewId: row.id, questions: [next], minutes: 0, stimuli: stimulus ? { [stimulus.id]: stimulus } : {} });
+        reviewId: row.id, questions: [question], minutes: 0, stimuli: stimulus ? { [stimulus.id]: stimulus } : {} });
       navigate(`/session/?id=${attempt.id}`);
     } catch (cause) { setError(cause); }
     finally { setStarting(false); }
@@ -69,10 +87,11 @@ function ReviewItem({ row }: { row: ReviewRow }) {
     } catch (cause) { setError(cause); setStatus(''); }
   }
   return <article className={`${card} space-y-2 p-4`}>
-    <h2 className="font-bold">{row.errorCode ?? row.skill}</h2>
+    <h2 className="font-bold">{reviewCode(row.questionId, row.errorCode) ?? row.skill}</h2>
     <p className="text-sm text-muted">{row.wrongCount} lần sai · Ôn từ {new Date(row.dueAt).toLocaleDateString('vi-VN')}{row.draft ? ' · Nháp' : ''}</p>
     <div className="flex flex-wrap gap-2">
       <button className={primary} disabled={starting} onClick={() => void startVariant()}>{starting ? 'Đang chọn câu…' : 'Ôn bằng câu mới'}</button>
+      {canRepeat && <button className={secondary} disabled={starting} onClick={() => void startVariant(true)}>Ôn lại câu cùng dạng</button>}
       <button className={secondary} aria-expanded={reviewing} onClick={() => setReviewing(v => !v)}>{reviewing ? 'Ẩn lời giải' : 'Xem lời giải'}</button>
       <Link className={secondary} to={practiceUrl(row.skill)}>Luyện cùng chủ đề</Link>
     </div>

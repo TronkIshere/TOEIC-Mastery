@@ -26,3 +26,6 @@ reply|REPLY|Xác định ý định của người nói. Xét xem lời đáp c�
 connector|CONNECTOR|Tìm mối liên hệ giữa hai ý. Phân biệt nguyên nhân, kết quả và tương phản.|Sales fell, so we cut costs. ↔ Sales fell, but hiring continued. So nêu kết quả, but nêu tương phản.
 word|WORD_CHOICE|Thử đặt cả cụm vào câu rồi kiểm tra nghĩa và cách kết hợp với từ bên cạnh.|Meet a deadline là kịp hạn. ↔ Extend a deadline là gia hạn.
 verb|VERB_FORM|Xác định chủ ngữ và trợ động từ. Dùng mốc thời gian để kiểm tra dạng động từ.|She checks the stock daily. ↔ She checked it yesterday. Thói quen và việc đã xong dùng hai dạng khác nhau.
+prep|PREPOSITION|Xem từ đứng trước và cụm danh từ theo sau để chọn đúng giới từ.|Access to the building ↔ responsible for the building. Hai cụm dùng giới từ khác nhau.
+ing|VERB_ING|Kiểm tra cấu trúc đòi hỏi V-ing, đặc biệt sau giới từ hoặc động từ chỉ sở thích.|They enjoy reading. ↔ They plan to read. Enjoy đi với V-ing, plan đi với to V.
+suggest|SUGGESTION|Why don't we hoặc Why not thường mở đầu một lời gợi ý. Tìm lời đồng ý, từ chối hoặc đề xuất khác.|Why not take a break? — Good idea. ↔ Why did you stop? — I was tired.
