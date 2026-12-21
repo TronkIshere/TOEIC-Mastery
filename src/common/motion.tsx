@@ -32,13 +32,16 @@ export function revealOnScroll(element: HTMLElement | null) {
 const number = new Intl.NumberFormat('vi-VN');
 const decimal = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 
-export function CountUp({ value, from = 0, fractional = false }: { value: number; from?: number; fractional?: boolean }) {
+export function CountUp({ value, from = 0, fractional = false, active: controlled }: {
+  value: number; from?: number; fractional?: boolean; active?: boolean;
+}) {
   const format = fractional ? decimal : number;
   const ref = useRef<HTMLSpanElement>(null);
-  const [active, setActive] = useState(false);
+  const [inView, setInView] = useState(false);
+  const active = controlled ?? inView;
   useEffect(() => {
-    if (ref.current) return observe(ref.current, setActive);
-  }, []);
+    if (controlled === undefined && ref.current) return observe(ref.current, setInView);
+  }, [controlled]);
   useEffect(() => {
     const el = ref.current;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');

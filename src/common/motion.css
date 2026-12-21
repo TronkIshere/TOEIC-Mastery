@@ -52,6 +52,9 @@
     & :is(.reveal, [data-reveal]) .draw { animation: draw 1.2s .15s ease-in-out backwards; }
     & [data-reveal] .bar-track { animation: trace .8s ease-out backwards; }
     & [data-reveal] :is(.bar-fill, .meter-fill) { transform-origin: left; animation: grow-x .94s ease-out both; }
+    & .replay-meter { display: block; }
+    & .content-meter[data-reveal] .bar-fill { animation: grow-x 1.05s .16s ease-in-out both; }
+    & .content-meter:has(.replay-meter:hover) .bar-track { outline: 2px solid var(--color-line); outline-offset: 2px; }
     & [data-reveal] .activity-bar { transform-origin: bottom; animation: grow-y 1s ease-in-out both; }
     & [data-reveal] .trace { animation: trace .8s ease-out both; }
     & .meter-fill, & .bar-fill { transition: width .36s ease-out; }

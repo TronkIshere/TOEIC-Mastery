@@ -295,6 +295,38 @@ test('dashboard animations wait for the row and replay on return', async ({ page
   await expect(bar).toHaveCSS('animation-name', 'none');
 });
 
+test('waits for the vocabulary track and replays the fill on demand', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto('./vocabulary/');
+  const mark = page.getByLabel('Đã thuộc applicant', { exact: true });
+  await mark.click();
+  await expect(mark).toBeChecked();
+  await page.goto('./');
+  const track = page.getByRole('progressbar', { name: 'Từ vựng đã thuộc' });
+  await expect(track).toHaveAttribute('aria-valuenow', '1');
+  const replay = page.getByRole('button', { name: 'Phát lại hiệu ứng Từ vựng đã thuộc' });
+  await track.evaluate(el => {
+    el.addEventListener('animationstart', event => {
+      if ((event as AnimationEvent).animationName === 'grow-x') {
+        el.setAttribute('data-starts', String(Number(el.getAttribute('data-starts')) + 1));
+      }
+    });
+    window.scrollBy(0, el.getBoundingClientRect().top - innerHeight - 4);
+  });
+  await expect(page.getByRole('link', { name: 'Từ vựng đã thuộc', exact: true })).toBeInViewport();
+  await expect(track).not.toBeInViewport();
+  await expect(track.locator('.bar-fill')).toHaveCSS('animation-name', 'none');
+  await track.evaluate(el => el.scrollIntoView({ block: 'center' }));
+  await expect(track).toHaveAttribute('data-starts', '1');
+  await replay.click();
+  await expect(track).toHaveAttribute('data-starts', '2');
+  await expect(track).toHaveAttribute('aria-valuenow', '1');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(replay).toBeHidden();
+  await expect(track.locator('.bar-fill')).toHaveCSS('animation-name', 'none');
+});
+
 test('replays chart motion with one answer on reload and navigation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize({ width: 1440, height: 1100 });

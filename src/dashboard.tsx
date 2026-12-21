@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from './common/navigation';
 import { ArrowRight, BookOpen, ClipboardCheck, Crosshair, Flame, Repeat2, Target } from 'lucide-react';
@@ -37,6 +37,50 @@ function ProgressRing({ label, value, goal, color, unit, detail }: {
   </div>;
 }
 
+function ProgressRow({ row }: { row: ReturnType<typeof progressSeries>['series'][number] }) {
+  const { label, value, goal, color, to } = row;
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  const [replay, setReplay] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (!window.IntersectionObserver) {
+      setVisible(true);
+      return;
+    }
+    // The label enters first. Wait for the bar below it to clear the edge of the viewport.
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) setVisible(false);
+        else if (entry.intersectionRatio >= 0.99) setVisible(true);
+      }
+    }, { rootMargin: '-64px 0px', threshold: [0, 0.99] });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return <div ref={ref} className="content-meter relative" data-reveal={visible ? '' : undefined}>
+    <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2 text-sm">
+      <Link className="relative z-10 font-semibold hover:underline" to={to}>{label}</Link>
+      <span key={replay} className="text-xs tabular-nums text-muted sm:text-sm">
+        <CountUp value={value} active={visible} /> / {goal.toLocaleString('vi-VN')}
+        <strong className="ml-2 inline-block min-w-16 text-right text-ink sm:min-w-20">
+          <CountUp value={100 * value / goal} fractional active={visible} />%
+        </strong>
+      </span>
+    </div>
+    <div className="bar-track h-2.5 overflow-hidden rounded-full bg-line" role="progressbar" aria-label={label}
+      aria-valuenow={value} aria-valuemin={0} aria-valuemax={goal}>
+      <div key={replay} className={`bar-fill h-full rounded-full ${color}`}
+        style={{ width: `${100 * value / goal}%`, minWidth: value ? 3 : 0 }} />
+    </div>
+    {value > 0 && <button type="button" className="replay-meter absolute inset-0 hidden cursor-pointer rounded"
+      aria-label={`Phát lại hiệu ứng ${label}`} title="Phát lại hiệu ứng"
+      onClick={() => { setVisible(true); setReplay(n => n + 1); }} />}
+  </div>;
+}
+
 function ContentProgress({ summary, progress, vocab, previous }: {
   summary: ReturnType<typeof progressSeries>; progress: ReturnType<typeof topicProgress>;
   vocab: ReturnType<typeof vocabularyProgress>; previous?: Visit;
@@ -66,21 +110,7 @@ function ContentProgress({ summary, progress, vocab, previous }: {
           unit="câu" detail={`Xong ${complete}/${topics} chuyên đề`} />
       </div>
       <div className="grid gap-3">
-        {series.map(({ label, value, goal, color, to }, i) => goal > 0 && (
-          <div key={label} ref={revealOnScroll} className="scroll-in">
-            <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2 text-sm">
-              <Link className="font-semibold hover:underline" to={to}>{label}</Link>
-              <span className="text-xs tabular-nums text-muted sm:text-sm">
-                <CountUp value={value} from={previous?.counts[label]} /> / {goal.toLocaleString('vi-VN')}
-                <strong className="ml-2 inline-block min-w-16 text-right text-ink sm:min-w-20">{progressPercent(value, goal)}</strong>
-              </span>
-            </div>
-            <div className="bar-track h-2.5 overflow-hidden rounded-full bg-line" role="progressbar" aria-label={label}
-              aria-valuenow={value} aria-valuemin={0} aria-valuemax={goal}>
-              <div className={`bar-fill h-full rounded-full ${color}`} style={{ animationDelay: `${i * 45}ms`, width: `${100 * value / goal}%`, minWidth: value ? 3 : 0 }} />
-            </div>
-          </div>
-        ))}
+        {series.map(row => row.goal > 0 && <ProgressRow key={row.label} row={row} />)}
       </div>
     </div>
     <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 text-sm">
