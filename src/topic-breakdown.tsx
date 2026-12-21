@@ -23,18 +23,18 @@ function TopicPool({ row, test = false }: { row: TopicRow; test?: boolean }) {
   const done = test ? row.tests : row.practice;
   const label = test ? 'Kiểm tra' : 'Luyện';
   const left = goal - done;
-  return <Link to={topicLink(row.id, test, done > 0 && left > 0)}
-    aria-label={`${label} · ${row.title} · ${done}/${goal} câu, còn ${left} câu`}
-    className="group block min-w-0 rounded-md py-1 text-sm">
-    <span className="flex flex-wrap items-center justify-between gap-x-1">
+  return <div className="min-w-0 py-1 text-sm">
+    <Link to={topicLink(row.id, test, done > 0 && left > 0)}
+      aria-label={`${label} · ${row.title} · ${done}/${goal} câu, còn ${left} câu`}
+      className="group flex flex-wrap items-center justify-between gap-x-1 rounded-md">
       <span className={`inline-flex items-center gap-1 font-semibold group-hover:underline ${test ? 'text-good' : 'text-brand'}`}>
         {label}<ArrowUpRight size={14} aria-hidden="true" />
       </span>
       <span className="font-semibold tabular-nums">{done}/{goal}</span>
-    </span>
-    <ProgressBar value={done} total={goal} color={test ? 'bg-good' : 'bg-brand'} compact />
+    </Link>
+    <ProgressBar label={`${label} · ${row.title}`} value={done} total={goal} color={test ? 'bg-good' : 'bg-brand'} compact />
     <span className="text-xs text-muted">{left ? `Còn ${left} câu` : 'Đã làm đủ'}</span>
-  </Link>;
+  </div>;
 }
 
 const previewSize = 5;
@@ -127,7 +127,7 @@ function Breakdown({ rows, vocabulary = false, parts }: { rows: Row[]; vocabular
         <h3><Link to={`/learn/${row.id}`} className="font-semibold hover:underline">
           {row.title} <ArrowUpRight size={14} className="inline text-brand" aria-hidden="true" />
         </Link></h3>
-        <LessonMeter row={row} />
+        <LessonMeter row={row} label={row.title} />
         <Link to={`/learn/${row.next ?? row.id}`} className={`${secondary} w-fit xl:min-w-26`}>
           {row.left ? row.learned ? 'Học tiếp' : 'Bắt đầu' : 'Ôn lại'}
         </Link>
@@ -135,7 +135,7 @@ function Breakdown({ rows, vocabulary = false, parts }: { rows: Row[]; vocabular
         <h3><Link to={`/vocabulary?node=${row.id}`} className="font-semibold hover:underline">
           {row.title} <ArrowUpRight size={14} className="inline text-brand" aria-hidden="true" />
         </Link></h3>
-        <VocabularyMeter known={row.known} total={row.total} nodeId={row.id} />
+        <VocabularyMeter label={row.title} known={row.known} total={row.total} nodeId={row.id} />
       </li> : <li ref={revealOnScroll} key={row.id} className="scroll-in grid grid-cols-2 items-center gap-x-5 gap-y-2 py-3 lg:grid-cols-[1.4fr_1fr_1fr] lg:gap-x-8">
         <div className="col-span-2 lg:col-span-1">
           <h3 className="font-semibold">{row.title}</h3>

@@ -4,7 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { authoring, catalogTotals, loadQuestions, loadAnswers, studyVersion } from './content';
 import type { Catalog } from './content';
 import { ArrowRight, Flame, Target } from 'lucide-react';
-import { CountUp, revealOnScroll } from './common/motion';
+import { CountUp, ReplayChart } from './common/motion';
 import { ActivityChart } from './common/activity-chart';
 import { activityWindow, dailyGoal, loadLearningHistory } from './learning-stats';
 import { clearProgress, createAttempt, db, exposedFamilies, exportBackup, mergeBackup, parseBackup } from './storage';
@@ -129,7 +129,7 @@ function LearningCharts({ daily }: { daily: Awaited<ReturnType<typeof loadLearni
           </span>
         </div>
         <div className="flex flex-wrap items-center justify-evenly gap-4">
-          <div key={period} ref={revealOnScroll} className="scroll-in relative grid size-32 place-content-center text-center sm:size-36">
+          <ReplayChart label="Tỷ lệ đúng" key={period} className="grid rounded-full size-32 place-content-center text-center sm:size-36">
             <svg viewBox="0 0 100 100" aria-hidden="true" className="absolute inset-0 size-full -rotate-90" fill="none" strokeWidth="9">
               <circle className="draw" cx="50" cy="50" r="44" pathLength={100} strokeDasharray="100 100" stroke="#ffffff26" />
               {correct > 0 && <circle className="draw" cx="50" cy="50" r="44" pathLength={100}
@@ -139,7 +139,7 @@ function LearningCharts({ daily }: { daily: Awaited<ReturnType<typeof loadLearni
             </svg>
             <strong className="ring-value text-3xl tabular-nums">{total ? <><CountUp value={Math.round(percent)} />%</> : '—'}</strong>
             <span className="text-xs text-blue-100">Tỷ lệ đúng</span>
-          </div>
+          </ReplayChart>
           <dl className="space-y-2 text-sm tabular-nums">
             {[
               ['Đúng', correct, 'bg-teal-300'], ['Sai', total - correct, 'bg-orange-300'],
@@ -150,14 +150,16 @@ function LearningCharts({ daily }: { daily: Awaited<ReturnType<typeof loadLearni
             </div>)}
           </dl>
         </div>
-        <div ref={revealOnScroll} className="border-t border-white/20 pt-4">
-          <div className="flex items-center justify-between gap-2 text-sm font-semibold">
-            <span className="flex items-center gap-2"><Target size={17} aria-hidden="true" />Mục tiêu hôm nay</span>
-            <span><CountUp value={today} />/{dailyGoal} câu</span>
-          </div>
-          <div className="bar-track my-2 h-2 overflow-hidden rounded-full bg-white/20">
-            <div className="bar-fill h-full rounded-full bg-teal-300" style={{ width: `${Math.min(100, 100 * today / dailyGoal)}%` }} />
-          </div>
+        <div className="border-t border-white/20 pt-4">
+          <ReplayChart label="Mục tiêu hôm nay">
+            <div className="flex items-center justify-between gap-2 text-sm font-semibold">
+              <span className="flex items-center gap-2"><Target size={17} aria-hidden="true" />Mục tiêu hôm nay</span>
+              <span><CountUp value={today} />/{dailyGoal} câu</span>
+            </div>
+            <div className="bar-track my-2 h-2 overflow-hidden rounded-full bg-white/20">
+              <div className="bar-fill h-full rounded-full bg-teal-300" style={{ width: `${Math.min(100, 100 * today / dailyGoal)}%` }} />
+            </div>
+          </ReplayChart>
           <Link className="flex min-h-10 items-center justify-between gap-2 text-sm font-semibold text-teal-200 hover:underline"
             to={today >= dailyGoal ? '/review' : '/practice'}>
             {today >= dailyGoal ? 'Đạt mục tiêu! Mở Sổ lỗi' : today ? `Còn ${dailyGoal - today} câu nữa. Luyện tiếp` : 'Bắt đầu luyện tập'}
@@ -203,15 +205,15 @@ export function Progress({ catalog }: { catalog: Catalog }) {
             </Link>
           </th>
           <td className="min-w-36 p-3">
-            {skill.first.total ? <>
+            {skill.first.total ? <ReplayChart label={`Đúng lần đầu · ${skillTitles.get(skill.id) ?? skill.id}`}>
               <div className="flex justify-between gap-2 tabular-nums">
-                <span>{skill.first.correct}/{skill.first.total}</span>
-                <strong>{Math.round(100 * skill.first.correct / skill.first.total)}%</strong>
+                <span><CountUp value={skill.first.correct} />/{skill.first.total}</span>
+                <strong><CountUp value={Math.round(100 * skill.first.correct / skill.first.total)} />%</strong>
               </div>
-              <div ref={revealOnScroll} className="mt-1 h-2 overflow-hidden rounded-full bg-line">
+              <div className="bar-track mt-1 h-2 overflow-hidden rounded-full bg-line">
                 <div className="bar-fill h-full rounded-full bg-brand" style={{ width: `${100 * skill.first.correct / skill.first.total}%` }} />
               </div>
-            </> : 'Chưa có mẫu'}
+            </ReplayChart> : 'Chưa có mẫu'}
           </td>
           <td className="p-3">{skill.unseen.total ? `${skill.unseen.correct}/${skill.unseen.total}` : 'Chưa có mẫu'}</td>
           <td className="p-3">{skill.families}</td>

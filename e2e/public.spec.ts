@@ -307,9 +307,10 @@ test('waits for the vocabulary track and replays the fill on demand', async ({ p
   await expect(track).toHaveAttribute('aria-valuenow', '1');
   const replay = page.getByRole('button', { name: 'Phát lại hiệu ứng Từ vựng đã thuộc' });
   await track.evaluate(el => {
-    el.addEventListener('animationstart', event => {
+    el.closest('.replay-chart')!.addEventListener('animationstart', event => {
       if ((event as AnimationEvent).animationName === 'grow-x') {
-        el.setAttribute('data-starts', String(Number(el.getAttribute('data-starts')) + 1));
+        const chart = event.currentTarget as HTMLElement;
+        chart.dataset.starts = String(Number(chart.dataset.starts ?? 0) + 1);
       }
     });
     window.scrollBy(0, el.getBoundingClientRect().top - innerHeight - 4);
@@ -318,13 +319,54 @@ test('waits for the vocabulary track and replays the fill on demand', async ({ p
   await expect(track).not.toBeInViewport();
   await expect(track.locator('.bar-fill')).toHaveCSS('animation-name', 'none');
   await track.evaluate(el => el.scrollIntoView({ block: 'center' }));
-  await expect(track).toHaveAttribute('data-starts', '1');
+  await expect(track.locator('..')).toHaveAttribute('data-starts', '1');
   await replay.click();
-  await expect(track).toHaveAttribute('data-starts', '2');
+  await expect(track.locator('..')).toHaveAttribute('data-starts', '2');
   await expect(track).toHaveAttribute('aria-valuenow', '1');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(replay).toBeHidden();
   await expect(track.locator('.bar-fill')).toHaveCSS('animation-name', 'none');
+});
+
+test('replays rings and daily plots without losing day selection', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto('./');
+  const overall = page.getByRole('progressbar', { name: 'Toàn bộ website' });
+  await overall.evaluate(el => window.scrollBy(0, el.getBoundingClientRect().top - innerHeight + 50));
+  await expect(overall).toBeInViewport();
+  await expect(overall).toHaveCSS('animation-name', 'none');
+  await overall.evaluate(el => el.scrollIntoView({ block: 'center' }));
+  await expect(overall).toHaveCSS('animation-name', 'sweep');
+
+  const replay = async (label: string, selector: string, animation: string) => {
+    const button = page.getByRole('button', { name: `Phát lại hiệu ứng ${label}`, exact: true });
+    const visual = button.locator('..').locator(selector).first();
+    await button.evaluate(el => el.scrollIntoView({ block: 'center' }));
+    await expect(visual).toHaveCSS('animation-name', animation);
+    const original = await visual.elementHandle();
+    await button.click();
+    await expect.poll(() => original.evaluate(el => el.isConnected)).toBe(false);
+    await expect(visual).toHaveCSS('animation-name', animation);
+  };
+  await replay('Toàn bộ website', '.sweep', 'sweep');
+  await replay('Câu chuyên đề', '.sweep', 'sweep');
+  await replay('Mục tiêu hôm nay', '.draw', 'draw');
+  await page.goto('./progress/');
+  await replay('Tỷ lệ đúng', '.draw', 'draw');
+  await replay('Mục tiêu hôm nay', '.bar-fill', 'grow-x');
+  await page.getByRole('button', { name: '14 ngày', exact: true }).click();
+  const plot = page.locator('.activity-plot');
+  const day = plot.getByRole('button').first();
+  await expect(plot.getByRole('button')).toHaveCount(14);
+  for (const selector of ['.activity-bar', 'svg.trace']) {
+    if (selector === 'svg.trace') await page.getByRole('button', { name: 'Tỷ lệ đúng', exact: true }).click();
+    const original = await plot.locator(selector).first().elementHandle();
+    await day.click();
+    await expect(day).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(() => original.evaluate(el => el.isConnected)).toBe(false);
+    await expect(plot.locator(selector).first()).toHaveCSS('animation-name', selector === 'svg.trace' ? 'trace' : 'grow-y');
+  }
 });
 
 test('replays chart motion with one answer on reload and navigation', async ({ page }) => {

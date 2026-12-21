@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from './common/navigation';
 import { ArrowRight, BookOpen, ClipboardCheck, Crosshair, Flame, Repeat2, Target } from 'lucide-react';
@@ -6,7 +6,7 @@ import type { Catalog, Node } from './content';
 import { authoring, catalogTotals } from './content';
 import { progressSeries, studyAwards } from './study-awards';
 import { Achievements } from './achievements';
-import { Confetti, CountUp, revealOnScroll } from './common/motion';
+import { Confetti, CountUp, ReplayChart, revealOnScroll } from './common/motion';
 import { ActivityChart } from './common/activity-chart';
 import { ChapterBreakdown, TopicBreakdown, VocabularyBreakdown } from './topic-breakdown';
 import { activityWindow, curriculumProgress, dailyGoal, loadLearningHistory, progressPercent, topicProgress } from './learning-stats';
@@ -20,15 +20,17 @@ function ProgressRing({ label, value, goal, color, unit, detail }: {
   label: string; value: number; goal: number; color: string; unit: string; detail: string;
 }) {
   const percentage = progressPercent(value, goal);
-  return <div ref={revealOnScroll} className="scroll-in flex min-w-0 flex-col items-center gap-2 text-center sm:flex-row sm:gap-4 sm:text-left">
-    <div className="sweep grid size-28 shrink-0 place-items-center rounded-full sm:size-32"
-      role="progressbar" aria-label={label} aria-valuemin={0} aria-valuenow={value} aria-valuemax={goal}
-      aria-valuetext={percentage}
-      style={{ background: `conic-gradient(${color} calc(${100 * value / goal}% * var(--sweep, 1)), var(--color-line) 0 calc(100% * var(--sweep, 1)), transparent 0)` }}>
-      <div className="grid size-23 place-items-center rounded-full bg-panel text-base font-bold tabular-nums sm:size-26 sm:text-lg">
-        <span className="ring-value"><CountUp value={goal ? 100 * value / goal : 0} fractional />%</span>
+  return <div className="flex min-w-0 flex-col items-center gap-2 text-center sm:flex-row sm:gap-4 sm:text-left">
+    <ReplayChart label={label} className="size-28 shrink-0 rounded-full sm:size-32">
+      <div className="sweep grid size-full place-items-center rounded-full"
+        role="progressbar" aria-label={label} aria-valuemin={0} aria-valuenow={value} aria-valuemax={goal}
+        aria-valuetext={percentage}
+        style={{ background: `conic-gradient(${color} calc(${100 * value / goal}% * var(--sweep, 1)), var(--color-line) 0 calc(100% * var(--sweep, 1)), transparent 0)` }}>
+        <div className="grid size-23 place-items-center rounded-full bg-panel text-base font-bold tabular-nums sm:size-26 sm:text-lg">
+          <span className="ring-value"><CountUp value={goal ? 100 * value / goal : 0} fractional />%</span>
+        </div>
       </div>
-    </div>
+    </ReplayChart>
     <div>
       <h3 className="font-bold">{label}</h3>
       <p className="mt-1 text-sm tabular-nums">{value.toLocaleString('vi-VN')} / {goal.toLocaleString('vi-VN')} {unit}</p>
@@ -39,46 +41,22 @@ function ProgressRing({ label, value, goal, color, unit, detail }: {
 
 function ProgressRow({ row }: { row: ReturnType<typeof progressSeries>['series'][number] }) {
   const { label, value, goal, color, to } = row;
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-  const [replay, setReplay] = useState(0);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (!window.IntersectionObserver) {
-      setVisible(true);
-      return;
-    }
-    // The label enters first. Wait for the bar below it to clear the edge of the viewport.
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) setVisible(false);
-        else if (entry.intersectionRatio >= 0.99) setVisible(true);
-      }
-    }, { rootMargin: '-64px 0px', threshold: [0, 0.99] });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  return <div ref={ref} className="content-meter relative" data-reveal={visible ? '' : undefined}>
+  return <ReplayChart label={label}>
     <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2 text-sm">
       <Link className="relative z-10 font-semibold hover:underline" to={to}>{label}</Link>
-      <span key={replay} className="text-xs tabular-nums text-muted sm:text-sm">
-        <CountUp value={value} active={visible} /> / {goal.toLocaleString('vi-VN')}
+      <span className="text-xs tabular-nums text-muted sm:text-sm">
+        <CountUp value={value} /> / {goal.toLocaleString('vi-VN')}
         <strong className="ml-2 inline-block min-w-16 text-right text-ink sm:min-w-20">
-          <CountUp value={100 * value / goal} fractional active={visible} />%
+          <CountUp value={100 * value / goal} fractional />%
         </strong>
       </span>
     </div>
     <div className="bar-track h-2.5 overflow-hidden rounded-full bg-line" role="progressbar" aria-label={label}
       aria-valuenow={value} aria-valuemin={0} aria-valuemax={goal}>
-      <div key={replay} className={`bar-fill h-full rounded-full ${color}`}
+      <div className={`bar-fill h-full rounded-full ${color}`}
         style={{ width: `${100 * value / goal}%`, minWidth: value ? 3 : 0 }} />
     </div>
-    {value > 0 && <button type="button" className="replay-meter absolute inset-0 hidden cursor-pointer rounded"
-      aria-label={`Phát lại hiệu ứng ${label}`} title="Phát lại hiệu ứng"
-      onClick={() => { setVisible(true); setReplay(n => n + 1); }} />}
-  </div>;
+  </ReplayChart>;
 }
 
 function ContentProgress({ summary, progress, vocab, previous }: {
@@ -218,7 +196,7 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
           </Link>
         </div>
       </div>
-      <div ref={history ? revealOnScroll : undefined} className={`scroll-in relative mx-auto grid size-44 shrink-0 place-items-center rounded-full bg-navy/60 sm:mx-0 xl:mr-14 xl:size-48 ${reachedGoal ? 'shine' : ''}`}>
+      <ReplayChart label="Mục tiêu hôm nay" ready={!!history} className={`mx-auto grid size-44 shrink-0 place-items-center rounded-full bg-navy/60 sm:mx-0 xl:mr-14 xl:size-48 ${reachedGoal ? 'shine' : ''}`}>
         <svg className="absolute inset-0 size-full -rotate-90" viewBox="0 0 120 120" aria-hidden="true">
           <circle className="draw" cx="60" cy="60" r="54" pathLength={100} strokeDasharray="100 100" stroke="#ffffff26" strokeWidth="7" fill="none" />
           {progress > 0 && <circle className="draw" cx="60" cy="60" r="54" pathLength={100} strokeDasharray={`${progress * 100} 100`}
@@ -226,10 +204,10 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
         </svg>
         <div className="text-center">
           <Target className="mx-auto mb-1 text-teal-200" size={20} aria-hidden="true" />
-          <strong className="text-4xl tabular-nums"><CountUp value={today.total} from={previous?.day === today.day ? previous.today : 0} /><span className="text-lg font-medium text-blue-100"> / {goal}</span></strong>
+          <strong className="text-4xl tabular-nums"><CountUp value={today.total} /><span className="text-lg font-medium text-blue-100"> / {goal}</span></strong>
           <p className="text-sm text-blue-100">câu hôm nay</p>
         </div>
-      </div>
+      </ReplayChart>
     </section>
     <div className="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
       {metrics.map(({ label, value, Icon, color, to }) => <Link ref={revealOnScroll} to={to} key={label} className={`scroll-in lift ${card} flex flex-wrap items-center gap-3 p-4 hover:border-brand`}>

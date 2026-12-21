@@ -1,26 +1,31 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Award, Trophy } from 'lucide-react';
 
 const listeners = new WeakMap<Element, (visible: boolean) => void>();
 let observer: IntersectionObserver | undefined;
+let chartObserver: IntersectionObserver | undefined;
 
-function observe(element: HTMLElement, update: (visible: boolean) => void) {
+function observe(element: HTMLElement, update: (visible: boolean) => void, chart = false) {
   if (!window.IntersectionObserver) {
     update(true);
     return;
   }
-  observer ??= new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      // The shortest columns sit at the bottom of the plot. Wait until their baseline is visible.
-      const threshold = entry.target.classList.contains('activity-plot') ? 0.85 : 0.2;
-      if (!entry.isIntersecting) listeners.get(entry.target)?.(false);
-      else if (entry.intersectionRatio >= threshold) listeners.get(entry.target)?.(true);
-    }
-  }, { threshold: [0, 0.2, 0.85] });
+  function createObserver(threshold: number, rootMargin: string) {
+    return new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) listeners.get(entry.target)?.(false);
+        else if (entry.intersectionRatio >= threshold) listeners.get(entry.target)?.(true);
+      }
+    }, { threshold: [0, threshold], rootMargin });
+  }
+  // Wait until the baseline or bottom arc has cleared the edge of the viewport.
+  const target = chart
+    ? chartObserver ??= createObserver(0.99, '-48px 0px')
+    : observer ??= createObserver(0.2, '0px');
   listeners.set(element, update);
-  observer.observe(element);
+  target.observe(element);
   return () => {
-    observer?.unobserve(element);
+    target.unobserve(element);
     listeners.delete(element);
   };
 }
@@ -29,37 +34,57 @@ export function revealOnScroll(element: HTMLElement | null) {
   if (element) return observe(element, visible => element.toggleAttribute('data-reveal', visible));
 }
 
+const ChartActive = createContext(false);
+
+export function useChartMotion(ready = true) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  const [run, setRun] = useState(0);
+  useEffect(() => {
+    if (ready && ref.current) return observe(ref.current, setVisible, true);
+  }, [ready]);
+  function replay() {
+    setVisible(true);
+    setRun(n => n + 1);
+  }
+  return { ref, active: ready && visible, run, replay };
+}
+
+export function ReplayChart({ label, className = '', ready = true, children }: {
+  label: string; className?: string; ready?: boolean; children: ReactNode;
+}) {
+  const { ref, active, run, replay } = useChartMotion(ready);
+  return <div ref={ref} data-reveal={active ? '' : undefined} className={`replay-chart relative ${className}`}>
+    <ChartActive.Provider key={run} value={active}>{children}</ChartActive.Provider>
+    {ready && <button type="button" className="replay-meter absolute inset-0 hidden cursor-pointer rounded-[inherit]"
+      aria-label={`Phát lại hiệu ứng ${label}`} title="Phát lại hiệu ứng" onClick={replay} />}
+  </div>;
+}
+
 const number = new Intl.NumberFormat('vi-VN');
 const decimal = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 
-export function CountUp({ value, from = 0, fractional = false, active: controlled }: {
-  value: number; from?: number; fractional?: boolean; active?: boolean;
-}) {
+export function CountUp({ value, fractional = false }: { value: number; fractional?: boolean }) {
   const format = fractional ? decimal : number;
   const ref = useRef<HTMLSpanElement>(null);
-  const [inView, setInView] = useState(false);
-  const active = controlled ?? inView;
-  useEffect(() => {
-    if (controlled === undefined && ref.current) return observe(ref.current, setInView);
-  }, [controlled]);
+  const active = useContext(ChartActive);
   useEffect(() => {
     const el = ref.current;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (!el || !active || !value || reduced.matches || document.documentElement.dataset.motion !== 'on') return;
     const start = performance.now();
-    const initial = from < value ? from : 0;
     const counter = el.lastElementChild as HTMLElement;
     let id: number;
     function frame(now: number) {
       const t = reduced.matches || document.documentElement.dataset.motion !== 'on' ? 1 : Math.min(1, Math.max(0, now - start - 160) / 1050);
-      const current = initial + (value - initial) * t * t * (3 - 2 * t);
+      const current = value * t * t * (3 - 2 * t);
       counter.dataset.rolling = format.format(fractional ? current : Math.round(current));
       if (t < 1) id = requestAnimationFrame(frame);
       else delete counter.dataset.rolling;
     }
     id = requestAnimationFrame(frame);
     return () => { cancelAnimationFrame(id); delete counter.dataset.rolling; };
-  }, [value, from, active, format, fractional]);
+  }, [value, active, format, fractional]);
   return <span ref={ref} className="counter relative inline-block tabular-nums">
     <span>{format.format(value)}</span><span aria-hidden="true" className="rolling" />
   </span>;

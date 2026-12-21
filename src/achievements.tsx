@@ -30,7 +30,7 @@ export function Achievements({ awards }: { awards: ReturnType<typeof achievement
         <div className="grow">
           <p className="text-xs font-bold uppercase tracking-wider text-teal-200">Mốc gần nhất</p>
           <p className="my-1 font-bold">{next.title} <span className="text-sm font-normal text-blue-100">· {format(next.value)}/{format(next.goal)} {next.unit}</span></p>
-          <ProgressBar value={next.value} total={next.goal} color="bg-teal-300" compact />
+          <ProgressBar label={`Mốc gần nhất · ${next.title}`} value={next.value} total={next.goal} color="bg-teal-300" compact />
         </div>
         {next.to !== '/' && <Link to={next.to} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-teal-300 px-3 text-sm font-bold text-navy hover:bg-teal-200">
           Học tiếp <ArrowRight size={16} aria-hidden="true" />
@@ -59,7 +59,7 @@ export function Achievements({ awards }: { awards: ReturnType<typeof achievement
           <div className="w-full min-w-0 text-sm"><strong>{title}</strong>
             <p className="mt-1 text-xs text-muted">{format(Math.min(value, goal))}/{format(goal)} {unit}</p>
             {earned ? <span className="inline-flex items-center gap-1 text-xs font-semibold text-good"><Check aria-hidden="true" size={13} />Đã đạt</span>
-              : <ProgressBar value={value} total={goal} color="bg-brand" compact />}
+              : <ProgressBar label={title} value={value} total={goal} color="bg-brand" compact />}
           </div>
         </li>;
       })}
