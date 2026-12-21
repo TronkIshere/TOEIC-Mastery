@@ -248,11 +248,14 @@ export const loadQuestions = (version: string, skill: string) => studyOrRelease(
 export const loadAnswers = (version: string, skill: string) => studyOrRelease(version, `answers/${safeKey.parse(skill)}.json`, answerPack);
 // Saved sessions retain the actual questions and options they started with.
 export async function loadSessionAnswers(version: string, skill: string, questions: Question[]) {
-  const current = await loadAnswers(version, skill);
+  return sessionKeys(version, skill, questions.filter(q => q.skill === skill), await loadAnswers(version, skill));
+}
+
+async function sessionKeys(version: string, id: string, questions: Question[], current: Record<string, Answer>) {
   if (version !== studyVersion) return current;
-  const changed = questions.filter(q => q.skill === skill && (current[q.id]?.revision ?? 0) > q.revision);
+  const changed = questions.filter(q => (current[q.id]?.revision ?? 0) > q.revision);
   if (!changed.length) return current;
-  const previous = await loadAnswers(version, `archive-${skill}`);
+  const previous = await loadAnswers(version, `archive-${id}`);
   const keys = { ...current };
   for (const q of changed) keys[q.id] = validateAnswer(q, previous[q.id]);
   return keys;
@@ -265,7 +268,10 @@ export function loadExam(version: string, id: string) {
   return studyOrRelease(version, `mocks/${safeKey.parse(id)}/exam.json`, examSchema.refine(exam =>
     exam.questions.every(q => q.status === status) && exam.assets.every(asset => asset.path.startsWith(prefix))));
 }
-export const loadExamAnswers = (version: string, id: string) => studyOrRelease(version, `mocks/${safeKey.parse(id)}/answers.json`, answerPack);
+export async function loadExamAnswers(version: string, id: string, questions: Question[]) {
+  const current = await studyOrRelease(version, `mocks/${safeKey.parse(id)}/answers.json`, answerPack);
+  return sessionKeys(version, id, questions, current);
+}
 
 export function fold(text: string) {
   return text.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/đ/g, 'd').trim();

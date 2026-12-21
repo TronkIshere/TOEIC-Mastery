@@ -80,6 +80,7 @@ def main():
     vocab, vocab_count, vocab_files = export_study_vocabulary(root, curriculum, original)
     skills, exercise_files = export_study_exercises(root, nodes, vocab)
     exercise_files.extend(export_extra(root, skills))
+    exercise_files.extend(path.relative_to(root).as_posix() for path in (root / 'answers').glob('archive-mock-*.json'))
     export_mock_guides(root, mocks)
     exercise_files.extend(export_review_bank(root, mocks))
     topic_ids = [bucket["id"] for bucket in read(content / "manifest.json")["buckets"]]

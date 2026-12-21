@@ -224,7 +224,9 @@ def export_mock_guides(root, mocks):
         folder = root/'mocks'/entry['id']
         answers = read(folder/'answers.json')
         for q in read(folder/'exam.json')['questions']:
-            counts[enrich_mock(q,answers[q['id']])]+=1
+            answer = answers[q['id']]
+            if answer.get('revision') != q['revision']:
+                counts[enrich_mock(q, answer)] += 1
         write(folder/'answers.json',answers)
     return counts
 
@@ -232,10 +234,16 @@ def export_mock_guides(root, mocks):
 def export_review_bank(root, mocks):
     """Rebuild Part answer keys and the small ID index for pre-existing local history."""
     codes = {}
+    archived = {}
     for form in mocks:
         if form.get('studyPlayable'):
             form_id = form['id']
             answers = read(root / 'mocks' / form_id / 'answers.json')
+            archive = root / 'answers' / f'archive-{form_id}.json'
+            if archive.is_file():
+                for qid, prior in read(archive).items():
+                    if prior['errorCode'] != answers[qid]['errorCode']:
+                        archived[qid] = prior['errorCode']
             codes[form_id] = [answers[f'{form_id}-q{i:03}']['errorCode'] for i in range(1, 201)]
     for part in range(1, 8):
         skill = f'part-{part}'
@@ -251,6 +259,7 @@ def export_review_bank(root, mocks):
         write(path, answers)
         codes[skill] = [answers[f'study-{skill}-{i:02}']['errorCode'] for i in range(1, 301)]
     write(root.parents[1] / 'src/common/review-codes.json', codes)
+    write(root.parents[1] / 'src/common/previous-mock-codes.json', archived)
     return [f'{folder}/review-part-{p}.json' for p in range(2, 8) for folder in ('questions', 'answers')] + [
         path.relative_to(root).as_posix() for path in sorted((root / 'audio/review').glob('*.mp3'))]
 

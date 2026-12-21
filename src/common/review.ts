@@ -1,7 +1,9 @@
 import type { Answer, Question } from '../content';
 import codes from './review-codes.json';
+import previousCodes from './previous-mock-codes.json';
 
 const index: Record<string, string[]> = codes;
+const previous: Record<string, string> = previousCodes;
 
 // Resolve snapshots and backups created before the Part banks shared codes.
 export function reviewCode(id: string, saved?: string) {
@@ -9,7 +11,7 @@ export function reviewCode(id: string, saved?: string) {
   if (id.startsWith('study-tense-') && !id.startsWith('study-tense-present-simple-')) {
     return saved?.replace(/_MEANING$/, '_CONTEXT');
   }
-  if (!match) return saved;
+  if (!match || (saved && previous[id] === saved)) return saved;
   return index[match[1] ?? match[3]]?.[Number(match[2] ?? match[4]) - 1] ?? saved;
 }
 

@@ -44,7 +44,7 @@ export async function loadListening(exam: ExamPack): Promise<ListeningMedia> {
   }
   try {
     for (const asset of exam.assets) {
-      const response = await fetch(assetUrl(asset.path));
+      const response = await fetch(`${assetUrl(asset.path)}?v=${asset.sha256}`);
       if (!response.ok) throw new Error(`Không tải được tài nguyên ${asset.path}.`);
       const buffer = await response.arrayBuffer();
       if (buffer.byteLength !== asset.bytes) throw new Error(`Sai kích thước tệp ${asset.path}.`);

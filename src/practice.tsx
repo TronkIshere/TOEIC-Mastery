@@ -426,7 +426,7 @@ function Player({ attempt }: { attempt: Attempt }) {
     try {
       const unansweredKeys = attempt.questions.filter(item => !attempt.results[item.id]);
       const keys = attempt.exam
-        ? [await loadExamAnswers(attempt.version, attempt.exam.id)]
+        ? [await loadExamAnswers(attempt.version, attempt.exam.id, unansweredKeys)]
         : await Promise.all([...new Set(unansweredKeys.map(answerPackId))].map(skill => loadSessionAnswers(attempt.version, skill, unansweredKeys.filter(item => answerPackId(item) === skill))));
       const answers = Object.assign({}, ...keys) as Record<string, Answer>;
       pending.current = false;
