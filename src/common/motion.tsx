@@ -11,11 +11,12 @@ function observe(element: HTMLElement, update: (visible: boolean) => void) {
   }
   observer ??= new IntersectionObserver(entries => {
     for (const entry of entries) {
-      // Wait for a visible portion, then rearm only after the whole row leaves.
+      // The shortest columns sit at the bottom of the plot. Wait until their baseline is visible.
+      const threshold = entry.target.classList.contains('activity-plot') ? 0.85 : 0.2;
       if (!entry.isIntersecting) listeners.get(entry.target)?.(false);
-      else if (entry.intersectionRatio >= 0.2) listeners.get(entry.target)?.(true);
+      else if (entry.intersectionRatio >= threshold) listeners.get(entry.target)?.(true);
     }
-  }, { threshold: [0, 0.2] });
+  }, { threshold: [0, 0.2, 0.85] });
   listeners.set(element, update);
   observer.observe(element);
   return () => {
@@ -29,8 +30,10 @@ export function revealOnScroll(element: HTMLElement | null) {
 }
 
 const number = new Intl.NumberFormat('vi-VN');
+const decimal = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 
-export function CountUp({ value, from = 0 }: { value: number; from?: number }) {
+export function CountUp({ value, from = 0, fractional = false }: { value: number; from?: number; fractional?: boolean }) {
+  const format = fractional ? decimal : number;
   const ref = useRef<HTMLSpanElement>(null);
   const [active, setActive] = useState(false);
   useEffect(() => {
@@ -45,16 +48,17 @@ export function CountUp({ value, from = 0 }: { value: number; from?: number }) {
     const counter = el.lastElementChild as HTMLElement;
     let id: number;
     function frame(now: number) {
-      const t = reduced.matches || document.documentElement.dataset.motion !== 'on' ? 1 : Math.min(1, Math.max(0, now - start) / 920);
-      counter.dataset.rolling = number.format(Math.round(value - (value - initial) * (1 - t) ** 3));
+      const t = reduced.matches || document.documentElement.dataset.motion !== 'on' ? 1 : Math.min(1, Math.max(0, now - start - 160) / 1050);
+      const current = initial + (value - initial) * t * t * (3 - 2 * t);
+      counter.dataset.rolling = format.format(fractional ? current : Math.round(current));
       if (t < 1) id = requestAnimationFrame(frame);
       else delete counter.dataset.rolling;
     }
     id = requestAnimationFrame(frame);
     return () => { cancelAnimationFrame(id); delete counter.dataset.rolling; };
-  }, [value, from, active]);
+  }, [value, from, active, format, fractional]);
   return <span ref={ref} className="counter relative inline-block tabular-nums">
-    <span>{number.format(value)}</span><span aria-hidden="true" className="rolling" />
+    <span>{format.format(value)}</span><span aria-hidden="true" className="rolling" />
   </span>;
 }
 

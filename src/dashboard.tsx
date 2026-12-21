@@ -24,9 +24,9 @@ function ProgressRing({ label, value, goal, color, unit, detail }: {
     <div className="sweep grid size-28 shrink-0 place-items-center rounded-full sm:size-32"
       role="progressbar" aria-label={label} aria-valuemin={0} aria-valuenow={value} aria-valuemax={goal}
       aria-valuetext={percentage}
-      style={{ background: `conic-gradient(${color} calc(${100 * value / goal}% * var(--sweep, 1)), var(--color-line) 0)` }}>
-      <div className="ring-value grid size-23 place-items-center rounded-full bg-panel text-base font-bold tabular-nums sm:size-26 sm:text-lg">
-        {percentage}
+      style={{ background: `conic-gradient(${color} calc(${100 * value / goal}% * var(--sweep, 1)), var(--color-line) 0 calc(100% * var(--sweep, 1)), transparent 0)` }}>
+      <div className="grid size-23 place-items-center rounded-full bg-panel text-base font-bold tabular-nums sm:size-26 sm:text-lg">
+        <span className="ring-value"><CountUp value={goal ? 100 * value / goal : 0} fractional />%</span>
       </div>
     </div>
     <div>
@@ -75,7 +75,7 @@ function ContentProgress({ summary, progress, vocab, previous }: {
                 <strong className="ml-2 inline-block min-w-16 text-right text-ink sm:min-w-20">{progressPercent(value, goal)}</strong>
               </span>
             </div>
-            <div className="h-2.5 overflow-hidden rounded-full bg-line" role="progressbar" aria-label={label}
+            <div className="bar-track h-2.5 overflow-hidden rounded-full bg-line" role="progressbar" aria-label={label}
               aria-valuenow={value} aria-valuemin={0} aria-valuemax={goal}>
               <div className={`bar-fill h-full rounded-full ${color}`} style={{ animationDelay: `${i * 45}ms`, width: `${100 * value / goal}%`, minWidth: value ? 3 : 0 }} />
             </div>
@@ -108,7 +108,7 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
   const study = catalog.status === 'study';
   const lexemes = useLiveQuery(() => study ? db.lexemes.toArray() : [], [study]);
   const totals = catalogTotals(catalog);
-  const history = useLiveQuery(() => loadLearningHistory(study ? 'study' : 'published').catch(() => undefined), [study]);
+  const history = useLiveQuery(() => loadLearningHistory(study ? 'study' : 'published').catch(() => null), [study]);
   const coverage = useMemo(() => topicProgress(catalog, history?.attempts ?? []), [catalog, history]);
   const reviews = useLiveQuery(() => db.reviews.where('dueAt').belowOrEqual(Date.now()).toArray().catch(() => [])) ?? [];
   const eligible = (history?.attempts ?? []).filter(a => authoring || !a.draft);
@@ -188,9 +188,9 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
           </Link>
         </div>
       </div>
-      <div ref={revealOnScroll} className={`scroll-in relative mx-auto grid size-44 shrink-0 place-items-center rounded-full bg-navy/60 sm:mx-0 xl:mr-14 xl:size-48 ${reachedGoal ? 'shine' : ''}`}>
+      <div ref={history ? revealOnScroll : undefined} className={`scroll-in relative mx-auto grid size-44 shrink-0 place-items-center rounded-full bg-navy/60 sm:mx-0 xl:mr-14 xl:size-48 ${reachedGoal ? 'shine' : ''}`}>
         <svg className="absolute inset-0 size-full -rotate-90" viewBox="0 0 120 120" aria-hidden="true">
-          <circle cx="60" cy="60" r="54" stroke="#ffffff26" strokeWidth="7" fill="none" />
+          <circle className="draw" cx="60" cy="60" r="54" pathLength={100} strokeDasharray="100 100" stroke="#ffffff26" strokeWidth="7" fill="none" />
           {progress > 0 && <circle className="draw" cx="60" cy="60" r="54" pathLength={100} strokeDasharray={`${progress * 100} 100`}
             stroke="#5eead4" strokeWidth="7" strokeLinecap="round" fill="none" />}
         </svg>
@@ -208,7 +208,10 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
       </Link>)}
     </div>
     <div className="mt-4 grid gap-4 xl:grid-cols-[1.8fr_1fr]">
-      <ActivityChart days={days} onPeriodChange={setPeriod} />
+      {history ? <ActivityChart days={days} onPeriodChange={setPeriod} />
+        : <div className={`${card} min-h-80 p-5 text-muted`} aria-busy={history === undefined}>
+          {history === null ? 'Không đọc được lịch sử làm bài trên thiết bị này.' : 'Đang tải biểu đồ…'}
+        </div>}
       <section className={`${card} flex flex-col gap-3 p-5`}>
         <h2 className="flex items-center gap-2 text-lg font-bold"><Repeat2 size={19} aria-hidden="true" /> Ưu tiên ôn lại</h2>
         {weak.length ? <ul className="grow divide-y divide-line">{weak.map(([id, count]) => <li key={id}>
@@ -223,7 +226,8 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
 
     {catalog.status === 'study' && <section className={`${card} mt-5 p-5`} aria-labelledby="project-progress">
       <h2 id="project-progress" className="mb-3 text-lg font-bold">Tiến độ nội dung</h2>
-      <ContentProgress summary={summary} progress={coverage} vocab={vocab} previous={previous} />
+      {ready ? <ContentProgress summary={summary} progress={coverage} vocab={vocab} previous={previous} />
+        : history !== null && <div className="min-h-96" aria-busy="true" />}
       <dl className="grid gap-3 sm:grid-cols-3">
         <div><dt className="font-semibold">Giáo trình</dt>
           <dd>{lessonGoal} bài đã mở trên web</dd>

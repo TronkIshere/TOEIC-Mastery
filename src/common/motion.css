@@ -7,7 +7,7 @@
 @keyframes sweep { from { --sweep: 0 } }
 @keyframes grow-x { from { transform: scaleX(0) } }
 @keyframes grow-y { from { transform: scaleY(0) } }
-@keyframes draw { from { stroke-dashoffset: 100 } to { stroke-dashoffset: 0 } }
+@keyframes draw { from { stroke-dasharray: 0 100 } }
 @keyframes trace { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0) } }
 @keyframes enter-view { from { opacity: .3; translate: 0 16px } }
 @keyframes arrive { from { opacity: 0; transform: translateY(7px) } }
@@ -46,12 +46,13 @@
     & .lift { transition: transform .18s, box-shadow .18s; }
     & .lift:hover { transform: translateY(-2px); box-shadow: 0 6px 16px #12375e14; }
     & .scroll-in[data-reveal] { animation: enter-view .55s ease-out backwards; }
-    & [data-reveal] .sweep { animation: sweep 1.15s ease-out; }
+    & [data-reveal] .sweep { animation: sweep 1.2s .15s ease-in-out backwards; }
     & [data-reveal] .ring-value, & [data-reveal] .medal { animation: pop .55s .12s ease-out backwards; }
     & [data-reveal] .trend-dot { animation: arrive .35s ease-out backwards; }
-    & :is(.reveal, [data-reveal]) .draw { animation: draw 1s ease-out; }
+    & :is(.reveal, [data-reveal]) .draw { animation: draw 1.2s .15s ease-in-out backwards; }
+    & [data-reveal] .bar-track { animation: trace .8s ease-out backwards; }
     & [data-reveal] :is(.bar-fill, .meter-fill) { transform-origin: left; animation: grow-x .94s ease-out both; }
-    & [data-reveal] .activity-bar { transform-origin: bottom; animation: grow-y .8s ease-out both; }
+    & [data-reveal] .activity-bar { transform-origin: bottom; animation: grow-y 1s ease-in-out both; }
     & [data-reveal] .trace { animation: trace .8s ease-out both; }
     & .meter-fill, & .bar-fill { transition: width .36s ease-out; }
     & .pop, & .flag[aria-pressed="true"] svg, & .marked:checked { animation: pop .26s ease-out; }

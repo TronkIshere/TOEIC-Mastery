@@ -295,6 +295,38 @@ test('dashboard animations wait for the row and replay on return', async ({ page
   await expect(bar).toHaveCSS('animation-name', 'none');
 });
 
+test('replays chart motion with one answer on reload and navigation', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await page.goto('./practice/?skill=tense-past-simple');
+  await page.getByLabel('Số câu').selectOption('1');
+  await page.getByRole('button', { name: 'Bắt đầu', exact: true }).click();
+  await page.getByRole('radio').first().click();
+  await page.getByRole('button', { name: 'Kiểm tra', exact: true }).click();
+  await expect(page.getByText(/Đúng · Đáp án|Chưa đúng · Đáp án/)).toBeVisible();
+  const verify = async (statistics: boolean) => {
+    const column = page.locator('.activity-bar').last();
+    await expect(column).toHaveCSS('animation-name', 'grow-y');
+    await expect.poll(() => column.evaluate(el => el.clientHeight)).toBeGreaterThan(40);
+    if (statistics) {
+      await expect(page.locator('[aria-labelledby="accuracy"] .draw').last()).toHaveCSS('animation-name', 'draw');
+      await expect(page.locator('[aria-labelledby="accuracy"] .bar-fill')).toHaveCSS('animation-name', 'grow-x');
+      await expect(page.locator('[aria-labelledby="accuracy"]')).toContainText('1/20 câu');
+    } else {
+      await expect(page.locator('main .draw').first()).toHaveCSS('animation-name', 'draw');
+      await expect(page.getByRole('progressbar', { name: 'Toàn bộ website' })).toHaveText('0,000%');
+    }
+  };
+  for (const statistics of [false, true]) {
+    await page.getByRole('link', { name: statistics ? 'Thống kê' : 'Trang chủ', exact: true }).click();
+    await verify(statistics);
+    await page.reload();
+    await verify(statistics);
+  }
+  await page.getByRole('link', { name: 'Trang chủ', exact: true }).click();
+  await verify(false);
+});
+
 test('respects reduced motion and the saved display setting without disabling card flips', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('./vocabulary/');

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ChartColumn, ChartLine } from 'lucide-react';
-import { type activityWindow, dailyGoal } from '../learning-stats';
+import type { activityWindow } from '../learning-stats';
 import { revealOnScroll } from './motion';
 import { card } from './ui';
 
@@ -14,7 +14,10 @@ export function ActivityChart({ days, onPeriodChange, showTrend }: {
   const period = days.length;
   const today = days[period - 1];
   const selected = days.find(d => d.day === selectedDay) ?? today;
-  const peak = Math.max(dailyGoal, ...days.map(d => d.total));
+  // Scale to the selected period. The daily target has its own progress bar.
+  const step = Math.max(1, Math.ceil(Math.max(...days.map(d => d.total)) / 3));
+  const peak = 3 * step;
+  const ticks = trend ? [100, 75, 50, 25, 0] : [peak, step * 2, step, 0];
   const total = days.reduce((sum, d) => sum + d.total, 0);
   const correct = days.reduce((sum, d) => sum + d.correct, 0);
   return <section className={`${card} flex min-w-0 flex-col justify-between p-5`} aria-labelledby="activity">
@@ -37,10 +40,11 @@ export function ActivityChart({ days, onPeriodChange, showTrend }: {
       <span className="flex items-center gap-1.5"><i className="size-2.5 rounded-sm bg-brand" />{correct} đúng</span>
       <span className="flex items-center gap-1.5"><i className="size-2.5 rounded-sm bg-orange-400" />{total - correct} sai</span>
     </div>
-    <div ref={revealOnScroll} key={`${period}-${trend}`} className={`scroll-in relative mt-4 flex ${trend ? 'ml-9' : ''}`}>
+    <div ref={revealOnScroll} key={`${period}-${trend}`} className="activity-plot scroll-in relative mt-4 ml-9 flex">
       <div aria-hidden="true" className="absolute inset-x-0 top-0 flex h-32 flex-col justify-between">
-        {(trend ? [100,75,50,25,0] : [0,1,2,3]).map(i => <div key={i} className="relative border-t border-dashed border-line">
-          {trend && <span className="absolute -left-10 -translate-y-1/2 text-xs text-muted">{i}%</span>}
+        {ticks.map(tick => <div key={tick} className="relative">
+          <div className="trace border-t border-dashed border-line" />
+          <span className="absolute -left-10 top-0 -translate-y-1/2 text-xs tabular-nums text-muted">{tick}{trend && '%'}</span>
         </div>)}
       </div>
       {trend && <svg aria-hidden="true" className="trace absolute inset-x-0 top-0 h-32 w-full text-brand" viewBox={`0 0 ${period} 100`} preserveAspectRatio="none">
@@ -61,7 +65,7 @@ export function ActivityChart({ days, onPeriodChange, showTrend }: {
             {total > 0 && <span style={{ bottom: `${100 * correct / total}%`, animationDelay: `${i * 700 / period}ms` }}
               className={`trend-dot absolute left-1/2 size-3 -translate-x-1/2 translate-y-1/2 rounded-full border-2 border-panel bg-brand ${day === selected.day ? 'ring-2 ring-brand' : ''}`} />}
           </span> : <span className="flex h-32 w-3/5 max-w-10 flex-col justify-end">
-            <span style={{ height: `${100 * total / peak}%`, animationDelay: `${i * 24}ms` }} className="activity-bar flex min-h-1 flex-col justify-end overflow-hidden rounded-t-md bg-line">
+            <span style={{ height: `${100 * total / peak}%`, animationDelay: `${120 + i * 280 / period}ms` }} className="activity-bar flex min-h-1 flex-col justify-end overflow-hidden rounded-t-md bg-line">
               <span style={{ height: `${100 * (total - correct) / (total || 1)}%` }} className="bg-orange-400" />
               <span style={{ height: `${100 * correct / (total || 1)}%` }} className="bg-brand" />
             </span>
@@ -73,5 +77,8 @@ export function ActivityChart({ days, onPeriodChange, showTrend }: {
     <p aria-live="polite" className="mt-4 text-sm text-muted">{selected.day === today.day ? 'Hôm nay' : new Date(selected.day).toLocaleDateString('vi-VN')} · {selected.total
       ? `${selected.correct}/${selected.total} câu đúng · ${Math.round(100 * selected.correct / selected.total)}%`
       : 'Chưa có câu đã chấm'}</p>
+    {!total && !showTrend && <p className="mt-1 text-sm text-muted">
+      Biểu đồ đếm câu chuyên đề đã chấm. Bài học đã đánh dấu được tính riêng trong Tiến độ nội dung.
+    </p>}
   </section>;
 }
