@@ -5,7 +5,7 @@ import type { FormEvent, ReactNode } from 'react';
 import { Link, useNavigate, useRouteParams, useSearchParams } from './common/navigation';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ArrowLeft, ArrowRight, Check, Flag, Timer } from 'lucide-react';
-import { assetUrl, authoring, chapterScope, loadAnswers, loadExamAnswers, loadQuestions, validateAnswer } from './content';
+import { assetUrl, authoring, chapterScope, loadSessionAnswers, loadExamAnswers, loadQuestions, validateAnswer } from './content';
 import type { Answer, Catalog, Node, Question, Skill, Stimulus } from './content';
 import { changeAttempt, createAttempt, db, evaluate, exposedFamilies, hasResponse, isAnswered, isTest, remaining } from './storage';
 import type { Attempt, Grade, Mode } from './storage';
@@ -427,7 +427,7 @@ function Player({ attempt }: { attempt: Attempt }) {
       const unansweredKeys = attempt.questions.filter(item => !attempt.results[item.id]);
       const keys = attempt.exam
         ? [await loadExamAnswers(attempt.version, attempt.exam.id)]
-        : await Promise.all([...new Set(unansweredKeys.map(answerPackId))].map(skill => loadAnswers(attempt.version, skill)));
+        : await Promise.all([...new Set(unansweredKeys.map(answerPackId))].map(skill => loadSessionAnswers(attempt.version, skill, unansweredKeys.filter(item => answerPackId(item) === skill))));
       const answers = Object.assign({}, ...keys) as Record<string, Answer>;
       pending.current = false;
       await act({ type: 'submit', answers });
@@ -441,7 +441,7 @@ function Player({ attempt }: { attempt: Attempt }) {
     pending.current = true;
     setBusy(true);
     try {
-      const key = attempt.results[q.id]?.answer ?? (await loadAnswers(attempt.version, answerPackId(q)))[q.id];
+      const key = attempt.results[q.id]?.answer ?? (await loadSessionAnswers(attempt.version, answerPackId(q), [q]))[q.id];
       pending.current = false;
       await act({ type: 'check', questionId: q.id, answer: validateAnswer(q, key) });
     } catch (cause) { setError(cause); } finally { pending.current = false; setBusy(false); }
@@ -535,7 +535,7 @@ function Player({ attempt }: { attempt: Attempt }) {
   const guarded = busy || expired;
   const stimulus = q.stimulusId ? attempt.stimuli[q.stimulusId] : undefined;
   // Study clips contain the dialogue or description only. Mock recordings also read out the options.
-  const hideText = Boolean(listening || isReviewDrill(q.id) || stimulus?.objects || (q.status !== 'study' && stimulus?.audio)) && (q.part ?? 5) < 3;
+  const hideText = Boolean(listening || isReviewDrill(q.id) || (q.type === 'toeic-mcq' && stimulus?.audio) || stimulus?.objects || (q.status !== 'study' && stimulus?.audio)) && (q.part ?? 5) < 3;
   const unanswered = attempt.questions.filter(item => !isAnswered(attempt, item.id)).length;
   if (listening && !media) return <Empty title="Bản ghi thi không còn chạy trong thẻ này">
     <p>Mở lại thẻ đang phát bản ghi. Sau khi tải lại hoặc đóng thẻ, bạn có thể lưu phiên ở trạng thái gián đoạn.</p>

@@ -99,6 +99,8 @@ Học cách nhận diện chủ ngữ, động từ, tân ngữ, bổ ngữ và 
 
 Bạn có thể lọc theo **Dạng câu**, **Độ khó ước tính** và **Chỉ lấy câu chưa gặp**. Mức độ dựa trên độ dài, số tài liệu và thao tác cần làm. Câu cùng bản ghi hoặc văn bản được giữ chung khi lọc. Bộ lọc câu mới loại các nhóm đã xuất hiện trong phiên trước trên thiết bị này.
 
+Cả 93 chuyên đề dùng câu hỏi và lựa chọn bằng tiếng Anh. Bạn điền từ trong ngữ cảnh công việc, đọc email và thông báo, đối chiếu lịch hoặc nghe bản ghi. Part 1 có bốn lời mô tả ảnh, Part 2 có ba lời đáp. Khi làm hai phần này, màn hình chỉ hiện ký hiệu đáp án để bạn tập trung nghe.
+
 Trong 12 chuyên đề về thì, 1.107 câu từng hỏi ý nghĩa bằng tiếng Việt đã được chuyển thành bài điền động từ theo dạng Part 5. Chọn một trong bốn phương án tiếng Anh. Sau khi chấm, xem bản dịch, dấu hiệu thời gian và lý do loại từng phương án. Các phiên đã bắt đầu trước khi cập nhật vẫn dùng đáp án gốc.
 
 Mỗi câu trong 93 chuyên đề đều có bản dịch hoặc nghĩa của cụm từ, mẹo nhận biết và ví dụ đối chiếu. Khi trả lời sai, bạn có thể dùng **Mã lỗi** để tìm lại dạng cần ôn trong Sổ lỗi. Các bản dịch có hỗ trợ dịch máy được ghi **Bản dịch tham khảo**. Trong bài kiểm tra chuyên đề, lời giải chỉ hiện sau khi nộp bài.

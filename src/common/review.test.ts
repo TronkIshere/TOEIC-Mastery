@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { answerSchema, questionSchema, stimulusSchema, validateAnswer } from '../content';
 import type { Answer, Question, Stimulus } from '../content';
-import { answerPackId, isReviewDrill, reviewCandidates, reviewCode } from './review';
+import { answerPackId, reviewCandidates, reviewCode } from './review';
 
 const read = (path: string) => JSON.parse(readFileSync(`public/study/${path}.json`, 'utf8'));
 
@@ -44,7 +44,7 @@ describe('Sổ lỗi', () => {
           || candidates.some(q => q.pool !== 'practice' || q.skill !== source.skill || answers[q.id].errorCode !== code
             || (q.part! < 5 && !stimuli[q.stimulusId!]?.audio)
             || (code?.endsWith('_GRAPHIC') && !stimuli[q.stimulusId!]?.visualTable)
-            || (q.part === 2 && !isReviewDrill(q.id)))) failures.push(source.id);
+            || (q.part === 2 && (q.options.length !== 3 || q.type !== 'toeic-mcq')))) failures.push(source.id);
         checked++;
       }
     }

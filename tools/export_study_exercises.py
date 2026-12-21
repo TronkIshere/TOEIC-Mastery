@@ -95,6 +95,18 @@ def export_study_exercises(root, curriculum, vocabulary_nodes):
 
     def publish(skill, questions, answers, stimuli):
         replace_meaning(skill["id"], questions, answers, legacy)
+        # Edited banks are authored directly in public/study. Keep their original
+        # grading keys available for attempts started on the previous revision.
+        topic = skill['id']
+        archive = f'answers/archive-{topic}.json'
+        if (root / archive).exists():
+            revised = read(root / f'questions/{topic}.json')
+            previous = {q['id']: q['pool'] for q in questions}
+            require(previous == {q['id']: q['pool'] for q in revised['questions']},
+                    f"Topic membership changed for {topic}")
+            questions, stimuli = revised['questions'], revised['stimuli']
+            answers = read(root / f'answers/{topic}.json')
+            files.append(archive)
         counts = Counter(question["pool"] for question in questions)
         if not questions:
             return
@@ -103,6 +115,9 @@ def export_study_exercises(root, curriculum, vocabulary_nodes):
             answer = answers[question["id"]]
             choices = {option["id"] for option in question["options"]}
             prompt = normalized(question["stem"])
+            if question.get('stimulusId'):
+                stimulus = stimuli[question['stimulusId']]
+                prompt += ' ' + str(stimulus.get('documents') or stimulus.get('audio') or stimulus['id'])
             require(prompt not in prompts and question["family"] not in families,
                     f"Repeated public example: {question['id']}")
             require(choices == set(answer["rationale"]) and answer["answerId"] in choices
@@ -118,7 +133,9 @@ def export_study_exercises(root, curriculum, vocabulary_nodes):
                         f"Listening stimulus is split across study pools: {stimulus_id}")
             prompts.add(prompt)
             families.add(question["family"])
-        for stimulus_id in stimulus_pools:
+        for stimulus_id in stimuli:
+            if not stimuli[stimulus_id].get("audio"):
+                continue
             audio = stimuli[stimulus_id]["audio"]
             path = Path(audio.removeprefix("study/"))
             require(audio.startswith("study/audio/") and not path.is_absolute() and ".." not in path.parts

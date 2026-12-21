@@ -243,6 +243,8 @@ def export_review_bank(root, mocks):
         answers = read(path)
         for q in read(root / 'questions' / f'{skill}.json')['questions']:
             a = answers[q['id']]
+            if a.get('revision') == q['revision']:
+                continue
             text = next(o['text'] for o in q['options'] if o['id'] == a['answerId'])
             key = practice_key(q, a, text)
             a['errorCode'] = f'P{part}_{TIPS[key][0]}'

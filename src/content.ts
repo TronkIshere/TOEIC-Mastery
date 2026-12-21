@@ -85,6 +85,7 @@ export const stimulusSchema = z.object({
 });
 const pack = z.object({ questions: z.array(questionSchema), stimuli: z.record(z.string(), stimulusSchema) });
 export const answerSchema = z.object({
+  revision: z.number().int().positive().optional(),
   answerId: z.string(), rationale: z.record(z.string(), z.string()),
   correctReasonVi: z.string(), ruleVi: z.string(), recognitionTipVi: z.string(), evidence: z.string(),
   documentEvidence: z.record(z.string(), z.array(z.string().min(1)).min(1)).optional(),
@@ -245,6 +246,18 @@ export function vocabularyTitle(node: Node, index: number) {
 }
 export const loadQuestions = (version: string, skill: string) => studyOrRelease(version, `questions/${safeKey.parse(skill)}.json`, pack);
 export const loadAnswers = (version: string, skill: string) => studyOrRelease(version, `answers/${safeKey.parse(skill)}.json`, answerPack);
+// Saved sessions retain the actual questions and options they started with.
+export async function loadSessionAnswers(version: string, skill: string, questions: Question[]) {
+  const current = await loadAnswers(version, skill);
+  if (version !== studyVersion) return current;
+  const changed = questions.filter(q => q.skill === skill && (current[q.id]?.revision ?? 0) > q.revision);
+  if (!changed.length) return current;
+  const previous = await loadAnswers(version, `archive-${skill}`);
+  const keys = { ...current };
+  for (const q of changed) keys[q.id] = validateAnswer(q, previous[q.id]);
+  return keys;
+}
+
 export function loadExam(version: string, id: string) {
   const study = version === studyVersion;
   const status = study ? 'study' : authoring ? 'draft' : 'published';
