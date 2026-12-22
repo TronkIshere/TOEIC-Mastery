@@ -840,8 +840,16 @@ def audit_dist():
     if not (dist / "index.html").is_file():
         raise ValueError("dist/index.html missing. Build the release target first.")
     files = [p for p in dist.rglob("*") if p.is_file()]
-    bytes_total = sum(p.stat().st_size for p in files)
-    if bytes_total > 750_000_000:
+    budget = 750_000_000
+    sizes = {"audio": 0, "images": 0, "other": 0}
+    for path in files:
+        suffix = path.suffix.lower()
+        group = "audio" if suffix in {".mp3", ".wav", ".ogg"} else (
+            "images" if suffix in {".jpg", ".jpeg", ".png", ".webp", ".svg", ".avif"} else "other")
+        sizes[group] += path.stat().st_size
+    bytes_total = sum(sizes.values())
+    print("Pages bytes:", sizes, "remaining:", budget - bytes_total)
+    if bytes_total > budget:
         raise ValueError(f"Pages build exceeds the 750 MB budget: {bytes_total} bytes")
     base = os.environ.get("SITE_BASE_PATH", "/").rstrip("/") + "/"
     site = os.environ.get("SITE_URL", "https://tronkishere.github.io/TOEIC-Mastery").rstrip("/") + "/"
