@@ -11,7 +11,7 @@ English 900 Study Lab là website tự học TOEIC Listening & Reading bằng ti
 | Từ vựng | 2.877 thẻ trong 34 chủ đề, có IPA Mỹ, phát âm, từ loại hoặc nhóm kiến thức, ví dụ và lịch ôn. |
 | Thi thử | 20 đề có thể làm, mỗi đề 200 câu Listening & Reading. |
 
-[Xem các phần còn thiếu và hướng cải thiện](docs/content-editorial-round.md#việc-còn-lại)
+[Lộ trình nâng cấp TOEIC 900+ và thứ tự ưu tiên](docs/roadmap-900.md)
 
 ## Các trang trên website
 

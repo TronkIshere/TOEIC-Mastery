@@ -1,6 +1,6 @@
 # Quy trình biên tập và kiểm tra nội dung
 
-Xem [README](../README.md) để biết các tính năng đang mở và [nhật ký các đợt nhập trước](https://github.com/TronkIshere/TOEIC-Mastery/blob/ecb8da80637a77d926796c1a3ba456b8adfad148/docs/content-editorial-round.md) khi cần truy vết số liệu từng đợt.
+[Tính năng đang mở](../README.md) · [Lộ trình nâng cấp TOEIC 900+](roadmap-900.md) · [Hồ sơ các đợt nhập và nghiệm thu](https://github.com/TronkIshere/TOEIC-Mastery/blob/877d0287d20808cafbcde42fb59f2be53f03919a/docs/content-editorial-round.md)
 
 ## Nguồn và đầu ra
 
@@ -36,43 +36,11 @@ Mục 40B có năm đoạn minh họa riêng với lời thoại, bản dịch v
 
 Trong gói đã duyệt, đưa dẫn chứng Part 7 vào `documentEvidence` theo mã văn bản. Với đồ họa dạng bảng, đưa tiêu đề, cột và hàng từ nguồn vào `visualTable` để ứng dụng hiển thị nội dung dưới dạng bảng HTML. Ghi nhãn ảnh Part 1 riêng để tránh gợi ý đáp án trong phòng thi.
 
-## Bộ mẫu nghiệm thu nội bộ Đề 01 và 02
+## Đề thi thử
 
-Ngày 17/12/2026, chọn Đề 01 và Đề 02 làm bộ mẫu bàn giao nội bộ cho Đề 03–20, dựa trên hồ sơ biên tập hiện có. Mỗi đề có 200 câu gồm 100 câu Listening và 100 câu Reading, 54 nhóm nghe và 100 mốc trả lời. Dùng hai đề này để đối chiếu cách đặt ID, nối câu hỏi với tư liệu, ghi dẫn chứng trong lời giải và đóng gói bản nghe.
+Đề 01 và 02 là mẫu nghiệm thu nội bộ. Đề 03–04 và 05–20 được nhập theo hai đợt. Tệp đang chạy nằm trong `public/study/mocks/mock-NN/`. Xem [nguồn và ghi công](../public/study/mocks/credits.txt) và hồ sơ đợt nhập ở đầu trang khi cần truy lại bản gốc.
 
-| Đề | Bản nghe ghép và cue | Ảnh và đồ họa | Dữ liệu biên tập |
-| --- | --- | --- | --- |
-| 01 | 44:44.434. `.content-audit/mock-01/listening-review.mp3` và `listening-review.json` trong cùng thư mục. | 6 ảnh Part 1 và 5 bảng Part 3–4 trong `content/editorial/media/mock-01/`. | Các tệp `mock-01-part-*-replacements.json`, `mock-01-part-2-completion.json`, `mock-part-2-replacements.json` và `mock-01-visual-replacements.json` trong `content/editorial/`. |
-| 02 | 43:09.840. `listening.mp3`, `cues.json`, `transcript.jsonl` và `sample.mp3` trong `content/editorial/media/mock-02/received/`. | 6 ảnh Part 1 và 4 bảng Part 3–4 trong `content/editorial/media/mock-02/`. | Dùng `import-paths.json` trong `content/editorial/incoming/batch-01-mock-02/` để tra `form.json`, `answers.json` và các tư liệu. Hai lời giải sửa khi nhập được ghi trong `local-rationale-edits.json` ở cùng thư mục. |
-
-Gói Đề 02 bổ sung 19 bản thu Flite, sáu ảnh, hai bảng, âm mẫu và bản nghe ghép dài 43:09.840 với đủ 100 mốc trả lời. Bản ghép dùng cả Flite và Piper, còn chờ nghe duyệt và xác nhận quyền. `tools/import_mock02_delivery.py` kiểm hash của tệp bàn giao, đối chiếu câu và khóa với bản nguồn, giải mã media và ghi biên nhận đường dẫn tại `content/editorial/incoming/batch-01-mock-02/`. Câu và hình chuyển về đường dẫn biên tập hiện có, bản nghe nhận từ gói được lưu ở `content/editorial/media/mock-02/received/`.
-
-Đề 02 đã chạy đối chiếu ngoại tuyến cho 35 bản thu ở Part 2 và Part 4. Báo cáo `.content-audit/audio-transcript-review-mock-02.json` lưu 196 mốc, 102 so sánh khớp từng từ và 96 cờ để nghe rà lại. Các cờ là kết quả sàng lọc tự động.
-
-Ảnh Part 1 được tạo bằng ImageGen tích hợp và lưu trong `content/editorial/media/mock-01/`. Bộ lệnh tạo năm ảnh mới và ghi chú chi tiết nhìn thấy nằm trong `content/editorial/mock-01-part-1-replacements.json`. Ba bảng Part 3 và hai bảng Part 4 được dựng từ dữ liệu của từng cụm. Sáu ảnh và năm bảng đã được kiểm tra trực quan và giải mã PNG. [Điều khoản của công cụ tạo ảnh](https://openai.com/policies/terms-of-use/)
-
-## Gói nội bộ Đề 03 và 04
-
-Ngày 17/12/2026, chốt bản bàn giao nội bộ v1 tại `content/editorial/incoming/batch-02-mocks-03-04/TOEIC-Mastery-03-04-noi-bo-v1.zip`. Biên nhận `internal-handoff.json` cùng thư mục ghi SHA-256 của gói, kết quả kiểm 150 mục trong ZIP, mã câu và đáp án của cả hai đề, cùng thứ tự 100 mốc trả lời mỗi đề. Đây là bản dùng để tham chiếu khi bàn giao Đề 03 và 04.
-
-Dữ liệu biên tập nằm trong `content/editorial/mock-03-part-*.json` và `content/editorial/mock-04-part-*.json`, bên cạnh Q007 tái dùng từ kho Part 2. Đề 03 nhập đủ nội dung từ tài liệu bàn giao. Đề 04 bổ sung 46 câu Part 7, gồm câu Q149 mới và nội dung từ Q156 đến Q200. Sáu câu Q149–154 trong tài liệu dịch sang Q150–155 để giữ đúng cụm văn bản nguồn. Mỗi đề đủ 100 câu Listening và 100 câu Reading.
-
-| Đề | Nhóm nghe | Mốc trả lời | Bản nghe ghép | Ảnh Part 1 | Bảng Part 3–4 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 03 | 54 | 100 | 45:01.997 | 6 | 4 |
-| 04 | 54 | 100 | 44:12.359 | 6 | 4 |
-
-Gói v1 có đề thi, phiếu trả lời, đáp án và lời giải tiếng Việt, bản nghe ghép, clip từng nhóm, cue, ảnh, bảng và manifest checksum. `photo-manifest.json` của từng đề lưu prompt ảnh và mã câu. Các ảnh do ImageGen tạo, đã đối chiếu trực quan với đáp án. Bản nghe tổng hợp bằng Piper. Đồ thị bản nháp ghi nhận 0 câu thuộc cụm trùng với kho luyện hoặc đề khác ở mỗi đề. Trạng thái phát hành là bản nháp đang chờ nghe duyệt, rà ngôn ngữ độc lập, hiệu chuẩn độ khó và phê duyệt quyền công bố.
-
-Đã giải mã và kiểm thứ tự các mốc trả lời của hai bản nghe ghép. Nhận dạng tiếng nói ngoại tuyến trên clip từng nhóm đánh dấu 105 đoạn của Đề 03 và 104 đoạn của Đề 04 để nghe rà. Các báo cáo QA trong gói ghi lời dự kiến, kết quả nhận dạng và checksum từng clip.
-
-## Gói luyện Đề 05–20
-
-Tám tài liệu Word bàn giao cung cấp 3.200 câu, khóa đáp án, giải thích tiếng Việt, văn bản Reading, kịch bản Listening và dữ liệu bảng. Đợt nhập giữ mã câu và mã nhóm của dự án. Mỗi đề có 100 câu Listening, 100 câu Reading, sáu ảnh Part 1 theo mô tả nguồn và bốn bảng Part 3–4. Audio dùng giọng Piper LibriTTS-R với 54 nhóm nghe và 100 mốc trả lời. Reading có đồng hồ 75 phút.
-
-Gói cục bộ nằm ở `content/editorial/incoming/batch-03-mocks-05-20/`. Bản web luyện tập đọc đề từ `public/study/mocks/` và chỉ tải khóa khi nộp bài. Danh mục gắn `studyPlayable` để mở phòng thi luyện tập. Các mục `ready` thuộc quy trình duyệt phát hành.
-
-Nguồn và ghi công của gói công khai được lưu trong [credits.txt](../public/study/mocks/credits.txt). Giữ hồ sơ gốc, biên nhận, mốc nghe và giấy phép khi thay tư liệu.
+Mỗi đề có 100 câu nghe và 100 câu đọc. Khi sửa, đối chiếu `exam.json` với `answers.json`, ảnh, bảng, bản ghi và 100 mốc trả lời. Kiểm tra lại mã lỗi, bản dịch và dẫn chứng sau khi thay nội dung. Giữ hồ sơ rà âm thanh của Đề 03–04 để nghe lại các đoạn bị công cụ nhận dạng đánh dấu.
 
 ## Thẻ từ vựng và phát âm
 
@@ -94,26 +62,27 @@ Giữ nguyên bản dịch đã có và ưu tiên dữ liệu trích từ Word. 
 
 Khi bổ sung nội dung, chạy bộ xuất chuyên đề trước. Bộ xuất giữ lời giải khi đề, đáp án và dẫn chứng vẫn khớp. Với câu mới, cài `ctranslate2` và `sentencepiece` vào môi trường Python, đặt thư mục `model` và `sentencepiece.model` của gói Argos trong `.editorial-cache/translate-en_vi-1_9/`. Chạy `python tools/study_translations.py` rồi `python tools/study_explanations.py` từ thư mục dự án. Bước đầu chỉ dịch những đoạn còn thiếu trong bộ nhớ đệm. Bước sau dùng hai bảng `study_rules.txt` và `study_lexical_rules.txt` để tạo hướng dẫn và cập nhật mã băm. Trang web chỉ đọc JSON đã xuất. Quy trình kiểm tra bản build kiểm tra cả bốn trường và tập mã câu của mỗi chuyên đề.
 
-## Bộ bổ sung và lời giải thi thử
+## 610 câu bổ sung
 
-- `tools/study_lab.py` khai thác nhãn cụm từ trong bảy mẫu câu, giữ phần luyện và kiểm tra theo nguồn. Bài xếp cụm và gán vai trò có đáp án riêng cho từng cụm. Bài sửa trật tự dùng câu kể và các phương án đảo vị trí.
-- `tools/study_scenes.py` tạo 300 sơ đồ sáu đồ vật khác nhau và bản ghi bốn lựa chọn bằng Piper. Chạy công cụ này trước khi xuất lại nếu chưa có MP3. Sơ đồ rèn nghe vị trí, không mô phỏng ảnh chụp. 120 ảnh thi thử vẫn được dùng trong bộ ôn theo ảnh đề.
-- `tools/mock_explanations.py` dùng câu hỏi, lựa chọn, dẫn chứng và bảng quy tắc để bổ sung mã, mẹo và ví dụ cho cả 20 đề. Các đáp án đúng được giữ nguyên. Bảng quy tắc cho phép nhiều câu cùng dạng dùng chung ví dụ. Chạy lại công cụ sau khi thay đổi dữ liệu đề.
-- Đợt rà soát đã sửa 91 bản dịch chuyên đề và điều chỉnh cách ghi IPA trên 13 thẻ. `python tools/check_study_audio.py` dùng PyAV và NumPy để giải mã 3.421 tệp, kiểm tín hiệu và đối chiếu thời lượng 20 bản nghe. Kiểm tra kỹ thuật không xác nhận ngữ nghĩa, độ tự nhiên hay quyền phân phối. Việc rà từng câu, từng âm và hồ sơ ký duyệt vẫn cần người phụ trách.
+| Bộ | Luyện | Kiểm tra | Dạng bài |
+| --- | ---: | ---: | --- |
+| `structure-lab` | 200 | 100 | Part 5, điền từ theo cấu trúc câu |
+| `structure-patterns` | 7 | 3 | Part 5, tổng hợp bảy mẫu câu |
+| `part-1-scenes` | 200 | 100 | Part 1, nghe bốn mô tả và chọn câu khớp với ảnh |
+
+Phần **Học cấu trúc** vẫn cho phân tích từng cụm. Ba bộ trên lưu câu hỏi và lời giải riêng ở `public/study/questions/` và `public/study/answers/`. Giữ mã câu, nhóm luyện hoặc kiểm tra và khóa `archive-*.json` cho phiên đã bắt đầu trước khi đổi nội dung.
+
+Ảnh Part 1 có [ghi công và giấy phép từng ảnh](../public/study/photos/part-1-scenes/credits.txt). Khi sửa lời đọc, đồng bộ bốn lựa chọn, lời thoại và bản dịch. Dùng `python tools/study_scenes.py --force` để tạo lại toàn bộ bản ghi hiện hành bằng Piper. Giữ các tệp âm thanh cũ cho phiên đã lưu.
+
+Chạy `python tools/study_lab.py` để cập nhật danh mục và mã kiểm tra tệp. Dùng `python tools/check_study_audio.py` với PyAV và NumPy để kiểm tín hiệu và thời lượng. Người biên tập vẫn cần đối chiếu nội dung, độ tự nhiên của giọng đọc và quyền phân phối trước khi bật `include_release`.
 
 ## Việc còn lại
 
-1. **Rà soát ngân hàng câu hỏi.** Đối chiếu các câu dùng chung ngữ liệu giữa luyện, kiểm tra và thi thử. Ưu tiên bản dịch hỗ trợ, câu có số, phủ định, điều kiện và đáp án dễ gây tranh cãi. Bộ ôn ảnh dùng lại 120 ảnh từ 20 đề nên chưa đo được khả năng xử lý ảnh mới.
-2. **Đa dạng hóa bài luyện.** Bổ sung nhóm ba văn bản cho [Part 7](../public/study/questions/part-7.json), nhóm bốn câu cho Part 6 và thêm cách hỏi cho Part 2–4.
-3. **Thi và chữa bài.** Cho làm riêng Listening hoặc Reading, tách thống kê khỏi thi trọn đề và cho nghe lại đoạn dẫn chứng sau khi nộp.
-4. **Ôn theo lỗi.** Cho chọn nhiều chuyên đề, lưu thứ tự trộn theo nhóm khi mở lại phiên, lọc theo mã lỗi và đánh dấu lỗi đã khắc phục.
-5. **Lộ trình học.** Lưu ngày bắt đầu ổn định, đánh giá đầu vào và gợi ý bài theo kết quả. Bổ sung bài tách cụm, nhận diện động từ hữu hạn và biến đổi câu giữ nghĩa.
-
-Trước khi bật `include_release`, đối chiếu với nguồn Word, kiểm tra IPA, bản thu, mốc nghe và hình ảnh. Lưu sổ duyệt theo phiên bản và hồ sơ quyền phân phối theo [quy định phát hành](decisions.md#source-files-and-approved-release-layout).
+Xem [chín hạng mục nâng cấp và tiêu chí hoàn thành](roadmap-900.md).
 
 ## Kiểm tra lại
 
-Từ thư mục dự án, chạy `npm run lint`, `npm test`, `npm run build` rồi `npm run audit:dist`. Đặt cùng `SITE_BASE_PATH=/TOEIC-Mastery/` cho hai lệnh cuối khi dựng GitHub Pages. Quy trình CI và các bài kiểm thử trình duyệt được cấu hình tại [validate.yml](../.github/workflows/validate.yml).
+Từ thư mục dự án, chạy `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` rồi `npm run audit:dist`. Đặt cùng `SITE_BASE_PATH=/TOEIC-Mastery/` cho hai lệnh cuối khi dựng GitHub Pages. Quy trình CI và các bài kiểm thử trình duyệt được cấu hình tại [validate.yml](../.github/workflows/validate.yml).
 
 Các lệnh dưới đây dành cho máy biên tập có đủ nguồn và công cụ nghe. Bước ghép tạo lại tệp cục bộ.
 
