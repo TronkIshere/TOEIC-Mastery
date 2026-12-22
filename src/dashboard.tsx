@@ -9,7 +9,7 @@ import { Achievements } from './achievements';
 import { Confetti, CountUp, ReplayChart, revealOnScroll } from './common/motion';
 import { ActivityChart } from './common/activity-chart';
 import { ChapterBreakdown, TopicBreakdown, VocabularyBreakdown } from './topic-breakdown';
-import { activityWindow, curriculumProgress, dailyGoal, loadLearningHistory, progressPercent, topicProgress } from './learning-stats';
+import { activityWindow, curriculumProgress, dailyGoal, loadLearningHistory, progressPercent, topicTotals } from './learning-stats';
 import { db, isMastered, vocabularyProgress } from './storage';
 import { card, TextLink } from './common/ui';
 
@@ -60,7 +60,7 @@ function ProgressRow({ row }: { row: ReturnType<typeof progressSeries>['series']
 }
 
 function ContentProgress({ summary, progress, vocab, previous }: {
-  summary: ReturnType<typeof progressSeries>; progress: ReturnType<typeof topicProgress>;
+  summary: ReturnType<typeof progressSeries>; progress: ReturnType<typeof topicTotals>;
   vocab: ReturnType<typeof vocabularyProgress>; previous?: Visit;
 }) {
   const { practice, tests, practiceGoal, testGoal, complete, topics } = progress;
@@ -117,7 +117,8 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
   const lexemes = useLiveQuery(() => study ? db.lexemes.toArray() : [], [study]);
   const totals = catalogTotals(catalog);
   const history = useLiveQuery(() => loadLearningHistory(study ? 'study' : 'published').catch(() => null), [study]);
-  const coverage = useMemo(() => topicProgress(catalog, history?.attempts ?? []), [catalog, history]);
+  const rows = useLiveQuery(() => db.coverage.where('version').equals(catalog.version).toArray(), [catalog.version]);
+  const coverage = useMemo(() => topicTotals(catalog, rows ?? []), [catalog, rows]);
   const reviews = useLiveQuery(() => db.reviews.where('dueAt').belowOrEqual(Date.now()).toArray().catch(() => [])) ?? [];
   const eligible = (history?.attempts ?? []).filter(a => authoring || !a.draft);
   const active = eligible.find(a => a.status === 'active');
@@ -145,7 +146,7 @@ export function Dashboard({ catalog, nodes }: { catalog: Catalog; nodes: Node[] 
   const progress = Math.min(1, today.total / goal);
   const vocab = useMemo(() => vocabularyProgress(lexemes ?? []), [lexemes]);
   const [previous] = useState(() => lastVisit?.version === catalog.version ? lastVisit : undefined);
-  const ready = !!(history && lessons && lexemes);
+  const ready = !!(history && rows && lessons && lexemes);
   const vocabGoal = catalog.vocabCount ?? 0;
   const mastered = Math.min(vocab.mastered, vocabGoal);
   const summary = useMemo(() => progressSeries(coverage, learned, lessonGoal, mastered, vocabGoal),

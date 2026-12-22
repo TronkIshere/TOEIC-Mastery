@@ -1,3 +1,5 @@
+import { coverageChanges, firstGrades, hasResponse, historyEntry, type HistoryEntry, type CoverageRow } from './common/history';
+import { examSize, readingMs, readingStart } from './common/exam-format';
 import { reviewCode, sameReviewType } from './common/review';
 import Dexie, { type EntityTable } from 'dexie';
 import { z } from 'zod';
@@ -21,7 +23,7 @@ const attemptSchema = z.object({
   updatedAt: timestamp, submittedAt: timestamp.optional(), deadline: timestamp.optional(),
   integrityWarning: z.boolean(), index: z.number().int().nonnegative(),
   sequence: z.number().int().nonnegative(),
-  questions: z.array(questionSchema).min(1).max(200),
+  questions: z.array(questionSchema).min(1).max(examSize),
   stimuli: z.record(z.string(), stimulusSchema), selections: choices,
   spanSelections: z.record(z.string(), choices).default({}),
   flags: z.array(z.string()), results: z.record(z.string(), grade),
@@ -32,8 +34,8 @@ const attemptSchema = z.object({
   const questions = new Map(a.questions.map(q => [q.id, q]));
   const examStatus = a.draft ? 'draft' : a.version === studyVersion ? 'study' : 'published';
   if (questions.size !== a.questions.length || a.index >= a.questions.length || (a.mode === 'full-mock') !== Boolean(a.exam)
-      || (a.exam && (a.questions.length !== 200 || a.questions.some(q => q.status !== examStatus)))
-      || (a.exam?.section === 'reading' && (a.index < 100 || !a.deadline))
+      || (a.exam && (a.questions.length !== examSize || a.questions.some(q => q.status !== examStatus)))
+      || (a.exam?.section === 'reading' && (a.index < readingStart(a.questions) || !a.deadline))
       || a.updatedAt < a.createdAt || (a.deadline !== undefined && a.deadline < a.createdAt)
       || (a.status === 'completed' && (a.submittedAt === undefined
           || a.submittedAt < a.createdAt || Object.keys(a.results).length !== a.questions.length))) {
@@ -92,17 +94,15 @@ export type LessonState = z.infer<typeof lessonSchema>;
 type LexemeState = z.infer<typeof lexemeSchema>;
 export type Settings = z.infer<typeof settingsSchema>;
 export type Backup = z.infer<typeof backupSchema>;
-export const hasResponse = (grade: Grade) => grade.selected !== null || Object.keys(grade.spanResponses ?? {}).length > 0;
+export { hasResponse };
 export const isAnswered = (attempt: Attempt, questionId: string) =>
   questionId in attempt.selections || Object.keys(attempt.spanSelections[questionId] ?? {}).length > 0;
 
-export function exposedFamilies(attempts: Attempt[], draft: boolean) {
-  return new Set(attempts.filter(attempt => attempt.draft === draft)
-    .flatMap(attempt => attempt.questions.map(question => question.family)));
-}
-
 export const db = new Dexie('toeic-mastery-english900-study-local') as Dexie & {
   attempts: EntityTable<Attempt, 'id'>;
+  history: EntityTable<HistoryEntry, 'id'>;
+  coverage: Dexie.Table<CoverageRow, [string, string, string]>;
+  exposures: EntityTable<{ id: string }, 'id'>;
   events: EntityTable<AnswerEvent, 'id'>;
   reviews: EntityTable<Review, 'id'>;
   lessons: EntityTable<LessonState, 'id'>;
@@ -117,6 +117,55 @@ db.version(1).stores({
   lexemes: 'id,dueAt',
   settings: 'id',
 });
+
+// Derived data stays out of backups. Migrate a bounded batch of full sessions at a time.
+db.version(2).stores({
+  history: 'id,updatedAt,submittedAt',
+  coverage: '[version+kind+id],version',
+  exposures: 'id',
+}).upgrade(async tx => {
+  const ids = await tx.table<Attempt, string>('attempts').toCollection().primaryKeys();
+  for (let i = 0; i < ids.length; i += 20) {
+    const batch = await tx.table<Attempt, string>('attempts').bulkGet(ids.slice(i, i + 20));
+    for (const a of batch) if (a) await indexAttempt(a);
+  }
+});
+
+const prefix = (draft: boolean) => draft ? 'draft/' : 'public/';
+
+export async function seenFamilies(draft: boolean) {
+  const start = prefix(draft);
+  const keys = await db.exposures.where(':id').startsWith(start).primaryKeys();
+  return new Set(keys.map(key => key.slice(start.length)));
+}
+
+export async function submittedIds(version: string, skills: string[]) {
+  const rows = await db.coverage.bulkGet(skills.map(id => [version, 'skill', id]));
+  return new Set(rows.flatMap(row => row ? [...row.practice, ...row['topic-test']] : []));
+}
+
+async function updateCoverage(a: Attempt) {
+  const changes = coverageChanges([a], a.version);
+  if (!changes.length) return;
+  const previous = await db.coverage.bulkGet(changes.map(row => [row.version, row.kind, row.id]));
+  changes.forEach((row, i) => {
+    const old = previous[i];
+    if (!old) return;
+    for (const pool of ['practice', 'topic-test'] as const) {
+      for (const id of old[pool]) row[pool].add(id);
+    }
+    row.finishedSize ??= old.finishedSize;
+  });
+  await db.coverage.bulkPut(changes);
+}
+
+async function indexAttempt(a: Attempt) {
+  const families = new Set(a.questions.map(q => prefix(a.draft) + q.family));
+  await db.exposures.bulkPut([...families].map(id => ({ id })));
+  const events = Object.keys(a.results).length ? await db.events.where('attemptId').equals(a.id).toArray() : [];
+  await db.history.put(historyEntry(a, firstGrades(events)));
+  if (a.status === 'completed') await updateCoverage(a);
+}
 
 export type StudyChange =
   | { kind: 'lessons'; ids: string[] }
@@ -165,14 +214,15 @@ export async function createAttempt(input: {
     index: 0, sequence: 0, selections: {}, flags: [], results: {}, integrityWarning: false,
     exam: input.examId ? { id: input.examId, section: 'listening', sectionStartedAt: createdAt } : undefined,
   });
-  await db.transaction('rw', db.attempts, async () => {
+  await db.transaction('rw', db.attempts, db.exposures, db.history, async () => {
     if (isTest(attempt.mode) && !attempt.exam && (attempt.draft || attempt.version !== studyVersion)) {
-      const seen = exposedFamilies(await db.attempts.toArray(), attempt.draft);
-      if (attempt.questions.some(question => seen.has(question.family))) {
+      const seen = await db.exposures.bulkGet(attempt.questions.map(q => prefix(attempt.draft) + q.family));
+      if (seen.some(Boolean)) {
         throw new Error('Một nhóm câu đã xuất hiện trong phiên khác. Hãy chọn lại bộ câu hỏi.');
       }
     }
     await db.attempts.add(attempt);
+    await indexAttempt(attempt);
   });
   return attempt;
 }
@@ -196,7 +246,7 @@ export function evaluate(q: Question, answer: Answer, selected: string | null, s
 
 export async function changeAttempt(id: string, sequence: number, change: Change, clockNow = Date.now()) {
   let before: Attempt | undefined;
-  const saved = await db.transaction('rw', db.attempts, db.events, db.reviews, async () => {
+  const saved = await db.transaction('rw', [db.attempts, db.events, db.reviews, db.history, db.coverage], async () => {
     const attempt = await db.attempts.get(id);
     if (!attempt) throw new Error('Không tìm thấy phiên.');
     if (attempt.status === 'completed' && change.type === 'submit') return attempt;
@@ -213,12 +263,13 @@ export async function changeAttempt(id: string, sequence: number, change: Change
     if (Math.abs(clockNow - Date.now()) > 5000 || Date.now() < attempt.updatedAt - 5000) {
       attempt.integrityWarning = true;
     }
-    const inSection = (index: number) => !attempt.exam || (attempt.exam.section === 'listening' ? index < 100 : index >= 100);
+    const boundary = attempt.exam ? readingStart(attempt.questions) : 0;
+    const inSection = (index: number) => !attempt.exam || (attempt.exam.section === 'listening' ? index < boundary : index >= boundary);
     if (change.type === 'begin-reading') {
       if (attempt.exam?.section !== 'listening') throw new Error('Phần Listening đã kết thúc.');
       attempt.exam = { ...attempt.exam, section: 'reading', sectionStartedAt: now };
-      attempt.deadline = now + 4_500_000;
-      attempt.index = 100;
+      attempt.deadline = now + readingMs;
+      attempt.index = boundary;
     }
     if (change.type === 'interrupt') {
       if (attempt.exam?.section !== 'listening') throw new Error('Phiên không ở phần Listening.');
@@ -310,6 +361,12 @@ export async function changeAttempt(id: string, sequence: number, change: Change
     attempt.updatedAt = now;
     attempt.sequence++;
     await db.attempts.put(attempt);
+    if (change.type === 'check' || change.type === 'submit' || attempt.status !== 'active' || attempt.integrityWarning) {
+      const prior = await db.history.get(id);
+      const times = new Map(Object.keys(attempt.results).map(qid => [qid, prior?.results[qid]?.firstAt ?? now]));
+      await db.history.put(historyEntry(attempt, times));
+      if (change.type === 'submit') await updateCoverage(attempt);
+    }
     return attempt;
   });
   if (before) notifyProgress({ kind: 'grade', before, after: saved });
@@ -376,7 +433,7 @@ export function vocabularyProgress(states: LexemeState[]) {
   return { mastered, total, correct };
 }
 
-const tables = [db.attempts, db.events, db.reviews, db.lessons, db.lexemes, db.settings];
+const tables = [db.history, db.exposures, db.coverage, db.attempts, db.events, db.reviews, db.lessons, db.lexemes, db.settings];
 
 async function checksum(data: z.infer<typeof backupData>) {
   const bytes = new TextEncoder().encode(JSON.stringify(data));
@@ -427,6 +484,7 @@ export async function mergeBackup(backup: Backup) {
     for (const e of backup.events) {
       if (identity.has(e.attemptId) && !await db.events.get(e.id)) { await db.events.add(e); added++; }
     }
+    for (const a of backup.attempts) if (identity.has(a.id)) await indexAttempt(a);
     for (const r of backup.reviews) {
       if (identity.has(r.attemptId) && !await db.reviews.get(r.id)) { await db.reviews.add(r); added++; }
     }

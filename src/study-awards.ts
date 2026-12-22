@@ -43,12 +43,16 @@ export async function unlockedBy(change: StudyChange, catalog: Catalog, nodes: N
 
   // A lesson or word only needs the question history at the final whole-site milestone.
   const needsHistory = change.kind === 'grade' || (curriculum.learned === curriculum.total && known.size >= vocabGoal);
-  const { attempts, events } = needsHistory ? await learningRecords() : { attempts: [], events: [] };
+  const attempts = needsHistory ? await learningRecords() : [];
 
   function earned(progress: typeof curriculum, wordCount: number, current?: Attempt) {
-    const rows = current ? attempts.map(a => a.id === current.id ? current : a) : attempts;
+    const rows = current ? attempts.map(a => {
+      if (a.id !== current.id) return a;
+      const results = Object.fromEntries(Object.keys(current.results).map(id => [id, a.results[id] ?? current.results[id]]));
+      return { ...current, results };
+    }) : attempts;
     const coverage = topicProgress(catalog, rows);
-    const history = summarizeLearning(rows, events, 'study');
+    const history = summarizeLearning(rows, [], 'study');
     const mastered = Math.min(wordCount, vocabGoal);
     const summary = progressSeries(coverage, progress.learned, progress.total, mastered, vocabGoal);
     return studyAwards(catalog, progress, coverage, history, summary, mastered).earned;

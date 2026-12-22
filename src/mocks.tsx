@@ -1,3 +1,4 @@
+import { examSize, listeningSize, readingMinutes } from './common/exam-format';
 import { useLoading } from './common/loading';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useRouteParams } from './common/navigation';
@@ -10,8 +11,8 @@ import { changeAttempt, createAttempt } from './storage';
 import { card, Empty, ErrorNotice, PageHeader, primary, secondary, TextLink, useResource } from './common/ui';
 
 const mockCheckpoints = [
-  ['Listening', '100 câu, khoảng 45 phút theo bản ghi đã đối chiếu.'],
-  ['Reading', '100 câu, 75 phút.'],
+  ['Listening', `${listeningSize} câu, khoảng 45 phút theo bản ghi đã đối chiếu.`],
+  ['Reading', `${examSize - listeningSize} câu, ${readingMinutes} phút.`],
   ['Tài nguyên', 'Ảnh Part 1, đồ họa, bản ghi âm, kịch bản và quyền phân phối.'],
   ['Kiểm định nội dung', 'Câu hỏi, lời giải và nhóm câu độc lập giữa các đề.'],
 ];
@@ -22,7 +23,7 @@ export function Mocks({ catalog }: { catalog: Catalog }) {
     <PageHeader title="Thư viện đề thi thử" description={ready ? `${ready} đề có thể làm bài${authoring ? ' nội bộ' : ''}.`
       : catalog.status === 'study' ? 'Xem các đề đã biên soạn và trạng thái mở thi.' : undefined} />
     {!catalog.mocks.length ? <Empty title="Đề thi thử đang được kiểm định">
-      <p>TOEIC Listening &amp; Reading gồm 100 câu nghe và 100 câu đọc. Xem định dạng và bài mẫu để làm quen với từng Part.</p>
+      <p>TOEIC Listening &amp; Reading gồm {listeningSize} câu nghe và {examSize - listeningSize} câu đọc. Xem định dạng và bài mẫu để làm quen với từng Part.</p>
       <TextLink to="/sources">Xem bài mẫu và cấu trúc đề</TextLink>
     </Empty>
       : <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">{catalog.mocks.map(mock => {
@@ -118,7 +119,7 @@ function Preflight({ exam, version, study }: { exam: ExamPack; version: string; 
     } finally { setBusy(false); }
   }
   return <>
-    <PageHeader title={`Chuẩn bị thi ${exam.id}`} description={`${authoring ? 'Bản làm thử nội bộ. ' : study ? 'Đề luyện mô phỏng. ' : ''}Listening chạy liên tục. Reading có 75 phút kể từ lúc chuyển phần.`} />
+    <PageHeader title={`Chuẩn bị thi ${exam.id}`} description={`${authoring ? 'Bản làm thử nội bộ. ' : study ? 'Đề luyện mô phỏng. ' : ''}Listening chạy liên tục. Reading có ${readingMinutes} phút kể từ lúc chuyển phần.`} />
     <section className={`${card} max-w-2xl space-y-4 p-5`}>
       <h2 className="text-lg font-bold">Kiểm tra tài nguyên và âm lượng</h2>
       <p className="text-sm text-muted">Tải tệp của đề và xác minh mã kiểm tra trước khi bắt đầu. Rời hoặc tải lại màn hình trong phần Listening sẽ đánh dấu phiên bị gián đoạn.</p>

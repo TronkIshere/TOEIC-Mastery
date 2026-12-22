@@ -1,3 +1,4 @@
+import { examSize, listeningSize, partSizes, readingMs } from './common/exam-format';
 import { z } from 'zod';
 
 export const authoring = process.env.NEXT_PUBLIC_AUTHORING === 'true';
@@ -105,27 +106,26 @@ const cue = z.object({
 });
 const examSchema = pack.extend({
   id: safeKey, listeningMs: z.number().int().min(2_550_000).max(2_850_000),
-  readingMs: z.literal(4_500_000), assets: z.array(media).min(8),
+  readingMs: z.literal(readingMs), assets: z.array(media).min(8),
   audioPath: mockMedia, samplePath: mockMedia, cues: z.array(cue).min(1),
 }).superRefine((exam, ctx) => {
-  const blueprint = [6, 25, 39, 30, 30, 16, 54];
   const assets = new Map(exam.assets.map(a => [a.path, a]));
   const ids = new Set(exam.questions.map(q => q.id));
   let cursor = 0;
-  const order = blueprint.flatMap((count, index) => Array<number>(count).fill(index + 1));
+  const order = partSizes.flatMap((count, index) => Array<number>(count).fill(index + 1));
   const cueQuestions = new Set(exam.cues.map(c => c.questionId));
-  if (ids.size !== 200 || exam.questions.length !== 200 || exam.questions.some((q, index) =>
+  if (ids.size !== examSize || exam.questions.length !== examSize || exam.questions.some((q, index) =>
     q.part !== order[index] || q.type !== 'toeic-mcq'
     || q.options.length !== (q.part === 2 ? 3 : 4)
     || (q.part !== 5 && (!q.stimulusId || !exam.stimuli[q.stimulusId]))
     || (q.part === 1 && (!exam.stimuli[q.stimulusId!]?.visual || !cueQuestions.has(q.id)))
     || (q.stimulusId && exam.stimuli[q.stimulusId]?.visual && !assets.has(exam.stimuli[q.stimulusId].visual!)))) {
-    ctx.addIssue({ code: 'custom', message: 'Đề thi không khớp cấu trúc 200 câu.' });
+    ctx.addIssue({ code: 'custom', message: `Đề thi không khớp cấu trúc ${examSize} câu.` });
   }
+  const listeningIds = new Set(exam.questions.slice(0, listeningSize).map(q => q.id));
   if (exam.cues.some(c => {
     const invalid = c.startMs < cursor || c.endMs <= c.startMs
-      || exam.questions.findIndex(q => q.id === c.questionId) < 0
-      || exam.questions.findIndex(q => q.id === c.questionId) >= 100;
+      || !listeningIds.has(c.questionId);
     cursor = c.endMs;
     return invalid;
   }) || cursor > exam.listeningMs || exam.audioPath === exam.samplePath

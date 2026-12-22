@@ -1,1 +1,1 @@
-export { Results as default } from '../practice';
+export { Results as default } from '../results';

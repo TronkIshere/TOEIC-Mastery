@@ -1,1 +1,1 @@
-export { Session as default } from '../practice';
+export { Session as default } from '../session';

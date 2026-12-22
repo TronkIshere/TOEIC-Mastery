@@ -8,11 +8,11 @@ import { ArrowRight, Flame, RotateCcw, Target } from 'lucide-react';
 import { CountUp, ReplayChart } from './common/motion';
 import { ActivityChart } from './common/activity-chart';
 import { activityWindow, dailyGoal, loadLearningHistory } from './learning-stats';
-import { clearProgress, createAttempt, db, exposedFamilies, exportBackup, mergeBackup, parseBackup } from './storage';
+import { clearProgress, createAttempt, db, seenFamilies, exportBackup, mergeBackup, parseBackup } from './storage';
 import type { Backup, Review as ReviewRow, Settings } from './storage';
 import { card, Confirm, Empty, ErrorNotice, inputStyle, PageHeader, primary, secondary } from './common/ui';
 
-const Explanation = lazy(() => import('./practice').then(m => ({ default: m.Explanation })));
+const Explanation = lazy(() => import('./common/explanation').then(m => ({ default: m.Explanation })));
 
 function practiceUrl(skill: string) {
   return `/${skill.startsWith('structure-') ? 'structure' : 'practice'}?skill=${encodeURIComponent(skill)}`;
@@ -49,8 +49,8 @@ function ReviewItem({ row }: { row: ReviewRow }) {
       if (original.version === studyVersion && /^part-[2-7]$/.test(source.skill)) {
         packs.push(`review-${source.skill}`);
       }
-      const [history, ...banks] = await Promise.all([
-        db.attempts.toArray(),
+      const [seen, ...banks] = await Promise.all([
+        seenFamilies(row.draft),
         ...packs.map(async skill => {
           const [pack, answers] = await Promise.all([
             loadQuestions(original.version, skill), loadAnswers(original.version, skill),
@@ -58,7 +58,6 @@ function ReviewItem({ row }: { row: ReviewRow }) {
           return { pack, candidates: reviewCandidates(source, code, pack.questions, answers) };
         }),
       ] as const);
-      const seen = exposedFamilies(history, row.draft);
       const candidates = banks.flatMap(({ pack, candidates }) => candidates.map(question => ({
         question, stimulus: question.stimulusId ? pack.stimuli[question.stimulusId] : undefined,
       }))).filter(({ question, stimulus }) => !question.stimulusId || stimulus);

@@ -1,8 +1,10 @@
 import 'fake-indexeddb/auto';
+import Dexie from 'dexie';
+import { examScores, readingStart } from './common/exam-format';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { changeAttempt, clearProgress, createAttempt, db, evaluate, exportBackup, isMastered, mergeBackup,
-  onStudyChange, parseBackup, recordLesson, recordLexeme, remaining, saveVocabularyQuiz, setLessonCompletion, vocabularyProgress } from './storage';
-import { submittedQuestions, activityWindow, curriculumProgress, localDay, longestStreak, progressPercent, summarizeLearning, topicProgress } from './learning-stats';
+  seenFamilies, submittedIds, onStudyChange, parseBackup, recordLesson, recordLexeme, remaining, saveVocabularyQuiz, setLessonCompletion, vocabularyProgress } from './storage';
+import { loadLearningHistory, topicTotals, submittedQuestions, activityWindow, curriculumProgress, localDay, longestStreak, progressPercent, summarizeLearning, topicProgress } from './learning-stats';
 import { makeQuiz } from './vocabulary-quiz';
 import { unlockedBy } from './study-awards';
 import { studyVersion } from './content';
@@ -318,4 +320,75 @@ describe('IndexedDB session transactions', () => {
     await expect(changeAttempt(attempt.id, 1, { type: 'select', questionId: 'q-0', optionId: 'B' })).rejects.toThrow();
     expect(await db.attempts.get(attempt.id)).toEqual(reading);
   });
+});
+
+describe('compact study history', () => {
+  const input = { version: studyVersion, draft: false, mode: 'practice' as const,
+    questions: [question, { ...question, id: 'skipped' }].map(q => ({ ...q, status: 'study' as const })),
+    stimuli: {}, minutes: 0 };
+
+  async function finish() {
+    const a = await createAttempt(input);
+    await changeAttempt(a.id, 0, { type: 'select', questionId: question.id, optionId: 'B' });
+    await changeAttempt(a.id, 1, { type: 'check', questionId: question.id, answer: key });
+    return changeAttempt(a.id, 2, { type: 'submit', answers: { skipped: key } });
+  }
+
+  it('updates only answered items, deduplicates retries and restores derived state from backup', async () => {
+    await finish();
+    await finish();
+    const backup = await exportBackup();
+    const catalog = { version: studyVersion, status: 'study' as const, topicIds: [question.skill], mocks: [],
+      skills: [{ id: question.skill, title: 'Test', kind: 'grammar', nodeIds: [], approved: 0, target: 300,
+        draftPractice: 0, draftTest: 0, studyPractice: 200, studyCheck: 100, families: 2 }] };
+    const expected = summarizeLearning(backup.attempts, backup.events, 'study');
+    const check = async () => {
+      expect(await seenFamilies(false)).toEqual(new Set([question.family]));
+      expect(await seenFamilies(true)).toEqual(new Set());
+      expect(await submittedIds(studyVersion, [question.skill])).toEqual(new Set([question.id]));
+      const history = await loadLearningHistory('study');
+      expect(history.first).toEqual(expected.first);
+      expect(history.daily).toEqual(expected.daily);
+      expect(history.attempts[0].results[question.id]).not.toHaveProperty('answer');
+      const totals = topicTotals(catalog, await db.coverage.toArray());
+      expect(totals).toEqual(topicProgress(catalog, backup.attempts));
+      expect(totals.practice).toBe(1);
+    };
+    await check();
+    await clearProgress();
+    expect(await db.history.count()).toBe(0);
+    expect(await db.coverage.count()).toBe(0);
+    expect(await db.exposures.count()).toBe(0);
+    await mergeBackup(backup);
+    await check();
+  });
+
+  it('upgrades an existing v1 database without rewriting saved attempts', async () => {
+    const saved = await finish();
+    const events = await db.events.toArray();
+    await db.delete();
+    const legacy = new Dexie(db.name);
+    legacy.version(1).stores({
+      attempts: 'id,status,updatedAt,submittedAt', events: 'id,attemptId,questionId', reviews: 'id,dueAt,skill',
+      lessons: 'id,visitedAt', lexemes: 'id,dueAt', settings: 'id',
+    });
+    await legacy.table('attempts').add(saved);
+    await legacy.table('events').bulkAdd(events);
+    legacy.close();
+    await db.open();
+    expect(await db.attempts.get(saved.id)).toEqual(saved);
+    expect(await submittedIds(studyVersion, [question.skill])).toEqual(new Set([question.id]));
+    expect((await db.history.get(saved.id))?.results[question.id].firstAt)
+      .toBe(events.find(e => e.event === 'check')?.at);
+  });
+});
+
+it('counts only parts present and finds the boundary for uneven sections', () => {
+  const items = [{ part: 2 }, { part: 5 }, { part: 7 }];
+  expect(readingStart(items)).toBe(1);
+  const score = examScores(items, q => q.part !== 5);
+  expect(score.sections).toEqual({ Listening: { correct: 1, total: 1 }, Reading: { correct: 1, total: 2 } });
+  expect([...score.parts.keys()]).toEqual([2, 5, 7]);
+  expect(readingStart(items.slice(1))).toBe(0);
+  expect(readingStart(items.slice(0, 1))).toBe(1);
 });

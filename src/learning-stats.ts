@@ -1,6 +1,7 @@
-import { isReviewDrill } from './common/review';
+import { coverageChanges, type CoverageRow, type HistoryEntry } from './common/history';
+export { submittedQuestions } from './common/history';
 import { db, hasResponse, isTest } from './storage';
-import type { AnswerEvent, Attempt } from './storage';
+import type { AnswerEvent } from './storage';
 import { canTakeMock, type Catalog, type Node } from './content';
 
 type Tally = { correct: number; total: number };
@@ -52,42 +53,24 @@ export type TopicRow = {
   tests: number; testGoal: number; left: number;
 };
 
-export function* submittedQuestions(attempts: Attempt[], version: string) {
-  for (const a of attempts) {
-    if (a.status !== 'completed' || a.draft || a.version !== version || a.exam) continue;
-    for (const q of a.questions) {
-      if (q.status === 'study' && !isReviewDrill(q.id) && a.results[q.id] && hasResponse(a.results[q.id])) yield q;
-    }
-  }
+type ProgressCatalog = Pick<Catalog, 'topicIds' | 'version' | 'skills' | 'mocks' | 'status'>;
+
+export function topicProgress(catalog: ProgressCatalog, attempts: HistoryEntry[]) {
+  return topicTotals(catalog, coverageChanges(attempts, catalog.version));
 }
 
-export function topicProgress(catalog: Pick<Catalog, 'topicIds' | 'version' | 'skills' | 'mocks' | 'status'>, attempts: Attempt[]) {
+export function topicTotals(catalog: ProgressCatalog, coverage: CoverageRow[]) {
+  const skills = new Map(coverage.filter(row => row.kind === 'skill').map(row => [row.id, row]));
+  const exams = new Map(coverage.filter(row => row.kind === 'exam').map(row => [row.id, row]));
   const order = new Map(catalog.topicIds?.map((id, i) => [id, i]));
-  const counts = new Map(catalog.skills.map(s => [s.id, {
-    title: s.title,
-    practice: new Set<string>(), 'topic-test': new Set<string>(),
-    practiceGoal: s.studyPractice ?? 0, testGoal: s.studyCheck ?? 0,
-  }]));
-  const exams = new Map(catalog.mocks.filter(m => canTakeMock(m, catalog.status))
-    .map(m => [m.id, { goal: m.candidateRecords, answered: new Set<string>() }]));
-  const finishedExams = new Set<string>();
-  for (const a of attempts) {
-    if (!a.exam || a.status !== 'completed' || a.draft || a.version !== catalog.version) continue;
-    const exam = exams.get(a.exam.id);
-    if (!exam) continue;
-    if (!a.integrityWarning && a.questions.length === exam.goal &&
-        a.questions.every(q => a.results[q.id] && hasResponse(a.results[q.id]))) finishedExams.add(a.exam.id);
-    for (const q of a.questions) {
-      if (a.results[q.id] && hasResponse(a.results[q.id])) exam.answered.add(q.id);
-    }
-  }
-  for (const q of submittedQuestions(attempts, catalog.version)) counts.get(q.skill)?.[q.pool].add(q.id);
   const rows: TopicRow[] = [];
   let practice = 0, tests = 0, practiceGoal = 0, testGoal = 0, complete = 0;
   let extra = 0, extraGoal = 0;
-  for (const [id, t] of counts) {
-    const practiced = Math.min(t.practice.size, t.practiceGoal);
-    const tested = Math.min(t['topic-test'].size, t.testGoal);
+  for (const { id, title, studyPractice = 0, studyCheck = 0 } of catalog.skills) {
+    const t = { title, practiceGoal: studyPractice, testGoal: studyCheck };
+    const row = skills.get(id);
+    const practiced = Math.min(row?.practice.size ?? 0, t.practiceGoal);
+    const tested = Math.min(row?.['topic-test'].size ?? 0, t.testGoal);
     if (!order.has(id)) {
       extra += practiced + tested;
       extraGoal += t.practiceGoal + t.testGoal;
@@ -102,13 +85,19 @@ export function topicProgress(catalog: Pick<Catalog, 'topicIds' | 'version' | 's
     if (!left) complete++;
   }
   let mocks = 0, examQuestions = 0, examGoal = 0;
-  for (const { goal, answered } of exams.values()) {
-    if (answered.size) mocks++;
-    examQuestions += Math.min(answered.size, goal);
+  let finishedExams = 0;
+  for (const mock of catalog.mocks) {
+    if (!canTakeMock(mock, catalog.status)) continue;
+    const goal = mock.candidateRecords;
+    const row = exams.get(mock.id);
+    const answered = row?.['topic-test'].size ?? 0;
+    if (answered) mocks++;
+    if (row?.finishedSize === goal) finishedExams++;
+    examQuestions += Math.min(answered, goal);
     examGoal += goal;
   }
   rows.sort((a, b) => order.get(a.id)! - order.get(b.id)!);
-  return { rows, practice, tests, practiceGoal, testGoal, complete, topics: rows.length, extra, extraGoal, mocks, examQuestions, examGoal, finishedExams: finishedExams.size };
+  return { rows, practice, tests, practiceGoal, testGoal, complete, topics: rows.length, extra, extraGoal, mocks, examQuestions, examGoal, finishedExams };
 }
 
 const tally = (): Tally => ({ correct: 0, total: 0 });
@@ -144,7 +133,7 @@ function add(total: Tally, correct: boolean) {
   if (correct) total.correct++;
 }
 
-export function summarizeLearning(attempts: Attempt[], events: AnswerEvent[], channel: 'published' | 'study' = 'published') {
+export function summarizeLearning(attempts: HistoryEntry[], events: AnswerEvent[], channel: 'published' | 'study' = 'published') {
   const first = tally();
   const daily = new Map<number, Tally>();
   const skills = new Map<string, {
@@ -185,7 +174,7 @@ export function summarizeLearning(attempts: Attempt[], events: AnswerEvent[], ch
       const key = `${attempt.id}/${question.id}`;
       if (hasResponse(result)) {
         const outcome = { skill: question.skill, family: question.family, correct: result.correct,
-          at: firstEvents.get(key) ?? attempt.submittedAt ?? attempt.updatedAt };
+          at: result.firstAt ?? firstEvents.get(key) ?? attempt.submittedAt ?? attempt.updatedAt };
         const day = localDay(outcome.at);
         const activity = daily.get(day) ?? tally();
         add(activity, result.correct);
@@ -231,15 +220,11 @@ export function summarizeLearning(attempts: Attempt[], events: AnswerEvent[], ch
   }) };
 }
 
-export async function learningRecords() {
-  return db.transaction('r', db.attempts, db.events, async () => {
-    const attempts = await db.attempts.orderBy('updatedAt').reverse().toArray();
-    const events = await db.events.filter(event => event.first).toArray();
-    return { attempts, events };
-  });
+export function learningRecords() {
+  return db.history.orderBy('updatedAt').reverse().toArray();
 }
 
 export async function loadLearningHistory(channel: 'published' | 'study' = 'published') {
-  const { attempts, events } = await learningRecords();
-  return { attempts, ...summarizeLearning(attempts, events, channel) };
+  const attempts = await learningRecords();
+  return { attempts, ...summarizeLearning(attempts, [], channel) };
 }
