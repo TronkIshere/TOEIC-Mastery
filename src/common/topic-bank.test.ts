@@ -9,13 +9,14 @@ it('checks both study pools, their prompts, media and grading keys across all to
   expect(new Set(topics).size).toBe(93);
   const seen = new Set<string>();
   const audioPools = new Map<string, string>();
-  for (const skill of topics) {
+  for (const skill of [...topics, 'structure-lab', 'structure-patterns', 'part-1-scenes']) {
     const { questions, stimuli } = read(`questions/${skill}`);
     const answers = read(`answers/${skill}`);
     const archived = existsSync(`public/study/answers/archive-${skill}.json`)
       ? read(`answers/archive-${skill}`) : {};
     const counts = { practice: 0, 'topic-test': 0 };
-    expect(Object.keys(answers)).toHaveLength(300);
+    const short = skill === 'structure-patterns';
+    expect(Object.keys(answers)).toHaveLength(short ? 10 : 300);
     for (const item of questions) {
       const q = questionSchema.parse(item);
       const key = validateAnswer(q, answerSchema.parse(answers[q.id]));
@@ -32,7 +33,11 @@ it('checks both study pools, their prompts, media and grading keys across all to
         answerSchema.parse(archived[q.id]);
         if (q.revision !== key.revision) throw new Error(q.id);
       }
-      if (skill === 'part-1' && (!media?.visual || !existsSync(`public/${media.visual}`))) throw new Error(q.id);
+      if (skill === 'part-1-scenes') {
+        if (!media?.audio || !media.visual?.startsWith('study/photos/part-1-scenes/')) throw new Error(q.id);
+        expect(key.transcript).toEqual(q.options.map(o => ({ speaker: o.id, text: o.text })));
+      }
+      if ((skill === 'part-1' || skill === 'part-1-scenes') && (!media?.visual || !existsSync(`public/${media.visual}`))) throw new Error(q.id);
       if (/^part-[1-4]$|^skill-40k$/.test(skill) && !media?.audio) throw new Error(q.id);
       if (media?.audio) {
         const pool = audioPools.get(media.audio);
@@ -42,7 +47,7 @@ it('checks both study pools, their prompts, media and grading keys across all to
       counts[q.pool]++;
       seen.add(prompt);
     }
-    expect(counts).toEqual({ practice: 200, 'topic-test': 100 });
+    expect(counts).toEqual(short ? { practice: 7, 'topic-test': 3 } : { practice: 200, 'topic-test': 100 });
   }
-  expect(seen.size).toBe(27900);
+  expect(seen.size).toBe(28510);
 }, 30000);

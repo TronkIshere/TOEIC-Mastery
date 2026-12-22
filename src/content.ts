@@ -80,7 +80,8 @@ const mockMedia = z.union([localMedia, z.string().regex(/^study\/mocks\/mock-\d{
 export const stimulusSchema = z.object({
   objects: z.array(safeKey).length(6).optional(),
   id: safeKey, kind: z.string(), documents: z.array(document).optional(),
-  visual: mockMedia.optional(), visualDescription: z.string().optional(), visualTable: visualTable.optional(),
+  visual: z.union([mockMedia, z.string().regex(/^study\/photos\/part-1-scenes\/\d{3}\.jpg$/)]).optional(),
+  visualDescription: z.string().optional(), visualTable: visualTable.optional(),
   audio: z.union([localMedia, z.string().regex(/^study\/audio\/(?:h[0-9]+|[a-z0-9-]+\/[0-9]+)\.mp3$/)]).optional(),
 });
 const pack = z.object({ questions: z.array(questionSchema), stimuli: z.record(z.string(), stimulusSchema) });

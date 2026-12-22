@@ -10,7 +10,7 @@ export type PageInfo = {
 export const pages: Record<string, [string, string]> = {
   '/': ['TOEIC Mastery', 'Tự học TOEIC Listening và Reading bằng tiếng Việt. Học ngữ pháp theo chương, ôn từ vựng, luyện câu hỏi theo chuyên đề và làm đề thi thử có tính giờ.'],
   '/learn': ['Giáo trình TOEIC theo chương', 'Tra cứu các thì, từ loại, cấu trúc câu và chiến thuật làm bài qua các bài học có ví dụ và bài tập áp dụng.'],
-  '/structure': ['Phân tích cấu trúc câu', 'Nhận diện chủ ngữ, động từ, tân ngữ và bổ ngữ. Thực hành gán vai trò và sắp xếp cụm từ theo các mẫu câu tiếng Anh.'],
+  '/structure': ['Phân tích cấu trúc câu', 'Nhận diện chủ ngữ, động từ, tân ngữ và bổ ngữ. Luyện điền từ vào câu tiếng Anh theo dạng TOEIC Part 5.'],
   '/practice': ['Luyện tập TOEIC theo chuyên đề', 'Chọn dạng câu, số câu và độ khó. Đọc lời giải tiếng Việt, bản dịch và ví dụ đối chiếu sau mỗi câu luyện.'],
   '/tests': ['Kiểm tra TOEIC theo chuyên đề', 'Đánh giá khả năng vận dụng ngữ pháp và từ vựng bằng bộ câu hỏi kiểm tra độc lập. Nhận kết quả sau khi nộp bài.'],
   '/skills/reading': ['Luyện đọc TOEIC Reading', 'Luyện hoàn thành câu, điền đoạn văn và đọc hiểu trong các phần 5, 6 và 7 của bài thi TOEIC.'],

@@ -289,6 +289,17 @@ function QuestionVisual({ stimulus, source, photoLabel }: { stimulus?: Stimulus;
     const { title, headers, rows } = stimulus.visualTable;
     return <div className="mb-4"><DataTable caption={title} headers={headers} rows={rows} showCaption lang="en" /></div>;
   }
+  if (stimulus?.visual?.startsWith('study/photos/part-1-scenes/')) {
+    return <figure className="mb-4">
+      <img className="max-h-[48vh] max-w-full rounded-lg object-contain" src={assetUrl(stimulus.visual)}
+        alt={photoLabel ?? 'Ảnh cho bài nghe Part 1'} />
+      <figcaption className="mt-1 text-xs text-muted">
+        <a href={assetUrl('study/photos/part-1-scenes/credits.txt')} target="_blank" rel="noreferrer" className="underline">
+          Nguồn và giấy phép ảnh · {stimulus.visual.split('/').pop()}
+        </a>
+      </figcaption>
+    </figure>;
+  }
   return stimulus?.visual ? <img className="mb-4 h-auto max-w-full rounded-lg"
     src={source ?? assetUrl(stimulus.visual)}
     alt={photoLabel ?? stimulus.visualDescription ?? 'Đồ họa của nhóm câu'} /> : null;

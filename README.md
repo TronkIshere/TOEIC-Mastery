@@ -7,7 +7,7 @@ English 900 Study Lab là website tự học TOEIC Listening & Reading bằng ti
 | Nội dung công khai | Quy mô hiện tại |
 | --- | --- |
 | Giáo trình | 364 bài trong 5 phần, 728 ví dụ song ngữ, dòng thời gian và công thức 12 thì với 42 ví dụ Anh–Việt bổ sung, sơ đồ mẫu câu, 211 họ từ và 5 đoạn nghe minh họa. |
-| Luyện tập và tự kiểm tra | 93/93 chuyên đề, mỗi chuyên đề có 200 câu luyện và 100 câu kiểm tra riêng. Tổng cộng 18.600 câu luyện và 9.300 câu kiểm tra. Ngoài ra có 300 bài cấu trúc tương tác, 300 bài nghe hình độc lập và 10 câu minh họa. |
+| Luyện tập và tự kiểm tra | 93/93 chuyên đề, mỗi chuyên đề có 200 câu luyện và 100 câu kiểm tra riêng. Tổng cộng 18.600 câu luyện và 9.300 câu kiểm tra. Ngoài ra có 310 câu điền khuyết Part 5 và 300 câu nghe theo ảnh Part 1 độc lập. |
 | Từ vựng | 2.877 thẻ trong 34 chủ đề, có IPA Mỹ, phát âm, từ loại hoặc nhóm kiến thức, ví dụ và lịch ôn. |
 | Thi thử | 20 đề có thể làm, mỗi đề 200 câu Listening & Reading. |
 
@@ -82,9 +82,9 @@ Duyệt giáo trình theo phần, chương và mã mục từ tài liệu Word. 
 
 ### Phân tích cấu trúc
 
-[Mở bộ 300 bài cấu trúc](https://tronkishere.github.io/TOEIC-Mastery/structure/?mode=structure-practice&skill=structure-lab). Chọn **Dạng câu** để gán vai trò, xếp cụm theo vị trí hoặc sửa trật tự câu. Khi xếp cụm, bản xem trước thay đổi theo từng lựa chọn. Bài gán vai trò và xếp cụm chấm từng phần.
+[Bộ 300 câu cấu trúc](https://tronkishere.github.io/TOEIC-Mastery/structure/?mode=structure-practice&skill=structure-lab) và [bộ 10 câu tổng hợp](https://tronkishere.github.io/TOEIC-Mastery/structure/?mode=structure-practice&skill=structure-patterns) có tổng cộng 207 câu luyện và 103 câu kiểm tra. Mỗi câu theo dạng Part 5, chọn một trong bốn phương án để hoàn thành câu tiếng Anh. Sau khi chấm, xem câu hoàn chỉnh, bản dịch, quy tắc và ví dụ đối chiếu.
 
-![Bài tập gán vai trò cho các cụm trong câu](docs/screenshots/gan-vai-tro.png)
+![Chọn từ hoàn thành câu trong bài luyện cấu trúc](docs/screenshots/cau-truc-part-5.png)
 
 Học cách nhận diện chủ ngữ, động từ, tân ngữ, bổ ngữ và trạng ngữ. Ở **Học cấu trúc**, chọn mẫu mệnh đề như `SVOA` rồi bấm từng cụm để xem vai trò và lời giải thích. Chuyển sang **Luyện cấu trúc** hoặc **Kiểm tra cấu trúc** để làm bài. [Mở Phân tích cấu trúc](https://tronkishere.github.io/TOEIC-Mastery/structure/?mode=structure-study)
 
@@ -157,7 +157,7 @@ Chọn **Kiểm tra chủ đề**, **Kiểm tra hỗn hợp** hoặc **Kiểm tr
 
 ### Luyện nghe
 
-Chọn Part 1–4 và chế độ luyện hoặc kiểm tra. Ở phần luyện, bạn có thể chỉnh tốc độ nghe và xem lời thoại khi đọc lời giải. Khi kiểm tra, mỗi bản ghi được mở một lần cho cả nhóm câu. Part 1 có hai lựa chọn. [Bộ nghe hình độc lập](https://tronkishere.github.io/TOEIC-Mastery/skills/listening/?skill=part-1-scenes) gồm 200 câu luyện và 100 câu kiểm tra với sơ đồ đồ vật, mỗi câu nghe bốn phương án. [Bộ ôn theo ảnh đề](https://tronkishere.github.io/TOEIC-Mastery/skills/listening/?skill=part-1) tiếp tục dùng 120 ảnh từ đề thi thử. Các bài nghe mới sử dụng giọng đọc tổng hợp. [Mở Luyện nghe](https://tronkishere.github.io/TOEIC-Mastery/skills/listening/) · [Mở bộ 40K](https://tronkishere.github.io/TOEIC-Mastery/practice/?skill=skill-40k&size=all)
+Chọn Part 1–4 và chế độ luyện hoặc kiểm tra. Ở phần luyện, bạn có thể chỉnh tốc độ nghe và xem lời thoại khi đọc lời giải. Khi kiểm tra, mỗi bản ghi được mở một lần cho cả nhóm câu. Part 1 có hai lựa chọn. [Bộ nghe hình độc lập](https://tronkishere.github.io/TOEIC-Mastery/skills/listening/?skill=part-1-scenes) gồm 200 câu luyện và 100 câu kiểm tra với 300 ảnh riêng từ [Flickr qua Openverse và Open Images](public/study/photos/part-1-scenes/credits.txt), mỗi câu nghe bốn phương án. [Bộ ôn theo ảnh đề](https://tronkishere.github.io/TOEIC-Mastery/skills/listening/?skill=part-1) tiếp tục dùng 120 ảnh từ đề thi thử. Các bài nghe mới sử dụng giọng đọc tổng hợp. [Mở Luyện nghe](https://tronkishere.github.io/TOEIC-Mastery/skills/listening/) · [Mở bộ 40K](https://tronkishere.github.io/TOEIC-Mastery/practice/?skill=skill-40k&size=all)
 
 <details>
 <summary>Ảnh chọn bộ Part 3 và trình phát trong phiên nghe</summary>
@@ -168,7 +168,7 @@ Chọn Part 1–4 và chế độ luyện hoặc kiểm tra. Ở phần luyện,
 
 </details>
 
-![Nghe bốn mô tả và chọn câu khớp với sơ đồ](docs/screenshots/nghe-hinh-doc-lap.png)
+![Nghe bốn mô tả và chọn câu khớp với ảnh](docs/screenshots/nghe-hinh-doc-lap.png)
 
 ### Luyện đọc
 

@@ -875,37 +875,47 @@ def audit_dist():
         study_files = {path.relative_to(study_root).as_posix(): sha256(path)
                        for path in files if path.is_relative_to(study_root) and path != study_root / "files.json"}
         expected_study = read(study_root / "files.json")
-        exercise_audio = study_review_audio(study_root)
+        exercise_media = study_review_audio(study_root)
         for skill in study_manifest["skills"]:
             skill_id = skill["id"]
             question_path = f"questions/{skill_id}.json"
             if question_path not in study_files:
                 raise ValueError(f"Missing study question pack: {skill_id}")
             question_pack = read(study_root / question_path)
-            if skill_id in study_manifest.get("topicIds", []) or skill_id in ("structure-lab", "part-1-scenes"):
+            if skill_id in study_manifest.get("topicIds", []) or skill_id in ("structure-lab", "structure-patterns", "part-1-scenes"):
                 answers = read(study_root / f"answers/{skill_id}.json")
                 ids = {q["id"] for q in question_pack["questions"]}
                 fields = ("sentenceTranslationVi", "errorCode", "recognitionTipVi", "contrastVi")
                 pools = [q["pool"] for q in question_pack["questions"]]
-                if (len(ids) != 300 or ids != answers.keys() or len(pools) != 300
-                        or pools.count("practice") != 200 or pools.count("topic-test") != 100 or
+                practice, test = (7, 3) if skill_id == "structure-patterns" else (200, 100)
+                if (len(ids) != practice + test or ids != answers.keys() or len(pools) != practice + test
+                        or pools.count("practice") != practice or pools.count("topic-test") != test or
                         any(not a.get(field, "").strip() for a in answers.values() for field in fields)):
                     raise ValueError(f"Incomplete study explanations: {skill_id}")
+            if skill_id == "part-1-scenes":
+                exercise_media.add(f"photos/{skill_id}/credits.txt")
+                exercise_media.update(f"audio/{skill_id}/{i:03d}.mp3" for i in range(1, 301))
+                for q in question_pack["questions"]:
+                    scene = question_pack["stimuli"][q["stimulusId"]]
+                    num = q["id"].removeprefix(f"{skill_id}-")
+                    photo = f"photos/{skill_id}/{num}.jpg"
+                    if (not re.fullmatch(r"[0-9]{3}", num) or scene.get("visual") != f"study/{photo}"
+                            or scene.get("audio") != f"study/audio/{skill_id}/{int(num) + 500}.mp3"
+                            or scene.get("objects") or q["part"] != 1):
+                        raise ValueError(f"Invalid independent photograph: {q['id']}")
+                    exercise_media.add(photo)
             for stimulus in question_pack["stimuli"].values():
-                if skill_id == "part-1-scenes" and (len(set(stimulus.get("objects", []))) != 6 or
-                        stimulus.get("visual") or not stimulus.get("audio")):
-                    raise ValueError(f"Invalid independent diagram: {stimulus['id']}")
                 audio = stimulus.get("audio")
                 if not audio:
                     continue
                 if not re.fullmatch(rf"study/audio/(?:h[0-9]+|{re.escape(skill_id)}/[0-9]+)\.mp3", audio):
                     raise ValueError(f"Invalid exercise audio path: {audio}")
-                exercise_audio.add(audio.removeprefix("study/"))
+                exercise_media.add(audio.removeprefix("study/"))
         pronunciation = {name for name in study_files if re.fullmatch(r"audio/vocab/[0-9a-f]{20}\.mp3", name)}
-        if not (mock_files | exercise_audio) <= study_files.keys() or not isinstance(expected_study, dict) or study_files != expected_study or any(
+        if not (mock_files | exercise_media) <= study_files.keys() or not isinstance(expected_study, dict) or study_files != expected_study or any(
                 not re.fullmatch(r"(manifest|curriculum|vocab-index|lessons/part-[1-5]|(?:questions|answers|vocab)/[a-z0-9-]+)\.json"
                                  r"|audio/h[0-9]+\.mp3", name)
-                for name in study_files.keys() - mock_files - exercise_audio - pronunciation):
+                for name in study_files.keys() - mock_files - exercise_media - pronunciation):
             raise ValueError("Unexpected file or checksum mismatch in the web study material.")
         if "vocabCount" in study_manifest:
             vocab_nodes = study_manifest["vocabNodes"]

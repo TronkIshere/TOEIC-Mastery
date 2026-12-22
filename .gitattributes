@@ -1,1 +1,2 @@
 public/study/**/*.json text eol=lf
+public/study/photos/**/*.txt text eol=lf
