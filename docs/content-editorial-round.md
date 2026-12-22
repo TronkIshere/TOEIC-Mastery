@@ -78,7 +78,7 @@ Chạy `python tools/study_lab.py` để cập nhật danh mục và mã kiểm 
 
 ## Việc còn lại
 
-Xem [chín hạng mục nâng cấp và tiêu chí hoàn thành](roadmap-900.md).
+Xem [các hạng mục nâng cấp nội dung, hiệu năng và kiến trúc](roadmap-900.md).
 
 ## Kiểm tra lại
 
